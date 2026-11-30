@@ -34,6 +34,42 @@ $$k[[x,y]]/(xy)\longrightarrow k[[u,v]]/(uv),\qquad x\mapsto u^e,\quad y\mapsto 
 In a smoothing, $uv=s$, $xy=t$, and $t=s^e$. Thus one branch cannot have index two and the other index three. A Galois admissible cover additionally carries the specified deck-group action.
 :::
 
+::: {.front card-id="prym-etale-double-cover" tags="definition construction formula" cite="[@Mum74a, §§1–3]"}
+Construct the connected étale double cover associated to a nontrivial $\eta\in JC[2]$. Give three equivalent descriptions of its Prym variety, compute its dimension and polarization, and decompose sections pulled back from the base.
+:::
+
+::: {.back card-id="prym-etale-double-cover"}
+Let $C$ be a smooth projective complex curve of genus $g$. Choose $0\neq\eta\in JC[2]$ and $\phi:\eta^{\otimes2}\simeq\mathcal O_C$. Form
+$$\pi:\widetilde C=\operatorname{Spec}_C(\mathcal O_C\oplus\eta)\longrightarrow C,$$
+with multiplication induced by $\phi$. This cover is connected and étale, and its deck involution $\iota$ acts by $+1$ on $\mathcal O_C$ and $-1$ on $\eta$. Riemann–Hurwitz gives $g(\widetilde C)=2g-1$.
+
+Its Prym variety is
+$$P=(\ker\operatorname{Nm}_\pi)^0
+=\ker(1+\iota^*)^0
+=\operatorname{im}(1-\iota^*)\subset J\widetilde C,$$
+where $\operatorname{Nm}_\pi:J\widetilde C\to JC$. Addition gives an isogeny $\pi^*JC\times P\to J\widetilde C$, and
+$$\dim P=g(\widetilde C)-g=g-1,\qquad \Theta_{\widetilde C}|_P=2\Xi,$$
+with $\Xi$ principal; the restricted polarization itself is not principal.
+
+For $L\in\operatorname{Pic}C$,
+$$H^0(\widetilde C,\pi^*L)\simeq H^0(C,L)\oplus H^0(C,L\otimes\eta).$$
+:::
+
+::: {.front card-id="prym-map-low-dimensional-uniformization" tags="definition construction theorem comparison" cite="[@Mum74a, Introduction; @ADF+20, Introduction]"}
+Define $\mathcal R_g$ and the classical Prym map $\Pr_g:\mathcal R_g\to\mathcal A_{g-1}$. Compute their dimensions. What does low-genus dominance imply for principally polarized abelian varieties?
+:::
+
+::: {.back card-id="prym-map-low-dimensional-uniformization"}
+For $g\ge2$,
+$$\mathcal R_g=\{[C,\eta]:g(C)=g,\ 0\neq\eta\in JC[2]\}/\cong.$$
+The forgetful map $\mathcal R_g\to\mathcal M_g$ is finite of degree $2^{2g}-1$, so
+$$\dim\mathcal R_g=\dim\mathcal M_g=3g-3,\qquad \dim\mathcal A_{g-1}=\frac{g(g-1)}2.$$
+The Prym map sends the covering data to its principally polarized Prym variety:
+$$\Pr_g:\mathcal R_g\longrightarrow\mathcal A_{g-1},\qquad
+[C,\eta]\longmapsto[P(C,\eta),\Xi].$$
+For $2\le g\le6$, $\Pr_g$ is dominant. Hence a general principally polarized abelian variety of dimension $g-1\le5$ is a Prym variety, so low-dimensional abelian varieties can be studied through curves equipped with a two-torsion choice.
+:::
+
 ::: {.front card-id="prym-correspondence-exponent" tags="definition comparison example" cite="[@ADF+20, §1]"}
 Define the endomorphism induced by a curve correspondence, a Prym variety, and a Prym–Tyurin variety of exponent $e$.
 :::
@@ -46,7 +82,7 @@ Extend additively to correspondence cycles.
 
 For a finite map $f:C\to B$, its Prym is
 $$P(C/B)=\ker(\operatorname{Nm}_f:JC\to JB)^0.$$
-The superscript takes the identity component. For a connected étale double cover, $\Theta_C|_P=2\Xi$ with $\Xi$ principal; the restricted polarization itself is not principal.
+The superscript takes the identity component.
 
 A Prym–Tyurin variety of exponent $e$ is an abelian subvariety $P\subset JC$ with principal polarization $\Xi$ such that $\Theta_C|_P\equiv e\Xi$.
 
