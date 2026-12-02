@@ -6,15 +6,8 @@ import { documentSchema } from "../src/bridge";
 
 test("repository card ranges preserve source and agree with Pandoc export", async () => {
   const workspace = resolve(import.meta.dir, "../../decks");
-  const backend = resolve(import.meta.dir, "../backend.py");
-  // `uv run --script` fetches ankdown main from GitHub on every call. One sync
-  // upgrades the script environment to the latest versions; each load then runs its interpreter.
-  // https://docs.astral.sh/uv/guides/scripts/#locking-dependencies
-  const sync = Bun.spawnSync(["uv", "sync", "--upgrade", "--script", backend]);
-  expect(sync.exitCode, sync.stderr.toString()).toBe(0);
-  const find = Bun.spawnSync(["uv", "python", "find", "--script", backend]);
-  expect(find.exitCode, find.stderr.toString()).toBe(0);
-  const python = find.stdout.toString().trim();
+  const python = (await Bun.file(resolve(import.meta.dir, "../runtime.txt")).text()).trim();
+  const decks: { path: string; count: number }[] = [];
   for await (const path of new Glob("**/*.md").scan(workspace)) {
     if (path.startsWith("apkg/")) continue;
     const source = await Bun.file(resolve(workspace, path)).text();
@@ -23,18 +16,23 @@ test("repository card ranges preserve source and agree with Pandoc export", asyn
       for (const field of [range.front, range.back])
         expect(replaceField(source, field, field.value)).toBe(source);
     }
-    const process = Bun.spawn([python, backend], {
-      stdin: new Blob([
-        JSON.stringify({ action: "validate", workspace, path, generation: 0 }) +
-          "\n",
-      ]),
-      stdout: "pipe",
-      stderr: "pipe",
-    });
-    const output = await new Response(process.stdout).text();
-    const diagnostics = await new Response(process.stderr).text();
-    expect(await process.exited, path + ": " + diagnostics).toBe(0);
-    const deck = documentSchema.parse(JSON.parse(output));
-    expect(ranges.length, path).toBe(deck.cards);
+    decks.push({ path, count: ranges.length });
+  }
+  const process = Bun.spawn([python, resolve(import.meta.dir, "validate-corpus.py")], {
+    stdin: new Blob([JSON.stringify({ workspace, paths: decks.map(({ path }) => path) })]),
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const [output, diagnostics] = await Promise.all([
+    new Response(process.stdout).text(),
+    new Response(process.stderr).text(),
+  ]);
+  expect(await process.exited, diagnostics).toBe(0);
+  const documents = output.trim().split("\n");
+  expect(documents.length).toBe(decks.length);
+  for (const [index, { path, count }] of decks.entries()) {
+    const deck = documentSchema.parse(JSON.parse(documents[index]));
+    expect(deck.path).toBe(path);
+    expect(count, path).toBe(deck.cards);
   }
 }, 120000);
