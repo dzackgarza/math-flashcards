@@ -236,7 +236,7 @@ SyncResult    = { added: int, updated: int, moved: int, removed: int, restored: 
                   changed_cards: CardId[],
                   failed: { path: DeckPath, message: str }[],
                   duplicates: { card_id: CardId, paths: DeckPath[] }[],
-                  pending: int }                                    # decks not yet current
+                  pending: int }                                    # decks not yet current, with each deck that could not be applied
 
 Settings      = { new_per_day: int, reviews_per_day: int, desired_retention: float }
 
@@ -268,7 +268,7 @@ AnalysisError = { kind: "UnknownAnalysis" | "AnalysisFailed" | "RecordUnreadable
 ```
 
 `Counts` come from Anki's queue (`new_count`, `learning_count`, `review_count`) and from
-`deck_due_tree()`. `undoable` is true when Anki's undo status names the answer operation.
+`deck_due_tree()`. `undoable` is true when the store holds a grade of this run that no later action ended (`spec.md`, FR-021: a setting change, a fit, a copy, a card change, a session on another scope) and Anki's undo status names the answer operation. The core owns this value. The window owns the text of the reason: it keeps the cause of the latest change of `undoable` to false.
 
 ## Pure and effectful parts
 

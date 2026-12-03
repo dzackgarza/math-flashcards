@@ -238,7 +238,7 @@ window. This table gives the rules that tie the window to the bridge.
 | Card | The native `front` source; after reveal, the `back` source below it. Both use the shared editor renderer in read-only mode, with the active macro set and recorded media. |
 | Timing | The window measures, with its monotonic clock, the time from the card on screen to the reveal, the time from the reveal to the grade, and the time in both that the window was hidden or without focus. It sends the three values with the grade. |
 | Undo | Enabled when `undoable` is true. When false, its tooltip gives the reason. |
-| Session end | The window sends `study-end` when the user leaves the session and when the queue is finished. |
+| Session end | The window sends `study-end` when the user leaves the session and when the queue is finished. The Finished state stays on screen after that end. A card that returns, and Undo from the Finished state, start a new session on the same scope (`spec.md`, FR-032). |
 | Attach | For `Unattached`, the window lists each store with its paths, whether its current path exists, its last use, and its numbers of cards and grades. The user attaches one or starts a new one. Study is unavailable until the choice; the editor keeps working. |
 | Editor views | When a card leaves the editor (another card is selected, the deck closes, a study session starts, the user returns to Study, or the window closes), the window sends `study-viewed` with the time the card was open and the time without focus. With no open store, it sends nothing. |
 | No scheduling logic | The window shows the labels, counts, and states that the host returns. It computes no interval, no due date, and no order. |

@@ -15,7 +15,7 @@ for the user is `docs/study-record.md`.
 | Reader | Any SQLite client. A reader opens the file read-only. A reader needs no part of this app and no part of Anki (FR-037). |
 | While the app runs | A reader sees every committed row. The app keeps working. |
 | Writer | The study host only. It inserts rows. It has no statement that updates or deletes a row (FR-031). |
-| Copy | **Save a copy** in the Study settings writes a complete copy of the store, with the record, to a directory that the user chose, while the app runs (FR-050). A copy of the store directory made while the app is stopped is also complete. The backups in `backups/` are complete copies of the record made while the app runs (FR-040). |
+| Copy | **Save a copy** in the Study settings writes a complete copy of the store, with the record, to a directory that the user chose, while the app runs (FR-050). A copy of the store directory made while the app is stopped is also complete. The backups in `backups/` are complete copies of the record made while the app runs (FR-018). |
 | Facts, not results | The record holds what the app observed. It holds no result of an analysis. A change to an analysis changes no row and no table (FR-054). |
 | Network | No part of the record leaves the machine through the app (FR-043). |
 
