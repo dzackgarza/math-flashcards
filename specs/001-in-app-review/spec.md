@@ -68,6 +68,7 @@ requirement. A later release of the source does not change it.
 | Anki | Release 26.09.5, commit `c2d0ab093763cc00321732deca7725adb645b832` of `https://github.com/ankitects/anki` | **Anki:** and a path with line numbers at that commit |
 | `fsrs` crate | 6.6.2, the version in `Cargo.lock` of that Anki commit | By name |
 | XDG Base Directory Specification | Version 0.8, 8 May 2021 | By name |
+| tauri-plugin-log | Release 2.10.2, the log library of the shell: the line format and the rotation of `native.log` | By name |
 | Mantine | `@mantine/core` 9.8.1, the app's component library. The sizes and colours that this specification names (`sm`, `dimmed`) are its tokens | By name |
 | FreeDesktop.org Trash | The system trash, through the `send2trash` library | By name |
 | Pandoc TikZ filter | `filters/tikzcd.lua` of `https://github.com/dzackgarza/pandoc-config`, commit `b04a2d179f112a57c7e806ab55dc9088cda800f8` | By name |
@@ -369,7 +370,7 @@ history that only exists after months of use. The fit is the first use of the re
 organize the user's learning.
 
 **Independent Test**: With a prepared history that gives Anki's fit at least one training item
-(a card with a learning grade and a review on a later day), run the fit, accept it,
+(a card with a learning grade and a grade on a later day), run the fit, accept it,
 and confirm that the intervals offered for a card change and that the record holds the
 earlier and the later parameters with their times.
 
@@ -520,8 +521,10 @@ being prepared; a deck could not be applied or two cards have one ID; ready. The
 is being prepared until it has tried each deck file one time after the last change. A
 deck that it could not apply does not keep the store in preparation, and **Study** is
 enabled with the last applied content of that deck. The causes show in an alert, with
-the status text as its title, one cause on each line. A text of the diagram line stays until the next job starts. The alert of the causes
-shows above the content area, over the editor and over the Study screen.
+the status text as its title, one cause on each line. The alert has no control to close
+it; it goes away when no cause is left. A text of the diagram line stays until the next job starts. The alert of the causes is a row above the content area, with the editor or the Study
+screen below it. Each start of the diagram job while the job runs (**Compile diagrams**
+or a save) makes one more run after the current one, and at most one run waits.
 **Compile diagrams** is always enabled: a start while the job runs makes one more
 run after the current one, for the latest saved state, and no two jobs run at one time.
 
@@ -529,7 +532,7 @@ run after the current one, for the latest saved state, and no two jobs run at on
 | --- | --- |
 | The store is being prepared | `Preparing study cards (N of M decks)`, where M is the number of deck files and N is the number already applied |
 | The workspace has stores and none is attached | `Choose a study store` |
-| A deck could not be applied, or two cards have one ID | `Study needs attention`. The content area lists each cause: `<deck path>: <cause>` and `Duplicate card <id>: <deck paths>` |
+| A deck could not be applied, or two cards have one ID | `Study needs attention`. The alert lists each cause: `<deck path>: <cause>` and `Duplicate card <id>: <deck paths>`. Each list of paths in a text of the interface has `, ` between the paths, in the order of the deck paths; `Earlier paths` are in the order of attachment, oldest first |
 | The store cannot be opened | `Study preparation failed`. The content area shows `Cannot open <path>: <cause>` |
 | Ready | `Study cards ready` |
 | The diagram job runs | `Compiling diagrams` |
@@ -541,7 +544,9 @@ run after the current one, for the latest saved state, and no two jobs run at on
 Each deck row and each folder row of the deck tree shows three numbers after its name,
 in the order new, learning, review (named **New**, **Learn**, **Due**), as Anki's deck
 list does (Anki:
-`qt/aqt/deckbrowser.py:212-301`).
+`qt/aqt/deckbrowser.py:212-301`). App: the three numbers are at the right end of the row,
+with one space between, and are not in columns. The legend is the three names in this
+order with ` · ` between, each name in the colour of its count.
 
 | Property | Value | Source |
 | --- | --- | --- |
@@ -598,14 +603,20 @@ same run and the same scope can be undone; the screen then shows that card.
 
 After an undo, the screen shows the undone card on its front, and the message
 `Answer Card undone` in a notification at the bottom of the screen, which closes itself
-after 3 seconds (Anki: `qt/aqt/utils.py:1061-1063`). The text is the text of Anki (Anki: `qt/aqt/operations/collection.py:14-27`,
+after 3 seconds (Anki: `qt/aqt/utils.py:1061-1063`). App: the notification has the form
+and the place of the notifications of the app's component library, and not the colour
+and the place of Anki's tooltip. This holds for each notification of the Study screen. The text is the text of Anki (Anki: `qt/aqt/operations/collection.py:14-27`,
 `ftl/core/actions.ftl:55`).
 
-**Card area.**
+**Card area.** The card area scrolls, and the top bar and the bottom bar stay in place.
+A new front shows from its top, and a reveal scrolls the rule to the top of the card
+area after the images of the card have loaded (Anki: `ts/reviewer/index.ts:205-207`,
+`227-244`). **Return to editor** and Escape show the editor as it was before Study, on
+the card that was open then.
 
 | Element | Behaviour | Source |
 | --- | --- | --- |
-| Deck path | The path of the card's deck above the card, in the size `sm` and the colour `dimmed` of the app's component library | App |
+| Deck path | The path of the card's deck file relative to the workspace, with `/` between the components and with its `.md` ending (the form of each deck path that the interface shows), above the card, in the size `sm` and the colour `dimmed` of the app's component library | App |
 | Front | The native front source, read-only, through the shared editor renderer | App (FR-009) |
 | Back | Hidden until the reveal. After the reveal, a horizontal rule and the native back source below the front. The front stays on screen | Anki: the default card type keeps the question above a rule and the answer (`rslib/src/notetype/stock.rs:101-121`) |
 | Height | Each face has the height of its content, so the bottom bar stays on screen for a short card | App |
@@ -632,7 +643,8 @@ Remaining counts (Anki: `qt/aqt/reviewer.py:869-882`):
 
 Grade buttons (Anki: `qt/aqt/reviewer.py:884-951`):
 
-- Four buttons of equal width, in the order **Again**, **Hard**, **Good**, **Easy**
+- Four buttons of equal width (App: Anki's buttons have the width of their text), in
+  the order **Again**, **Hard**, **Good**, **Easy**
   (Anki: `ftl/core/studying.ftl:1,27,26,21`). All four have the default button style of the app, with no colour of their own, as
   Anki's four buttons have one style (Anki: `qt/aqt/reviewer.py:917-951`).
 - **Show Answer** has the keyboard focus each time a front appears: at the start of a
@@ -641,12 +653,14 @@ Grade buttons (Anki: `qt/aqt/reviewer.py:884-951`):
 - Keys 1, 2, 3, and 4 select Again, Hard, Good, and Easy. They do nothing before the
   reveal. Space and Enter select the button that has the focus; this holds for every button of
   the screen, so with the focus on **Edit**, **Undo**, **Study settings**, or **Return
-  to editor**, Space and Enter select that button and neither reveal nor grade (Anki:
-  `qt/aqt/reviewer.py:657-671`, `qt/aqt/profiles.py:556-557`).
-- Each button shows its name and then, at the right of the name, its key in a key cap
-  (`Again` `1`). App: Anki gives the key in a tooltip.
-- While a grade is sent, **Undo**, **Edit**, and **Study settings** are disabled, and
-  **Return to editor** stays enabled.
+  to editor**, Space and Enter select that button and neither reveal nor grade (App: in
+  Anki, Enter reveals or grades whatever has the focus, `qt/aqt/reviewer.py:657-671`).
+- These buttons show the name and then, at the right of the name, the key in a key
+  cap: the four grade buttons (`Again` `1`), **Show Answer** (`Space`), **Undo**
+  (`Ctrl Z`), **Edit** (`E`), and **Return to editor** (`Esc`). No other button has a
+  key cap. App: Anki gives the key in a tooltip.
+- While a grade is sent, **Undo**, **Edit**, **Study settings**, and **Return to
+  editor** are disabled.
 - Above each button is the interval that the grade leads to. The text is the text that
   Anki's `describe_next_states` returns, shown as given, with its Unicode isolation
   marks.
@@ -674,18 +688,20 @@ and the button **Open study store folder**, which shows the record file in the f
 
 The selection of a deck or a card in the sidebar, or of a deck in the action list,
 during the Front, Revealed, or Finished state leaves Study (cause `left` with a card on
-screen) and opens that card in the editor.
+screen; no further end from the Finished state) and opens the editor as that selection
+does outside Study: on the selected card, or on the first card of the selected deck.
 
 **States of the Study screen.**
 
 | State | Shows |
 | --- | --- |
-| Opening | A progress indicator named `Opening Study`, from the selection of **Study** until the first card or the Finished state |
+| Opening | No top bar and no bottom bar; the keys of Study do nothing, and the state ends by itself. A progress indicator with the visible text `Opening Study`, from the selection of **Study** until the first card or the Finished state |
 | Front | Top bar, deck path, front, bottom bar before the reveal, record block |
 | Revealed | Top bar, deck path, front, rule, back, bottom bar after the reveal, record block. The grade buttons are disabled while a grade is sent |
 | Finished | Top bar, the finished content below, record block. The scope has no card to offer now, or has no card at all. The session has ended (cause `finished`) |
 | The card on screen changed in the store, a setting changed, a fit was applied, or the store was copied | The current front of that card in a new presentation, or the next card when the card is gone |
-| An action failed | The message `Study could not continue` with the cause, above the card. The screen keeps the card and every control of the state before the failure, and the message goes away at the next action that succeeds. A failure of the core process ends the session: the next start of the core records the end with the cause `recovered`. The screen keeps the card and shows the same message, no action on the card applies, and the user leaves the screen and selects **Study** for a new session |
+| The core process failed during an edit from Study | The editor keeps the card and saves as before. **Return to Study** shows the Study screen with the top bar, the message `Study could not continue`, no card, and no record block; only **Return to editor** is enabled |
+| An action failed | The message `Study could not continue` with the cause, above the card. The screen keeps the card and every control of the state before the failure, and the message goes away at the next action that succeeds. A failure of the core process ends the session: the next start of the core records the end with the cause `recovered`. The screen keeps the card and shows the same message. Each control but **Return to editor** is disabled, and the user leaves the screen and selects **Study** for a new session |
 | Opening failed | The editor stays, and the app's failure banner shows the cause. No session starts |
 | Editing from Study | The editor on that card, and the button **Return to Study** at the top right of the content area. The session stays open. Escape does nothing. The selection of another card of the same deck keeps this state. The selection of another deck ends the session (cause `left`) and removes **Return to Study**. **Return to Study** saves the card, applies it to the store, and shows the same card in a new presentation; when the edit removed the card or changed its ID, it shows the next card of the scope, or the Finished state |
 | No attached store | The dialog **Choose a study store** |
@@ -723,7 +739,9 @@ deck description do not apply (Assumptions).
 ### Study settings dialog (App)
 
 A dialog with the title **Study settings**, opened by **Study settings** on the Study
-screen. Anki's deck options have many more settings; this dialog has the three of
+screen. The dialog has no other entry, so its use is in a session, and each
+presentation of that session is in the record and in the analyses like each other
+presentation (a default with no research; its source is the built form). Anki's deck options have many more settings; this dialog has the three of
 FR-023, the fit, and the copy. From top to bottom:
 
 1. The text `These settings apply to the whole workspace. Initial values are Anki
@@ -748,7 +766,11 @@ field, shows the message of each such field, and leaves the dialog open. Escape 
 of the dialog runs. The dialog has no Cancel button; when it closes without **Save
 settings**, the changed field values are discarded.
 
-**Fit section.** **Fit scheduler** is disabled while a field has an unsaved change, with
+**Fit section.** The result of a fit shows each time the dialog opens, until **Apply
+fit**, **Close fit**, a saved setting that changed a value, or a start of the core
+process removes it.
+**Fit scheduler** is disabled while one of the three settings has an unsaved change
+(the text of **Copy destination** is not a setting; it stays while the dialog is open), with
 the text `Save changed settings before fitting.` While the fit runs: `Fitting scheduler
 to stored reviews…`. When the fit ends, the section **Scheduler fit** shows:
 
@@ -776,7 +798,8 @@ includes scheduling, recorded history, and retained images.`; the field **Copy d
 a relative path, or a path that starts with `~`, the message is `Enter an absolute
 folder path.`, and no copy starts. Then the button **Choose copy folder**, which opens the folder picker and puts the chosen folder in the field; and the
 button **Save a copy**, disabled while the destination is empty. While the copy runs:
-`Saving the study store…`. When it ends: `Copy saved: <path>`. A failure shows its
+`Saving the study store…`. When it ends: `Copy saved: <path>`, with the absolute path of the
+directory `math-flashcards-study-<time>` that the copy made. A failure shows its
 cause in the dialog.
 
 ### Choose a study store dialog (App)
@@ -812,7 +835,7 @@ continues. Escape closes it.
 | Before a selection | The list only. While the list loads, the progress indicator |
 | The list cannot be read | The message `Analysis could not run` with the cause, and no button. For a record that cannot be read, the cause is `<path of the record>: <cause>` |
 | No rows | The table headings and the text `No observations yet.` |
-| Running | A progress indicator named `Running analysis` |
+| Running | A progress indicator with the visible text `Running analysis` |
 | Failure | The message `Analysis could not run` with the cause, in place of the table. The list and the other analyses stay usable |
 | Rows of **Calibration** | The band for a missing prediction first, with the label `Not recorded`; then the bands in ascending order, with labels of the form `0.0–0.1`. A band with no grade has no row |
 | Bands of **Calibration** | Band k, for k from 0 to 9, holds a prediction p with k/10 ≤ p < (k+1)/10; the last band also holds 1.0 |
@@ -850,6 +873,8 @@ Ctrl+Z), while a grade is sent, and while a dialog is open.
 | Value | Format |
 | --- | --- |
 | Language | Every text of the interface is in English. No text follows the language of the system |
+| A number in a field of the Study settings, and each scheduler parameter | The shortest decimal text that gives the stored 32-bit value again, with a point (`0.9`, `36500`) |
+| Counts and interval texts of the bottom bar | The size `sm` of the app's component library. The bottom bar has a top border of 1 px in the border colour of the app (Anki: `qt/aqt/data/web/css/reviewer-bottom.scss:55-64`, `74-84`) |
 | Date and time | The date and time format of the system locale, in local time |
 | A number in a table of Statistics | A whole number in full. Another number rounded to at most 6 significant digits, with no zeros added. Both in the number format of the system locale, with its digit grouping |
 | Month of an analysis | `YYYY-MM`, in UTC |
@@ -925,7 +950,8 @@ Anki's review log has one row for each grade, with these values (Anki:
   how many cards the user graded, with the finished content of the Interface section.
 - **FR-007**: Users MUST be able to do every action of Study, of Statistics, and of
   their dialogs with the keyboard alone. The Interface section gives the key of each
-  action.
+  action. The start of a session on one deck or one folder is in the context menu of
+  the deck tree, which opens for the row in focus with the Menu key or Shift+F10.
 - **FR-008**: The system MUST show the remaining counts of new, learning, and due cards
   during a session.
 
@@ -1022,9 +1048,11 @@ Anki's review log has one row for each grade, with these values (Anki:
   of the four grades offered; the scheduler's state and memory estimate for the card
   before and after; and the scheduling settings and parameter set in effect. The time without focus is the
   time, inside the presentation, in which the page was hidden or the window did not have
-  the input focus; it is one total for the time before and after the reveal. The time in which a dialog
+  the input focus; it is one total for the time before and after the reveal. A presentation that ends with no grade records, at its end, whether the back
+  was shown, the time to the reveal when it was, and its time without focus. The time in which a dialog
   of the app is open over the card counts in the time to reveal or to grade, and not in
-  the time without focus. FR-058 uses the same definition of the time without focus. The
+  the time without focus. The folder dialog of the desktop (**Choose copy folder**)
+  takes the focus from the window, so its time is time without focus. FR-058 uses the same definition of the time without focus. The
   scheduler's state before the grade is the interval in days, the due value, the number
   of grades, the number of lapses, and the FSRS stability, difficulty, and
   retrievability; the last three are empty for a card that has no memory state. The
@@ -1224,8 +1252,10 @@ Anki's review log has one row for each grade, with these values (Anki:
   each two: the diagram source after the filter resolves its inputs, the LaTeX template
   of the filter, the TikZ assets digest, and the absolute path of the directory of the
   deck file (`filters/tikzcd.lua:241-254` of the Pandoc TikZ filter). A workspace that
-  moves compiles its diagrams again. The TikZ assets digest is a digest of every file of the app's copy of
-  the TikZ assets, by relative path and content. The source of a
+  moves compiles its diagrams again. The TikZ assets digest is the SHA-256, in hexadecimal digits, of this
+  text for each file of the app's copy of the TikZ assets, in the order of the paths:
+  the relative path in UTF-8, one zero byte, the SHA-256 of the content in hexadecimal
+  digits, one zero byte. The source of a
   diagram is in the card Markdown.
 - **FR-062**: The app MUST write a log of its operations under the XDG state directory,
   in `math-flashcards/diagnostics/`: for each operation of the shell and of the bridge,
@@ -1235,7 +1265,9 @@ Anki's review log has one row for each grade, with these values (Anki:
   object on each line, for the start and for the end of an operation), and one profile
   file for each operation. The shell writes `native/native.log`, one line for each event
   in the form `[date][time][target][level] event=… key=value`, in UTC, and at 40,000 bytes keeps the file as `native_<date>.log` and starts a new one
-  (the `tauri-plugin-log` library of the shell). The app deletes no log.
+  (the `tauri-plugin-log` library of the shell). The app deletes no log. A move to the system trash that fails (FR-018, FR-050) leaves
+  the file in its place, and the operation fails with the cause; the app does not
+  delete the file.
   Each test run MUST keep its log, its timings, its revision, and its inputs in
   `test-history/`.
 - **FR-063**: A failure of a dependency MUST reach the user with its cause, in the form
@@ -1252,7 +1284,7 @@ Anki's review log has one row for each grade, with these values (Anki:
   its due time;
   its interval; and the scheduler's memory estimate for it.
 - **Response**: The entry of the learning record for the grade of one presentation: the
-  time, the grade, the times the user took, and the schedule before and after.
+  time, the grade, the times the user took, and the schedule after.
 - **Session**: One use of Study on one scope, from its start to its end (Glossary): a
   sequence of presentations.
 - **Scheduling settings**: The daily new-card limit, the daily review limit, and the
@@ -1359,6 +1391,7 @@ no time limit, and each shows that it runs:
 | An analysis | `Running analysis` |
 | A fit | `Fitting scheduler to stored reviews…` |
 | A copy of the store | `Saving the study store…` |
+| The opening of Study, from the selection of **Study** to the first card or the Finished state | `Opening Study` |
 
 ## Assumptions
 

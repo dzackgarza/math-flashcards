@@ -35,7 +35,7 @@ Every request has `action` and `workspace`. Unknown fields are rejected.
 | `study-begin` | `scope: Scope` | `{ session: SessionId, next: StudyNext }` | No | `session`; `presentation` |
 | `study-next` | `session: SessionId` | `StudyNext` | No | `presentation` |
 | `study-answer` | `session: SessionId`, `presentation: PresentationId`, `grade: Grade`, `timing: Timing` | `StudyNext` for the card after the grade | Grade | `response`; `presentation` |
-| `study-undo` | `session: SessionId` | `StudyNext` for the restored card | Undo | `undo`; `presentation` |
+| `study-undo` | `session: SessionId` | `StudyNext` for the restored card; `StaleCard` exactly when `undoable` is false | Undo | `undo`; `presentation` |
 | `study-end` | `session: SessionId` | `{}` | No | `session_end` |
 | `study-set-settings` | `settings: Settings` | `Settings` | Preset | `setting_change` |
 | `study-fit` | | `Fit` | No | No |
@@ -202,7 +202,7 @@ session's finished screen. The completed session remains in the record.
 
 | Kind | Meaning | What the window shows |
 | --- | --- | --- |
-| `CopyFailed` | The copy could not be written. | The cause, with the directory. |
+| `CopyFailed` | The copy could not be written, or the destination is inside the directory of the store (`spec.md`, FR-050). | The cause, with the directory. |
 | `StoreUnreadable` | The store exists and its collection or record cannot be opened. | The error, with the store path. |
 | `UnknownStore` | The store ID is not on disk. | The error; the list of stores refreshes. |
 | `StaleCard` | The request names a presentation, a session, or an undo that is no longer current. | The current card, fetched again. |
@@ -236,7 +236,7 @@ window. This table gives the rules that tie the window to the bridge.
 | --- | --- |
 | Entry points | **Study** on the workspace, on each folder, and on each deck in the tree; a **Study** command in the Ctrl-K menu. |
 | Card | The native `front` source; after reveal, the `back` source below it. Both use the shared editor renderer in read-only mode, with the active macro set and recorded media. |
-| Timing | The window measures, with its monotonic clock, the time from the card on screen to the reveal, the time from the reveal to the grade, and the time in both that the window was hidden or without focus. It sends the three values with the grade. |
+| Timing | The window measures, with its monotonic clock, the time from the card on screen to the reveal, the time from the reveal to the grade, and the time in both that the window was hidden or without focus. The time with a dialog of the app open over the card is not time without focus (`spec.md`, FR-028). It sends the three values with the grade. For a presentation that ends with no grade, it sends whether the back was shown, the time to the reveal, and the time without focus with the action that ends the presentation (T120). |
 | Undo | Enabled when `undoable` is true. When false, its tooltip gives the reason. |
 | Session end | The window sends `study-end` when the user leaves the session and when the queue is finished. The Finished state stays on screen after that end. A card that returns, and Undo from the Finished state, start a new session on the same scope (`spec.md`, FR-032). |
 | Attach | For `Unattached`, the window lists each store with its paths, whether its current path exists, its last use, and its numbers of cards and grades. The user attaches one or starts a new one. Study is unavailable until the choice; the editor keeps working. |

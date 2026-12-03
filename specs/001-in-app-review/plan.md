@@ -168,7 +168,7 @@ desktop/
 ├── vite.config.ts           # the same study route and a media route for the browser build
 ├── tests/
 │   ├── study.py             # new: browser scenario with a real store; reads the record with sqlite3
-│   ├── study-*.py           # new: one browser scenario for each story (changes, scopes, corrections, draft, settings, fit, statistics, copy, preservation, keys, timing, interface)
+│   ├── study-*.py           # new: one browser scenario for each story (changes, scopes, corrections, draft, settings, fit, statistics, copy, preservation, keys, timing, interface, core)
 │   ├── native-study.py      # new: the study scenario in the built window
 │   ├── workbench.py         # the editor scenario; the failure banner of a missing program
 │   ├── quiver.py            # the diagram scenario; the starts of the diagram job
@@ -182,7 +182,7 @@ desktop/
 ├── linux/install.py         # the release holds both packages; validation imports them and anki
 └── README.md                # Study and Statistics sections; store and record location, attach, copy, backups
 
-justfile                     # desktop-study-test, desktop-analysis-test, desktop-boundaries; test-commit includes them; desktop-test isolates XDG_DATA_HOME
+justfile                     # desktop-study-test, desktop-analysis-test, desktop-boundaries, machine; test-commit includes them; desktop-test isolates XDG_DATA_HOME
 docs/desktop-dependency-survey.md   # anki, single-instance, and Import Linter entries; the three parts
 docs/study-record.md                # new: every table and field of the learning record; research-format mapping
 docs/analyses.md                    # new: how to add an analysis, and the rules that it obeys
@@ -211,6 +211,7 @@ Native card input comes from `desktop/src/cards.ts`, through the saved-source br
 | US7 Fit | `study-fit`, `study-apply-fit`, fit screen, parameter-set rows | Quickstart steps for the fit |
 | US8 Statistics | The analysis package, its two actions, the two first analyses, the Statistics dialog, the authoring guide | Quickstart steps for the list, the results, the unchanged record, a failing analysis, and an added analysis |
 | Interface conformance | The built Study screen, deck tree counts, sidebar status, and finished content take the form of spec.md, Interface (tasks T097 to T119). The core returns three more facts to the interface: the queue of the card on screen, Anki's finished information, and whether a grade made the card a leech. No stored data changes | The `study-interface` scenario asserts each row of the Interface section in the real window |
+| Convergence | The gate checks of the boundaries and of the lifecycle model, the tier classification and the logs, the full texts of the R19 sources, the intermittent failures (tasks T083 to T096) | `just test-commit` under 300 s with each check in it |
 | Keeping the data | `study-copy`, **Save a copy**, a copy attached on an empty data directory | Quickstart steps for the copy |
 | Finish | Backups with record copies, the first-version record fixture read by the host and by every analysis, file placement in an empty home directory, native step, installer validation, documentation, full-workspace measurements | `just test-commit`; the manual table in `quickstart.md` |
 
@@ -302,6 +303,6 @@ before dependent work is accepted (constitution XI).
 | V | Open. The tier 1 loop measures 352 s against the limit of 300 s. | The loop grew with the Study scenarios; Timing triage prices its parts. | T081, then T059 |
 | IX | Open. No check covers the boundary of the interface. | The import contracts cover the core and the analyses only. | T083 |
 | XII | Open. Application logs exist; no test asserts them, and the tier classification is not done. | Logging came after the first implementation of the feature. | T081, T114 |
-| VIII | Kept. The app writes under two directory names. | The shell library places the web view's data and the preferences file by the identifier of the app, `dev.math.flashcards`, and offers no other name (spec.md, FR-048). | Not closed |
+| VIII | Kept. The app writes under two directory names. A copy of the store goes to the directory that the user chose (FR-050), and a removed file goes to the system trash (FR-018, FR-050); both are outside the four directories by their purpose. | The shell library places the web view's data and the preferences file by the identifier of the app, `dev.math.flashcards`, and offers no other name (spec.md, FR-048). | Not closed |
 | Technical constraint: deletion through the system trash | Kept, not confirmed by the user. Anki's library removes its own backup files directly. | A backup is a copy that the library makes and removes by its retention rule; the app moves the matching record copy to the trash (spec.md, FR-018). | The user's decision |
 | III and IX | Kept. `anki` has no version pin, and a newer `anki` changes the core's behaviour with no change in this repository. | The two principles disagree for this dependency. The user's rule that dependencies track their latest versions decides it. | Not closed |
