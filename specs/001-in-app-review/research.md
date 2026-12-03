@@ -1,7 +1,10 @@
 # Research: In-App Review
 
 Sources: Anki source at commit `827f4aa4` (version 26.09.4), the PyPI `anki` 26.9.4 wheel,
-and probes run against that wheel on 2026-11-16. Each fact below is marked **probed**
+and probes run against that wheel on 2026-11-16. The interface and the scheduler values
+that `spec.md` states cite Anki at commit `c2d0ab093763cc00321732deca7725adb645b832`
+(version 26.09.5), read on 2026-12-04; `spec.md`, External sources, owns that revision.
+Each fact below is marked **probed**
 (a script ran against the wheel), **read** (found in the source), or **inferred**.
 
 ## R1. Scheduler source

@@ -25,18 +25,50 @@ flashcard program. Four aims decide its requirements:
    remember for life. The system must stay usable as the collection and its history grow
    for decades.
 3. **A complete record.** The system collects and keeps as much data about the person's
-   performance as it can observe. Data that is not recorded at the moment of a review
+   performance as it can observe. Data that is not recorded at the moment of a presentation
    cannot be recovered later.
 4. **Analysis of that record.** The person organizes their own learning from the data,
    with statistical methods and with results from learning research. The record must show
    which subjects are weak, so that the person studies them further or looks for books
-   and papers on them, and which are fluent, so that they get little review and little
+   and papers on them, and which are fluent, so that they get little study and little
    emphasis.
 
 Anki supplies the scheduler and its data model. Where Anki's behaviour serves a general
 audience against these aims (a cap on recorded answer time, a review log with no card
 content or subject, removal of an undone grade), the app adds what the aims need and
 does not copy the limit.
+
+## Glossary
+
+One term names one thing in this specification. The Clarifications below are a record
+of earlier sessions and keep their earlier words.
+
+| Term | Meaning |
+| --- | --- |
+| Study | The function of this feature: the person recalls cards on a schedule. The interface names it **Study** (FR-027). |
+| Session | One use of Study on one scope, from its start to its end. |
+| Scope | The workspace, one folder, or one deck that a session studies. |
+| Presentation | One showing of one card in a session. |
+| Grade | The person's choice of Again, Hard, Good, or Easy for a presentation. |
+| Store | The directory that holds all learning data of one workspace. Earlier text: review store. |
+| Scheduler history | The schedule of each card and Anki's review log, in Anki's collection in the store. |
+| Learning record | The app's own permanent database of what the person did, in the store. |
+| Learning data | The scheduler history and the learning record together. Earlier text: review history. |
+| Review | Anki's state of a card that has left learning, the count of such cards that are due, and Anki's review log. This specification uses the word for nothing else. |
+| Self-graded | Computed from grades, which are the person's own judgement of a recall in thought. |
+
+## External sources
+
+A rule that takes its content from outside this repository states that content in this
+specification and cites the source at a fixed revision. The statement here is the
+requirement. A later release of the source does not change it.
+
+| Source | Revision | Cited as |
+| --- | --- | --- |
+| Anki | Release 26.09.5, commit `c2d0ab093763cc00321732deca7725adb645b832` of `https://github.com/ankitects/anki` | **Anki:** and a path with line numbers at that commit |
+| `fsrs` crate | 6.6.2, the version in `Cargo.lock` of that Anki commit | By name |
+| XDG Base Directory Specification | Version 0.8, 8 May 2021 | By name |
+| Pandoc TikZ filter | `filters/tikzcd.lua` of `https://github.com/dzackgarza/pandoc-config`, commit `b04a2d179f112a57c7e806ab55dc9088cda800f8` | By name |
 
 ## Clarifications
 
@@ -89,6 +121,31 @@ does not copy the limit.
   behaviour of Anki's own interface. Anki is open source; read its source and use its
   answer. FR-006 is one such question.
 
+### Session 2026-12-04, completeness revision
+
+A completeness analysis found decisions that this specification did not state. The
+revision states them. The user has not confirmed the choices below; each is a default
+with its source, and a different answer changes only the part named.
+
+- The Study screen takes the arrangement, names, counts, colours, keys, and messages of
+  Anki's reviewer, deck list, and finished page wherever Anki has the element
+  (Interface). Source: the rule of 2026-11-20 above and constitution principle II.
+- The parts of the interface that Anki does not have keep their built form: the entry
+  controls, the top bar, the record block, and the dialogs (Interface). Source: the
+  feature's contracts and the built app.
+- A duplicate card ID keeps the card of the deck that held it first (FR-015). Source:
+  `research.md` R6.
+- An edit that starts from Study is an editor view in the record (FR-058). Source:
+  `contracts/study-bridge.md`.
+- The record block is on the Study screen, not in the settings dialog (FR-042). Source:
+  `docs/study-record.md` and the built app.
+- Diagram source stays in the card Markdown in this feature (FR-061). The preferred
+  design, diagram files in the figures tree of the Pandoc configuration, changes a card
+  outside the Markdown decks, so it needs an amendment of constitution principle I
+  first. `research.md` R20 holds that design, with alternatives, for the user's decision.
+- The operations with no time limit are named as such (Success Criteria, Time limits).
+  Source: no measurement exists.
+
 ### Session 2026-11-16, defaults
 
 These answers are defaults taken from repository evidence. The user has not confirmed
@@ -109,47 +166,49 @@ them. A different answer changes only the requirement named in each line.
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Review due cards in the app (Priority: P1)
+### User Story 1 - Study due cards in the app (Priority: P1)
 
-The user opens the app, starts a review, and studies. The app shows the front of a card.
+The user opens the app, starts a session, and studies. The app shows the front of a card.
 The user recalls the answer and reveals the back. The user grades the recall as Again,
 Hard, Good, or Easy; each grade shows the interval it leads to. The app schedules the card
 and shows the next one. When no card remains for today, the app says so. Every card in the
-saved decks is available for review with no export, import, or other preparation by the
+saved decks is available for study with no export, import, or other preparation by the
 user.
 
 **Why this priority**: This is the feature. Without it, study still needs a package
 export and a second program.
 
-**Independent Test**: Start the app on a workspace that was never reviewed, start a
-review, grade several cards, close the app, and open it again. The graded cards keep
+**Independent Test**: Start the app on a workspace that was never studied, start a
+session, grade several cards, close the app, and open it again. The graded cards keep
 their schedule and the remaining cards are still offered.
 
 **Acceptance Scenarios**:
 
-1. **Given** a workspace with saved decks and no review history, **When** the user starts
-   a review of the workspace, **Then** the app shows the front of a new card and hides its
+1. **Given** a workspace with saved decks and no learning data, **When** the user starts
+   a session on the workspace, **Then** the app shows the front of a new card and hides its
    back.
 2. **Given** a card front on screen, **When** the user reveals the answer, **Then** the
    app shows the back and four grades, each with the interval that grade produces.
 3. **Given** a revealed card, **When** the user selects a grade, **Then** the app records
    the grade, schedules the card, and shows the next card.
 4. **Given** a card that contains equations with the collection's macros and a TikZ-cd
-   diagram, **When** the card appears in review, **Then** it renders as it does in the
+   diagram, **When** the card appears in Study, **Then** it renders as it does in the
    editor.
-5. **Given** a review in progress, **When** the app closes for any reason, **Then** every
-   grade already selected is kept and the next launch continues from that state.
+5. **Given** a session in progress, **When** the app closes for any reason, **Then** every
+   grade already selected is kept. The session ends (FR-032). The next launch shows the
+   editor, and a new session offers the cards that are then due, with each kept grade in
+   effect.
 6. **Given** no card is due and the daily limit of new cards is reached, **When** the
-   user starts a review, **Then** the app states that the review for today is complete.
-7. **Given** a card that the user graded Again, **When** its short relearning delay
-   passes during the same session, **Then** the app offers the card again.
+   user starts a session, **Then** the app states that Study for today is complete.
+7. **Given** a card that the user graded Again, **When** its delay passes during the same session (1 minute for a new or learning
+   card, 10 minutes for a review card), **Then** the app offers the card again.
 
 ---
 
-### User Story 2 - Deck changes reach review and keep history (Priority: P1)
+### User Story 2 - Deck changes reach Study and keep history (Priority: P1)
 
-The user keeps editing the Markdown decks. A saved change reaches review with no action by
-the user. A card keeps its review history when its text changes, when it moves to another
+The user keeps editing the Markdown decks. A saved change reaches Study with no action by
+the user. A card keeps its scheduler history when its text changes, when it moves to another
 deck, when its deck is renamed or merged, and when its position changes. A new card
 appears as new.
 
@@ -163,70 +222,70 @@ date, shows the new text, and belongs to the renamed deck.
 
 **Acceptance Scenarios**:
 
-1. **Given** a card with review history, **When** the user edits its front or back and the
-   deck is saved, **Then** the next review of the card shows the new text and its schedule
+1. **Given** a card with scheduler history, **When** the user edits its front or back and the
+   deck is saved, **Then** the next presentation of the card shows the new text and its schedule
    and history are unchanged.
-2. **Given** a card with review history, **When** the card moves to another deck, by the
-   app or by an external edit of the files, **Then** it is reviewed as part of the new
+2. **Given** a card with scheduler history, **When** the card moves to another deck, by the
+   app or by an external edit of the files, **Then** it is studied as part of the new
    deck with its history unchanged.
-3. **Given** a deck with reviewed cards, **When** the deck is renamed or merged into
+3. **Given** a deck with studied cards, **When** the deck is renamed or merged into
    another deck, **Then** every card keeps its history.
 4. **Given** a saved deck, **When** the user adds a card, **Then** the card becomes
    available as a new card without an export.
-5. **Given** a card with review history, **When** the card is removed from its deck,
+5. **Given** a card with scheduler history, **When** the card is removed from its deck,
    **Then** the app stops offering the card and keeps its history; **When** a card with
    the same ID returns to any deck, **Then** it has its earlier schedule.
 6. **Given** another program changes a deck file, **When** the app detects the change,
-   **Then** review reflects the changed deck.
+   **Then** Study reflects the changed deck.
 
 ---
 
-### User Story 3 - See what is due and choose what to review (Priority: P2)
+### User Story 3 - See what is due and choose what to study (Priority: P2)
 
 The deck tree shows, for each deck and each folder, how many cards are new, in learning,
-and due today. The user starts a review of one deck, one folder, or the whole workspace.
+and due today. The user starts a session on one deck, one folder, or the whole workspace.
 
-**Why this priority**: The user decides what to study from the counts. Review of the
+**Why this priority**: The user decides what to study from the counts. Study of the
 whole workspace alone already gives value, so this follows the first two stories.
 
 **Independent Test**: Grade cards in two decks under one folder. The counts of each deck
-and of the folder change to match, and a review started on one deck offers only cards of
+and of the folder change to match, and a session started on one deck offers only cards of
 that deck.
 
 **Acceptance Scenarios**:
 
-1. **Given** a workspace with review history, **When** the deck tree appears, **Then**
+1. **Given** a workspace with learning data, **When** the deck tree appears, **Then**
    each deck and folder shows its new, learning, and due counts for today.
 2. **Given** the counts on screen, **When** the user grades a card, **Then** the counts of
    its deck and of every folder above it update.
-3. **Given** a deck with due cards, **When** the user starts a review from that deck,
+3. **Given** a deck with due cards, **When** the user starts a session from that deck,
    **Then** only cards of that deck appear.
-4. **Given** a folder, **When** the user starts a review from it, **Then** cards of every
+4. **Given** a folder, **When** the user starts a session from it, **Then** cards of every
    deck below it appear.
 
 ---
 
-### User Story 4 - Correct a grade or a card during review (Priority: P2)
+### User Story 4 - Correct a grade or a card during a session (Priority: P2)
 
 The user selects the wrong grade and undoes it. The user sees an error in a card during
-review, opens that card in the editor, corrects it, and returns to the review.
+a session, opens that card in the editor, corrects it, and returns to the session.
 
 **Why this priority**: Wrong grades and card errors occur in every session. Without
-correction the user must leave the review or accept a wrong schedule.
+correction the user must leave the session or accept a wrong schedule.
 
 **Independent Test**: Grade a card, undo, and confirm that the card returns with its
-earlier schedule. Open the card in the editor from the review, change its text, return,
-and confirm the review shows the new text.
+earlier schedule. Open the card in the editor from the session, change its text, return,
+and confirm the session shows the new text.
 
 **Acceptance Scenarios**:
 
 1. **Given** the user graded a card, **When** the user selects Undo, **Then** the grade is
    removed from the history and the card returns with its earlier schedule.
-2. **Given** a card in review, **When** the user selects Edit, **Then** the editor opens
+2. **Given** a card in Study, **When** the user selects Edit, **Then** the editor opens
    that card in its deck.
-3. **Given** the user edited the card from the review, **When** the user returns to the
-   review, **Then** the same card appears with the corrected text.
-4. **Given** a deck change reached review after the last grade, **When** the user looks
+3. **Given** the user edited the card from the session, **When** the user returns to the
+   session, **Then** the same card appears with the corrected text.
+4. **Given** a deck change reached Study after the last grade, **When** the user looks
    for Undo, **Then** Undo is unavailable until the next grade, and the app shows why.
 
 ---
@@ -236,15 +295,15 @@ and confirm the review shows the new text.
 The user sets how many new cards the app introduces each day, the maximum number of
 reviews each day, and the target recall probability that the scheduler aims for.
 
-**Why this priority**: The defaults give a usable review. The collection has several
-thousand unreviewed cards, so the user needs control of the load soon after first use.
+**Why this priority**: The defaults give a usable Study. The collection has several
+thousand unstudied cards, so the user needs control of the load soon after first use.
 
-**Independent Test**: Set the new-card limit to a small number, start a review, and
+**Independent Test**: Set the new-card limit to a small number, start a session, and
 confirm that the app introduces exactly that many new cards today.
 
 **Acceptance Scenarios**:
 
-1. **Given** a new-card limit of N, **When** the user reviews, **Then** the app introduces
+1. **Given** a new-card limit of N, **When** the user studies, **Then** the app introduces
    at most N new cards on that day.
 2. **Given** the user raises the target recall probability, **When** cards are graded
    afterward, **Then** their intervals are shorter than under the earlier target.
@@ -257,12 +316,12 @@ confirm that the app introduces exactly that many new cards today.
 Every time the app shows a card, it records what happened: when, which card, what content
 the card had at that moment, its deck and tags, how long the user took to reveal the
 answer and how long to grade, the grade, and the scheduler's estimate of the user's
-memory before and after. The app also records what changes around the reviews: sessions,
+memory before and after. The app also records what changes around the presentations: sessions,
 undone grades, cards added, edited, moved, removed, and restored, and each change of a
 scheduling setting. Nothing in this record is deleted or overwritten. The user opens the
 record with their own data tools and analyses it by subject, by time, and by card.
 
-**Why this priority**: A review that is not recorded in full is lost for every later
+**Why this priority**: A presentation that is not recorded in full is lost for every later
 analysis. The record must be complete from the first grade, so it is part of the first
 usable version, with User Stories 1 and 2.
 
@@ -281,8 +340,8 @@ text of each card as the user saw it.
    grade is recorded, **Then** the record has the full time.
 3. **Given** the user undoes a grade, **When** the record is read, **Then** the grade is
    still present, with the time of the undo.
-4. **Given** a card was reviewed, then edited, then reviewed again, **When** the record is
-   read, **Then** each review gives the content the user saw at that review.
+4. **Given** a card was studied, then edited, then studied again, **When** the record is
+   read, **Then** each presentation gives the content the user saw at that presentation.
 5. **Given** a card is shown and the user leaves the session without a grade, **When** the
    record is read, **Then** that presentation is present, with no grade.
 6. **Given** the app is running, **When** the user opens the record with a standard
@@ -297,7 +356,7 @@ text of each card as the user saw it.
 
 ### User Story 7 - Fit the scheduler to my own history (Priority: P3)
 
-The user asks the app to fit the scheduler's memory model to their own review history.
+The user asks the app to fit the scheduler's memory model to their own scheduler history.
 The app uses Anki's own fitting and evaluation code, shows how well the fitted model
 predicts the history, and applies the fitted parameters when the user accepts them. The
 record keeps each set of parameters and the time it applied from.
@@ -306,17 +365,18 @@ record keeps each set of parameters and the time it applied from.
 history that only exists after months of use. The fit is the first use of the record to
 organize the user's learning.
 
-**Independent Test**: With a prepared history of sufficient size, run the fit, accept it,
+**Independent Test**: With a prepared history that gives Anki's fit at least one training item
+(a card with a learning grade and a review on a later day), run the fit, accept it,
 and confirm that the intervals offered for a card change and that the record holds the
 earlier and the later parameters with their times.
 
 **Acceptance Scenarios**:
 
-1. **Given** enough review history, **When** the user runs the fit, **Then** the app shows
-   the fitted parameters and Anki's measures of their accuracy against the history.
+1. **Given** scheduler history with at least one training item, **When** the user runs
+   the fit, **Then** the app shows the fitted parameters and the two measures of FR-046.
 2. **Given** a fit on screen, **When** the user accepts it, **Then** later intervals use
    the fitted parameters, and the record holds the earlier and later parameter sets.
-3. **Given** too little history for Anki's fitting code, **When** the user runs the fit,
+3. **Given** scheduler history with no training item, **When** the user runs the fit,
    **Then** the app states that and changes nothing.
 
 ---
@@ -340,7 +400,7 @@ record changes, and the earlier analyses give the same results.
 
 **Acceptance Scenarios**:
 
-1. **Given** review history, **When** the user opens Statistics, **Then** the app lists
+1. **Given** learning data, **When** the user opens Statistics, **Then** the app lists
    the analyses, and the selected analysis shows a result computed from the record.
 2. **Given** a study session in progress, **When** an analysis runs, **Then** the
    session continues, and the next grade is recorded.
@@ -356,17 +416,20 @@ record changes, and the earlier analyses give the same results.
 
 ### Edge Cases
 
-- A deck has unsaved edits when a review starts: the app saves first, as it does before
-  other deck operations, then reviews the saved content.
-- A deck has invalid card structure and cannot be saved: review continues with the last
+- A deck has unsaved edits when a session starts: the app saves first, as it does before
+  other deck operations, then studies the saved content.
+- A deck has invalid card structure and cannot be saved: Study continues with the last
   saved content, and the existing Problems list shows the deck.
-- An equation in a card does not render: the review shows the same TeX error the editor
+- An equation in a card does not render: the session shows the same TeX error the editor
   shows.
 - A card's ID changes in the source: the app treats this as the removal of one card and
   the addition of a new card.
 - Two cards in different decks have the same ID: the app reports a problem that names
-  both cards and does not attach either card to the other's history.
-- The card on screen is removed or edited by another program during the review: the app
+  both cards. The deck that held the ID first keeps the card, its schedule, and its
+  history, and Study offers that card. The store applies no change of the other deck
+  file, so none of its new or changed cards reaches Study until the duplicate is
+  corrected (FR-015).
+- The card on screen is removed or edited by another program during the session: the app
   shows the current state of the card, or the next card when it no longer exists.
 - The user starts the app while it runs: the running window comes to the front, and no
   second copy starts.
@@ -376,78 +439,468 @@ record changes, and the earlier analyses give the same results.
   exists.
 - A grade is recorded by the scheduler and the app stops before it writes its own entry:
   at the next start the app writes the missing entry from the scheduler's log and marks
-  the fields it could not observe.
-- The user's attention leaves the app while a card is on screen: the record gives the
-  time the window was not in focus, apart from the total time.
+  it as recovered (FR-036).
+- The user's attention leaves the app while a card is on screen: the record gives the time without focus (FR-028), apart from the total time.
 - The date changes during a session: cards due on the new day become available by the
   scheduler's day boundary.
-- The first use on a large workspace: the app shows progress while it prepares the cards,
-  and the editor remains usable.
-- The review store is damaged or missing: the app reports the error and does not create
+- The first use on a workspace: the app shows how many of the deck files it has
+  prepared (Interface, Sidebar status), and the editor remains usable. The full
+  collection has about 3,300 cards in 68 decks.
+- The store is damaged or missing: the app reports the error and does not create
   an empty history over an existing one.
-- The app is updated while it runs: the running copy keeps its release until it closes,
+- A new release is installed while the app runs (the installer writes each release to
+  its own directory and changes no earlier one): the running copy keeps its release
+  until it closes,
   and the next launch uses the new release. The two releases never run together.
 - The cache directory or the state directory is removed: the app prepares its derived
   data again, and no learning data is lost.
 - An analysis needs a fact that the record does not hold: the analysis cannot be
   computed for the past. The core starts to record the fact, and the analysis covers the
   time from then on.
+- The scope of a session has no card, or no card to offer now: the Study screen shows
+  its Finished state (Interface).
+- A diagram of a card has no compiled SVG, or did not compile: the card shows
+  `Diagram not compiled yet. The diagram job compiles it.`, and the sidebar names the
+  deck files whose diagrams did not compile (Interface).
+- The installed release of Anki's library is not the release of External sources: the
+  app shows the interval texts, the counts, and the statement of the cards studied today
+  as the installed library returns them, and each record entry names the installed
+  release. The requirements of this specification do not change. The tests of the
+  Interface section then fail where the library's behaviour differs, and the difference
+  is decided as a change of this specification.
+- A newer release of Anki's library cannot read the store, or an earlier release of the
+  app meets a store that a newer library changed: Study is unavailable, the sidebar
+  shows `Study preparation failed` with `Cannot open <path>: <cause>`, and the editor
+  keeps working. The learning record is a separate file in the app's own format.
+- The Pandoc program or the TikZ filter is missing: the action that needs it fails, and
+  the app's failure banner shows the cause that the program reports.
+
+## Interface
+
+This section states what each screen shows and does. A row marked **Anki** does what
+Anki's own interface does, and cites the place in Anki's source (External sources). A row
+marked **App** is an element that Anki's reviewer does not have, or a stated difference
+from Anki. The interface has no element that this section does not name.
+
+### Entry controls (App)
+
+| Control | Place | Result |
+| --- | --- | --- |
+| **Study** | First item of the menu that the **Workspace** button of the sidebar opens | A session on the workspace |
+| **Study** | The action list that Ctrl+K opens | A session on the workspace |
+| **Study** | First item of the context menu of a deck or a folder in the deck tree | A session on that deck or folder |
+| **Statistics** | Second item of the **Workspace** menu, and the Ctrl+K action list | The Statistics dialog |
+| **Compile diagrams** | The Ctrl+K action list | The diagram job (FR-061) |
+
+Each **Study** control is disabled while the store is being prepared and while the app
+saves. Study starts with no intermediate screen: Anki's deck overview and its **Study
+Now** button are not part of this app. Before a session starts, the app saves unsaved
+edits and applies the saved decks to the store.
+
+### Sidebar status (App)
+
+The sidebar has one status line for Study and one for diagrams.
+
+| State | Text |
+| --- | --- |
+| The store is being prepared | `Preparing study cards (N of M decks)`, where M is the number of deck files and N is the number already applied |
+| The workspace has stores and none is attached | `Choose a study store` |
+| A deck could not be applied, or two cards have one ID | `Study needs attention`. The content area lists each cause: `<deck path>: <cause>` and `Duplicate card <id>: <deck paths>` |
+| The store cannot be opened | `Study preparation failed`. The content area shows `Cannot open <path>: <cause>` |
+| Ready | `Study cards ready` |
+| The diagram job runs | `Compiling diagrams` |
+| The diagram job ended | `Diagrams compiled`, or `Diagrams that did not compile: <deck paths>` |
+| The diagram job could not run | `Diagram job failed`, and the cause in the app's failure banner |
+
+### Deck tree counts (Anki)
+
+Each deck row and each folder row of the deck tree shows three numbers after its name,
+in the order new, learning, review (named **New**, **Learn**, **Due**), as Anki's deck
+list does (Anki:
+`qt/aqt/deckbrowser.py:212-301`).
+
+| Property | Value | Source |
+| --- | --- | --- |
+| Names of the three counts | **New**, **Learn**, **Due**. The sidebar shows them once, as a legend above the total of the workspace | Anki: `ftl/core/actions.ftl:34`, `ftl/core/decks.ftl:17-18` |
+| Colour of **New** | `#3b82f6` (light), `#93c5fd` (dark) | Anki: `ts/lib/sass/card-counts.scss:1-11`, `ts/lib/sass/_vars.scss:383-404` |
+| Colour of **Learn** | `#dc2626` (light), `#f87171` (dark) | The same files |
+| Colour of **Due** | `#16a34a` (light), `#22c55e` (dark) | The same files |
+| A count of zero | The faint text colour of the app | Anki: `ts/lib/sass/card-counts.scss:13-15` |
+| What learning counts | Cards, not steps: the learning cards that are due within 20 minutes, and the learning cards that are due on this or an earlier day | Anki: `rslib/src/scheduler/queue/builder/mod.rs:189-218` |
+| When the counts change | After each applied deck change, grade, undo, and change of a setting | App |
+
+The count of a deck is Anki's own count for the scheduler's deck of the same path. The
+count of a folder, and of the workspace, is Anki's count for the parent deck, which is
+not a plain sum (Anki: `rslib/src/decks/tree.rs:113-180`, with **Limits start from top**
+on):
+
+1. The limits of a deck are the daily limits that remain today, and are at most the
+   limits that remain for its parent.
+2. A parent's counts are its own cards plus the counts of its children after their
+   limits.
+3. That sum is then limited by the parent's limits: learning cards due on an earlier day
+   and reviews by the review limit, and new cards by the new-card limit and by what is
+   left of the review limit. Learning cards that are due today within minutes are not
+   limited.
+
+### Study screen
+
+The Study screen takes the place of the editor in the content area. The sidebar stays.
+From top to bottom the screen has a top bar, the card area, the bottom bar, and the
+record block.
+
+**Top bar (App).** Anki's top bar holds the navigation of Anki. This app's top bar holds
+the actions of a session that are not on a card.
+
+| Position | Element | Key | Behaviour |
+| --- | --- | --- | --- |
+| Left | Title **Study** | | |
+| Right, first | **Study settings** | O (Anki: `qt/aqt/reviewer.py:594-641`, Options) | Opens the Study settings dialog |
+| Right, second | **Undo** | U, and Ctrl+Z (Anki: the same lines, and `qt/aqt/forms/main.ui:146-156`) | Undoes the last grade (FR-021). Disabled when Undo is unavailable; its tooltip then gives the reason below |
+| Right, third | **Return to editor** | Escape | Ends the session and shows the editor |
+
+Reasons that Undo is unavailable:
+
+| Condition | Tooltip |
+| --- | --- |
+| No grade in this run of the app, or the last grade is already undone | `Grade a card to enable Undo.` |
+| A deck change reached the store after the last grade | `A card changed. Grade a card to enable Undo.` |
+| A setting changed or a fit was applied after the last grade | `Settings changed. Grade a card to enable Undo.` |
+| The store was copied after the last grade | `Store copied. Grade a card to enable Undo.` |
+
+After an undo, the screen shows the undone card on its front, and a short message
+`Answer Card undone` (Anki: `qt/aqt/operations/collection.py:14-27`,
+`ftl/core/actions.ftl:55`).
+
+**Card area.**
+
+| Element | Behaviour | Source |
+| --- | --- | --- |
+| Deck path | The path of the card's deck, in small faint text above the card | App |
+| Front | The native front source, read-only, through the shared editor renderer | App (FR-009) |
+| Back | Hidden until the reveal. After the reveal, a horizontal rule and the native back source below the front. The front stays on screen | Anki: the default card type keeps the question above a rule and the answer (`rslib/src/notetype/stock.rs:101-121`) |
+| Height | Each face has the height of its content, so the bottom bar stays on screen for a short card | App |
+| Diagram | The cached SVG. While the request runs: `Loading diagram…`. With no cached SVG: `Diagram not compiled yet. The diagram job compiles it.` The card does not start the job | App (FR-061) |
+| Equation that does not render | The TeX error that the editor shows for it | App |
+| Timer | None | Anki: off by default (`rslib/src/deckconfig/mod.rs:66`) |
+
+**Bottom bar (Anki).** The bottom bar has a left, a centre, and a right part, as Anki's
+has (Anki: `qt/aqt/reviewer.py:810-839`).
+
+| Position | Before the reveal | After the reveal | Source |
+| --- | --- | --- | --- |
+| Left | **Edit** (key E): opens the card in the editor | The same | Anki: `qt/aqt/reviewer.py:816,833-834` |
+| Centre | The remaining counts, above the button **Show Answer** (keys Space and Enter) | The four grade buttons | Anki: `qt/aqt/reviewer.py:841-867` |
+| Right | Empty | Empty | App: the actions of Anki's **More** menu are out of scope (Assumptions) |
+
+Remaining counts (Anki: `qt/aqt/reviewer.py:869-882`):
+
+- The text is `N + L + R`: the new, learning, and review counts of the scope, in that
+  order, in the colours of the deck tree counts.
+- The count of the queue that the card on screen came from is underlined.
+- The counts show before the reveal only. Anki does not show them beside the grades.
+
+Grade buttons (Anki: `qt/aqt/reviewer.py:884-951`):
+
+- Four buttons of equal width, in the order **Again**, **Hard**, **Good**, **Easy**
+  (Anki: `ftl/core/studying.ftl:1,27,26,21`). Their style does not recommend a grade.
+- **Good** has the keyboard focus when the buttons appear.
+- Keys 1, 2, 3, and 4 select Again, Hard, Good, and Easy. They do nothing before the
+  reveal. Space and Enter select the button that has the focus (Anki:
+  `qt/aqt/reviewer.py:657-671`, `qt/aqt/profiles.py:556-557`).
+- Each button shows its key beside its name (App: Anki gives the key in a tooltip).
+- Above each button is the interval that the grade leads to. The text is the text that
+  Anki's `describe_next_states` returns, shown as given, with its Unicode isolation
+  marks.
+
+The interval text has this form (Anki: `rslib/src/scheduler/timespan.rs:23-32,134-171`,
+`ftl/core/scheduling.ftl:6-11,116`):
+
+| Rule | Value |
+| --- | --- |
+| Unit | Under 60 seconds `s`; under 1 hour `m`; under 1 day `h`; under 365/12 days `d`; under 365 days `mo`; otherwise `y` |
+| Rounding | Seconds, minutes, and days to a whole number. Hours, months, and years to one decimal place; a final `.0` is not shown |
+| Prefix | `<` when the interval is under 20 minutes (the learn-ahead limit) |
+| Zero | `(end)` |
+| Examples | `<1m`, `<10m`, `4d`, `1.2mo` |
+
+A grade that makes the card a leech shows the short message `Card was a leech.` (Anki:
+`qt/aqt/reviewer.py:956-961`, `ftl/core/studying.ftl:10`).
+
+**Record block (App).** At the bottom of the Study screen, in every state:
+`Study store: <directory of the store>`, `Learning record: <path of the record file>`,
+and the button **Open learning folder**, which shows the record file in the file manager
+(FR-042).
+
+**States of the Study screen.**
+
+| State | Shows |
+| --- | --- |
+| Opening | A progress indicator named `Opening Study`, from the selection of **Study** until the first card or the Finished state |
+| Front | Top bar, deck path, front, bottom bar before the reveal, record block |
+| Revealed | Top bar, deck path, front, rule, back, bottom bar after the reveal, record block. The grade buttons are disabled while a grade is sent |
+| Finished | Top bar, the finished content below, record block. The scope has no card to offer now, or has no card at all |
+| The card on screen changed in the store, a setting changed, a fit was applied, or the store was copied | The current front of that card in a new presentation, or the next card when the card is gone |
+| An action failed | The message `Study could not continue` with the cause, above the card. The top bar and the record block stay |
+| Editing from Study | The editor on that card, and the button **Return to Study** at the top right of the content area. The session stays open. Escape does nothing. The selection of another card of the same deck keeps this state. The selection of another deck ends the session (cause `left`) and removes **Return to Study**. **Return to Study** saves the card, applies it to the store, and shows the same card in a new presentation; when the edit removed the card or changed its ID, it shows the next card of the scope, or the Finished state |
+| No attached store | The dialog **Choose a study store** |
+
+**Finished content (Anki).** In this order (Anki:
+`ts/routes/congrats/CongratsPage.svelte:20-82`, `ts/routes/congrats/lib.ts:8-26`,
+`ftl/core/scheduling.ftl:52-84`, `rslib/src/scheduler/congrats.rs:17-41`):
+
+1. The heading `Congratulations! You have finished this deck for now.`
+2. Anki's statement of the cards studied today (FR-006). App: Anki shows this line on
+   its deck list. Its form is `Studied N cards in T seconds today (Xs/card)` or
+   `Studied N cards in T minutes today (Xs/card)`, with `card`, `second`, and `minute`
+   for one. N counts the grades of the scheduler's day in the whole store, not the
+   manual changes of a schedule. T is their total answer time, in minutes from 60
+   seconds up (Anki: `rslib/src/stats/today.rs:10-28`,
+   `rslib/src/storage/revlog/studied_today.sql`, `ftl/core/statistics.ftl:16-68`).
+3. When a learning card comes back within a day: `The next learning card will be ready
+   in N seconds.`, `… in N minutes.`, or `… in N hours.` (singular for one), then `There
+   is one remaining learning card due later today.` or `There are N learning cards due
+   later today.`
+4. When reviews are still due and the review limit is reached: `Today's review limit
+   has been reached, but there are still cards waiting to be reviewed. For optimum
+   memory, consider increasing the daily limit in the options.`
+5. When new cards remain and the new-card limit is reached: `There are more new cards
+   available, but the daily limit has been reached. You can increase the limit in the
+   options, but please bear in mind that the more new cards you introduce, the higher
+   your short-term review workload will become.`
+
+The finished content is read again from the scheduler every 60 seconds (Anki:
+`CongratsPage.svelte:33-43`). Anki's lines on buried cards, on custom study, and on a
+deck description do not apply (Assumptions).
+
+### Study settings dialog (App)
+
+A dialog with the title **Study settings**, opened by **Study settings** on the Study
+screen. Anki's deck options have many more settings; this dialog has the three of
+FR-023, the fit, and the copy. From top to bottom:
+
+1. The text `These settings apply to the whole workspace. Initial values are Anki
+   defaults.`
+2. The fields of the table below.
+3. The button **Save settings**. It saves and closes the dialog. When a value changed,
+   it ends the availability of Undo; when no value changed, it writes nothing.
+4. The button **Fit scheduler**, and the fit section when a fit has run.
+5. The heading **Save a copy** and its controls.
+
+| Field | Bound | Text below the field | Message for a value outside the bound |
+| --- | --- | --- | --- |
+| **New cards per day** | Whole number, 0 to 9999 | `Whole number from 0 to 9999` | `Enter a whole number from 0 to 9999.` |
+| **Reviews per day** | Whole number, 0 to 9999 | `Whole number from 0 to 9999` | `Enter a whole number from 0 to 9999.` |
+| **Target recall** | 0.70 to 0.99 (Anki: `ts/routes/deck-options/FsrsOptions.svelte:371-387`) | `0.70 to 0.99. A higher target schedules reviews sooner.` | `Enter a target from 0.70 to 0.99.` |
+
+Each field is a text field with no step. **Target recall** takes any decimal number
+inside its bound, for example 0.905. A value outside its bound is not saved. Escape closes the dialog, except while an action
+of the dialog runs.
+
+**Fit section.** **Fit scheduler** is disabled while a field has an unsaved change, with
+the text `Save changed settings before fitting.` While the fit runs: `Fitting scheduler
+to stored reviews…`. When the fit ends, the section **Scheduler fit** shows:
+
+1. `Review observations used: N`.
+2. `Lower log loss and RMSE mean closer predictions of the stored self-graded recall.
+   These measures describe the history used for fitting.`
+3. A table with the columns **Measure**, **Current**, **Fitted** and the rows **Log
+   loss** and **RMSE**, each value to 6 significant digits.
+4. `Anki retained the current parameters.` when the fitted set equals the current set.
+5. Two sections that are closed until the user opens them, **Current parameters** and
+   **Fitted parameters**. Each holds the parameters of the set, separated by commas.
+6. The buttons **Apply fit** and **Close fit**. **Apply fit** accepts the fit and closes
+   the dialog. **Close fit** rejects it and writes nothing.
+
+When the history has no training item, or Anki reports it as insufficient, the dialog
+shows Anki's message `Insufficient review history to perform this operation.` (Anki:
+`ftl/core/deck-config.ftl:390`) and no fit section.
+
+**Save a copy.** The text `Copy the complete learning store to a chosen folder. This
+includes scheduling, recorded history, and retained images.`; the field **Copy
+destination**; the button **Choose copy folder**, which opens the folder picker; and the
+button **Save a copy**, disabled while the destination is empty. While the copy runs:
+`Saving the learning store…`. When it ends: `Copy saved: <path>`. A failure shows its
+cause in the dialog.
+
+### Choose a study store dialog (App)
+
+The dialog opens when the workspace has no attached store and at least one store exists
+(FR-041): once when the workspace opens, and again when the user selects **Study** or
+**Statistics**.
+
+1. The text `Attach the learning history for this workspace, or start a new store.`
+2. One entry for each store, in the order of the store identifiers: its current path;
+   `Folder exists` or `Folder moved or unavailable`; `Last used: <local date and time>`;
+   `Cards: N`; `Grades: N`; `Earlier paths: <paths>` when it has more than one path; and
+   the button **Attach**.
+3. The buttons **Keep editing** (closes the dialog; Study stays unavailable) and **Start
+   new** (makes an empty store for the workspace).
+
+### Statistics dialog (App)
+
+A dialog with the title **Statistics**. It opens during a session, and the session
+continues. The keys of the Study screen do nothing while it is open. Escape closes it.
+
+| Element | Behaviour |
+| --- | --- |
+| Arrangement | One column: the list, then the progress indicator, the failure, or the result |
+| List | One button for each analysis, with its title, in the alphabetical order of the titles, and the summary of the analysis below the button. A click on the button runs the analysis. An analysis that could not be loaded shows its failure in place of the summary |
+| Result | The table of the selected analysis: the title as the caption; each column heading with its unit in small faint text; a missing value as `—` with the tooltip `Not recorded`; a number to 6 significant digits |
+| No rows | The table headings and the text `No observations yet.` |
+| Running | A progress indicator named `Running analysis` |
+| Failure | The message `Analysis could not run` with the cause, in place of the table. The list and the other analyses stay usable |
+
+The two first analyses (FR-056) have these texts. A unit shows below its column name.
+
+| Analysis | Summary | Columns |
+| --- | --- | --- |
+| **Calibration** | `Predicted recall and self-graded recall from review grades, grouped in probability bands.` | `Predicted recall band`; `Self-graded reviews`; `Mean predicted recall` (unit `probability`); `Self-graded recall` (unit `proportion`) |
+| **Recall by folder** | `Presentations, self-graded Again share, and reveal time for recall of the cards in each folder and month.` | `Folder`; `Month` (unit `UTC`); `Presentations`; `Self-graded Again share` (unit `proportion`); `Mean time to reveal` (unit `ms`) |
+
+### Keys
+
+Every action has a key or is a button that takes the keyboard focus (Tab moves the
+focus; Enter and Space select the focused button).
+
+| Key | Where | Action |
+| --- | --- | --- |
+| Ctrl+K | Everywhere | Opens the action list, which has **Study**, **Statistics**, and **Compile diagrams** |
+| Space, Enter | Study, before the reveal | Reveals the back |
+| Space, Enter | Study, after the reveal | Selects the focused grade button |
+| 1, 2, 3, 4 | Study, after the reveal | Again, Hard, Good, Easy |
+| U, Ctrl+Z | Study | Undo |
+| E | Study, with a card on screen | Edit |
+| O | Study | Study settings |
+| Escape | Study | Return to editor |
+| Escape | A dialog | Closes the dialog |
+
+A key of the Study screen does nothing while it repeats, with Alt, Ctrl, or Meta (except
+Ctrl+Z), while a grade is sent, and while a dialog is open.
+
+### Display formats (App)
+
+| Value | Format |
+| --- | --- |
+| Date and time | The date and time format of the system locale, in local time |
+| A number in a table | At most 6 significant digits, in the number format of the system locale |
+| Month of an analysis | `YYYY-MM`, in UTC |
+| Interval of a grade, and the statement of cards studied today | Anki's text, as given |
+
+## Scheduler settings
+
+A store that this app makes has these values. **Anki default** names a value that the
+app does not set. Each source is in Anki at the revision of External sources. No research source supports a value that the **Set by** column marks `R19: default`
+(`research.md` R19).
+
+| Setting | Value | Set by | Source |
+| --- | --- | --- | --- |
+| Algorithm | FSRS on | App (Anki default: off) | `rslib/src/config/bool.rs:73-74` |
+| FSRS parameters | The 21 default FSRS-6 values: 0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542 | Anki default, until an accepted fit | `fsrs` crate 6.6.2, read from the library; `rslib/src/deckconfig/update.rs:15,55-56` |
+| New cards per day | 20 | Anki default, then the user | `rslib/src/deckconfig/mod.rs:44` |
+| Reviews per day | 200 | Anki default, then the user | `rslib/src/deckconfig/mod.rs:45` |
+| Target recall | 0.9 | Anki default (R19: default), then the user | `rslib/src/deckconfig/mod.rs:80` |
+| Learning steps | 1 minute, 10 minutes | Anki default | `rslib/src/deckconfig/mod.rs:96` |
+| Relearning steps | 10 minutes | Anki default (R19: default) | `rslib/src/deckconfig/mod.rs:97` |
+| Learn-ahead limit | 20 minutes | Anki default | `rslib/src/config/schema11.rs:15` |
+| Maximum interval | 36500 days | Anki default | `rslib/src/deckconfig/mod.rs:52` |
+| Review order | Ascending retrievability | App (R19: default; Anki default: due date, then random) | `proto/anki/deck_config.proto:97-111` |
+| New cards among reviews | Mixed with reviews | Anki default | `rslib/src/deckconfig/mod.rs:60` |
+| Learning cards of an earlier day among reviews | Mixed with reviews | Anki default | `rslib/src/deckconfig/mod.rs:61` |
+| Order in which new cards are gathered | By deck, in the order of the deck paths | Anki default | `rslib/src/deckconfig/mod.rs:58` |
+| Order of the gathered new cards | The order gathered (the app has one card type) | Anki default | `rslib/src/deckconfig/mod.rs:59` |
+| Position of a new card in its deck | The order in which the store received the card: decks by path, and the cards of a deck file from top to bottom | Anki default | `rslib/src/deckconfig/mod.rs:57` |
+| Reschedule cards on a change of target recall or parameters | Off. A change applies from the next grade of each card and changes no existing due date | Anki default | `ts/routes/deck-options/FsrsOptions.svelte:416` |
+| Limits start from top | On | App (Anki default: off) | `rslib/src/decks/tree.rs:147-154` |
+| New cards ignore review limit | Off | Anki default | `rslib/src/config/bool.rs:73-74` |
+| Burying of related cards | Off | Anki default | `rslib/src/deckconfig/mod.rs:74-76` |
+| Next day starts at | 4:00, local time | Anki default | `rslib/src/scheduler/mod.rs:61-75` |
+| Leech threshold | 8 lapses, then each 4 more lapses | Anki default | `rslib/src/deckconfig/mod.rs:63`, `rslib/src/scheduler/states/review.rs:292-302` |
+| Leech action | Add the tag `leech`; do not suspend | Anki default, set again by the app | `rslib/src/deckconfig/mod.rs:62`, `rslib/src/scheduler/answering/mod.rs:572-575` |
+| Limit of the answer time in Anki's review log | 9999 seconds | App (Anki default: 60) | `rslib/src/deckconfig/mod.rs:65` |
+| Backups | At least 30 minutes apart; 12 daily, 10 weekly, 9 monthly kept | Anki default | `rslib/src/config/mod.rs:286-296` |
+| Undo steps kept | 30 | Anki | `rslib/src/undo/mod.rs:15` |
+
+Anki's review log has one row for each grade, with these values (Anki:
+`rslib/src/storage/schema11.sql:51-61`, `rslib/src/revlog/mod.rs:35-76`):
+
+| Value | Meaning |
+| --- | --- |
+| `id` | Time of the grade, milliseconds since 1970 |
+| `cid` | Anki's card number |
+| `usn` | Anki's synchronization number |
+| `ease` | 1 Again, 2 Hard, 3 Good, 4 Easy; 0 for a manual change |
+| `ivl` | New interval: days when positive, seconds when negative |
+| `lastIvl` | Earlier interval, in the same form |
+| `factor` | With FSRS, the difficulty on a scale of 100 to 1100 |
+| `time` | Answer time in milliseconds, at most the limit above |
+| `type` | 0 learning, 1 review, 2 relearning, 3 filtered, 4 manual, 5 rescheduled |
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-**Review session**
+**Study session**
 
-- **FR-001**: Users MUST be able to start a review of a deck, a folder, or the whole
-  workspace from inside the app.
+- **FR-001**: Users MUST be able to start a session on a deck, a folder, or the whole
+  workspace from inside the app, with the entry controls of the Interface section.
 - **FR-002**: The system MUST show the front of a card with the back hidden, and reveal
   the back on the user's command.
-- **FR-003**: The system MUST offer the grades Again, Hard, Good, and Easy for a revealed
-  card, and MUST show for each grade the interval it produces.
+- **FR-003**: The system MUST offer the grades Again, Hard, Good, and Easy for a revealed card, and MUST show for each grade the interval it produces, in the form
+  that the Interface section gives.
 - **FR-004**: The system MUST record each grade, with its time and the time the user took,
   at the moment the user selects it.
 - **FR-005**: The system MUST decide card order, intervals, learning steps, daily limits,
   and the day boundary with Anki's own scheduling code. The system MUST NOT contain a
   second implementation of these rules.
-- **FR-006**: The system MUST state when the review for today is complete and MUST show
-  how many cards the user graded, as Anki's own statement of the cards studied today
-  gives it.
-- **FR-007**: Users MUST be able to operate a review with the keyboard alone: reveal the
-  answer and select each grade.
+- **FR-006**: The system MUST state when Study for today is complete and MUST show
+  how many cards the user graded, with the finished content of the Interface section.
+- **FR-007**: Users MUST be able to do every action of Study, of Statistics, and of
+  their dialogs with the keyboard alone. The Interface section gives the key of each
+  action.
 - **FR-008**: The system MUST show the remaining counts of new, learning, and due cards
-  during a review.
+  during a session.
 
 **Card content**
 
-- **FR-009**: The system MUST render the native card source in review through the
+- **FR-009**: The system MUST render the native card source in Study through the
   editor's shared renderer, including macros, diagrams, and images.
-- **FR-010**: The system MUST make every card of every saved deck available for review
+- **FR-010**: The system MUST make every card of every saved deck available for study
   with no export or import step.
-- **FR-011**: The system MUST apply a saved change of a deck to review with no action by
+- **FR-011**: The system MUST apply a saved change of a deck to Study with no action by
   the user.
 - **FR-012**: The Markdown decks MUST remain the only authored source of card content. The
-  review store MUST be reproducible from the decks, except for the review history. The
-  review history is the schedule of each card, Anki's review log, and the learning
-  record.
+  store MUST be reproducible from the decks, except for the learning data (Glossary).
 
 **Identity and history**
 
-- **FR-013**: The system MUST identify a card in review by its card ID. Text, tags, deck,
+- **FR-013**: The system MUST identify a card in Study by its card ID. Text, tags, deck,
   and position MUST NOT take part in the identity.
 - **FR-014**: The system MUST keep a card's schedule and history when its text, tags,
   deck, or position changes and when its deck is renamed or merged.
 - **FR-015**: The system MUST require card IDs to be unique in the workspace and MUST
-  report each duplicate as a problem that names the cards.
+  report each duplicate as a problem that names the cards. The deck that held the ID
+  first keeps the card and its learning data, and only that card is offered. When no
+  deck held the ID before (both arrive in one preparation), the deck whose path comes
+  first in the order of the deck paths keeps it. The system MUST NOT apply any change
+  of the other deck file to the store, for any of its cards, until the duplicate is
+  corrected.
 - **FR-016**: When a card is removed from the decks, the system MUST stop offering it and
   MUST keep its schedule and history. When a card with the same ID returns, the system
   MUST restore that schedule.
-- **FR-017**: The system MUST keep the review history across restarts, crashes, and
+- **FR-017**: The system MUST keep the learning data across restarts, crashes, and
   updates of the app.
-- **FR-018**: The system MUST keep the review history in the app's data directory for the
-  user, with one store for each workspace, and MUST make dated backups of it. The
-  store MUST NOT be a cache: the action that rebuilds cached data MUST NOT touch it.
-- **FR-019**: The system MUST NOT replace an existing review history with an empty one. A
+- **FR-018**: The system MUST keep the learning data in the app's data directory for the
+  user, with one store for each workspace, and MUST make dated backups of it, each with a
+  copy of the learning record. When Anki's rule removes a backup, the app moves the copy
+  of the record of the same time to the system trash. The system makes a backup when the store opens and when
+  the app stops in order, if Anki's backup rule permits one (Scheduler settings). A
+  backup is in the folder `backups/` of the store, with the name
+  `backup-YYYY-MM-DD-HH.MM.SS.colpkg` in local time; the copy of the record has the same
+  name with `.sqlite3` added. Anki's rule decides which backups stay. The app has no
+  function that restores a backup: the person restores learning data by attaching a
+  complete copy (FR-041, FR-050). The store MUST NOT be a cache: the action that rebuilds cached data MUST NOT touch it.
+- **FR-019**: The system MUST NOT replace an existing learning data with an empty one. A
   history that cannot be read MUST produce an error that names the file.
 
 **Overview and control**
@@ -455,16 +908,22 @@ record changes, and the earlier analyses give the same results.
 - **FR-020**: The system MUST show the new, learning, and due counts for each deck and
   folder, and MUST update them after each grade.
 - **FR-021**: Users MUST be able to undo the last grade while that grade is the most
-  recent change to the review history in the running app. When Undo is unavailable, the
-  system MUST show that it is. Undo restores the schedule; the learning record keeps the
-  undone grade (FR-031).
+  recent step of the scheduler's undo history in the running app. A deck change that
+  reached the store, a change of a scheduling setting, an accepted fit, and a copy of
+  the store each end that condition. A new entry of the learning record alone does not.
+  After an undo, the user can undo the grade before it in the same way, as far as the
+  scheduler keeps steps (Scheduler settings). The undone card returns on its front.
+  When Undo is unavailable, the system MUST show that it is, with the reason that the
+  Interface section gives. Undo restores the schedule.
 - **FR-022**: Users MUST be able to open the card on screen in the editor and return to
-  the review.
+  the session.
 - **FR-023**: Users MUST be able to set the daily new-card limit, the daily review limit,
-  and the target recall probability. The limits apply to the workspace as a whole and to
-  each deck in it. The settings MUST persist.
-- **FR-024**: The system MUST NOT stop offering a card because the user failed it
-  repeatedly. Only the removal of a card from the decks takes it out of review.
+  and the target recall probability. The three settings are one set of values for the
+  whole workspace; no deck has values of its own. Each limit applies to the workspace,
+  and to each folder and deck by the count rule of the Interface section. The bounds
+  and the initial values are in the Interface section and in Scheduler settings. The
+  settings MUST persist.
+- **FR-024**: The system MUST NOT stop offering a card because the user failed it repeatedly.
 - **FR-027**: The interface MUST name this function **Study**. The app already uses
   **Review changes** for the comparison of a deck with its package.
 
@@ -472,67 +931,106 @@ record changes, and the earlier analyses give the same results.
 
 - **FR-025**: Study MUST consume the native card model and call Anki's library directly
   for scheduling. The app owns card parsing, content, and presentation.
-- **FR-026**: Every card MUST start as a new card. The system imports no review history
+- **FR-026**: Every card MUST start as a new card. The system imports no scheduler history
   from an Anki collection.
 
 **Learning record**
 
 - **FR-028**: For each presentation of a card, the system MUST record: the time, with the
   local time zone offset; the card ID; the deck, folder, deck title, and tags of the card
-  at that moment; an identifier of the content shown; the session and the position in
+  at that moment; an identifier of the content shown; the session and the position (the number of the presentation in the session, from 1; an
+  undo, a return from an edit, and a change of the card each make a new presentation) in
   it; the kind of presentation (new, learning, review, relearning); the time from showing
   the front to the reveal; the time from the reveal to the grade; the time the window was
   not in focus; the grade, or the fact that the user left without one; the interval each
   of the four grades offered; the scheduler's state and memory estimate for the card
-  before and after; and the scheduling settings and parameter set in effect.
+  before and after; and the scheduling settings and parameter set in effect. The time without focus is the
+  time, inside the presentation, in which the page was hidden or the window did not have
+  the input focus; it is one total for the time before and after the reveal. The
+  scheduler's state before the grade is the interval in days, the due value, the number
+  of grades, the number of lapses, and the FSRS stability, difficulty, and
+  retrievability; the last three are empty for a card that has no memory state. The
+  state after the grade is the interval in days, the due value, and the FSRS stability
+  and difficulty.
 - **FR-029**: The system MUST record times as measured. A limit that the scheduler applies
   to its own recorded answer time MUST NOT limit the learning record.
 - **FR-030**: The system MUST keep the content of each card as the user saw it at each
-  presentation, so that an analysis can read what was shown after the card is edited or
-  removed.
+  presentation, so that an analysis can read what was shown after the card is edited or removed. One
+  content version is the native front and back source, the identity of the rendering
+  assets (the macro set and the renderer), the bytes of each image that the card refers
+  to, and the mapping from the card's image references to those bytes. A diagram is in
+  it as its source, which is part of the card source; its compiled SVG is not kept.
 - **FR-031**: The system MUST NOT delete or overwrite an entry of the learning record. An
   undo, a correction, and a removal are new entries that refer to earlier ones.
-- **FR-032**: The system MUST record each session with its start, its end, and its scope.
-- **FR-033**: The system MUST record each change to a card that the review store applies:
+- **FR-032**: The system MUST record each session with its start, its scope, its end, and the cause of its end: `left` (the user left with a card on
+  screen, or closed the window), `finished` (the user left from the Finished state),
+  `host-stopped` (the core stopped in order with the session open), or `recovered`
+  (written at the next start for a session that has no end). The model `machines/StudyLifecycle.tla` gives the states of
+  a session and of a store and the transitions between them.
+- **FR-033**: The system MUST record each change to a card that the store applies:
   added, content changed, tags changed, moved, removed, restored, with its time.
 - **FR-034**: The system MUST record each change of a scheduling setting and each change
   of the scheduler's parameters, with the earlier value, the later value, and the time.
 - **FR-035**: The system MUST record, with each entry, the release of the app and the
   version of the scheduler that wrote it.
 - **FR-036**: The learning record MUST be complete without the scheduler's own database:
-  every grade that the scheduler holds is also in the learning record, with the
-  scheduler's values for it.
-- **FR-037**: The learning record MUST be readable with standard data tools, without this
-  app and without Anki, while the app runs and when it does not.
+  every grade that the scheduler holds is also in the learning record, with the nine
+  values of Anki's review log for it (Scheduler settings). An entry that the app writes
+  at a later start, for a grade that it did not record when the grade was made, is
+  marked as recovered. In it, the presentation, the time to reveal, the time to grade,
+  the time without focus, and the scheduler's state after the grade are empty, and the
+  time of the grade is Anki's.
+- **FR-037**: The learning record MUST be readable with standard data tools, without
+  this app and without Anki, while the app runs and when it does not. It is one SQLite 3
+  database file in write-ahead-log mode, with no extension module, no encryption, and no
+  compression. A reader opens it read-only.
 - **FR-038**: The project MUST document every field of the learning record: its meaning,
   its unit, and when it is empty.
 - **FR-039**: The format of the learning record MUST only grow. Every entry written by an
   earlier release MUST stay readable and unchanged under every later release.
-- **FR-040**: The dated backups (FR-018) MUST include the learning record.
-- **FR-041**: A store MUST belong to a workspace and not to its path. When the system
+- **FR-040**: Merged into FR-018.
+- **FR-041**: A store MUST belong to a workspace and not to its path. A store has an
+  identifier and the list of the workspace paths that it was attached to, in order; the
+  last is its current path. A workspace holds no identifier. The store of a workspace is the store whose current path is the path of the workspace.
+  When more than one store has that current path, none is attached, and the user
+  chooses in the dialog **Choose a study store**. When the system
   finds no store for the path of a workspace and at least one store exists, it MUST ask
   the user to attach an existing store or to start a new one.
 - **FR-042**: Users MUST be able to find the location of the learning record from inside
-  the app.
+  the app, in the record block of the Study screen (Interface).
 - **FR-043**: The learning record MUST stay on the user's machine. The system MUST NOT
   send any part of it elsewhere.
 
 **Scheduling for long-term retention**
 
-- **FR-044**: When the reviews due exceed what the user studies in a day, the system MUST
-  offer first the cards that the scheduler estimates the user is most likely to have
-  forgotten, so that cards the user knows best wait longest.
-- **FR-045**: Scheduler tags that mark a card as repeatedly failed MUST survive every
-  deck change, so that the record and the review store both show which cards are weak.
-- **FR-046**: Users MUST be able to fit the scheduler's parameters to their own review
-  history with Anki's own fitting code, see Anki's measures of the fit, and accept or
-  reject it.
+- **FR-044**: The system MUST offer due reviews in the order of ascending
+  retrievability, at all times: the cards that the scheduler estimates the user is most
+  likely to have forgotten come first. The order changes which cards wait only when the
+  reviews due exceed what the user studies in a day; then the cards that the user knows
+  best wait longest.
+- **FR-045**: The scheduler tag `leech`, which Anki adds at the leech threshold
+  (Scheduler settings), MUST survive every deck change, so that the record and the store both show which cards are weak.
+- **FR-046**: Users MUST be able to fit the scheduler's parameters to the scheduler
+  history of the whole store with Anki's own fitting code, see two measures of the fit
+  for the current and for the fitted parameters, and accept or reject it. The measures
+  are the log loss and the root-mean-square error over bins that Anki's evaluation of a
+  given parameter set returns (Anki: `rslib/src/scheduler/fsrs/params.rs:311-337`). When
+  the history gives no training item, or Anki reports that the history is insufficient,
+  the system MUST say so with Anki's message and MUST change nothing.
 
 **One running copy and file placement**
 
 - **FR-047**: The app MUST run as one copy. A second launch MUST bring the running
   window to the front and MUST NOT start a second copy.
-- **FR-048**: The system MUST follow the XDG Base Directory Specification. Each file it
+- **FR-048**: The system MUST follow the XDG Base Directory Specification, version 0.8.
+  A base directory whose variable is unset, empty, or not an absolute path takes the
+  default of that specification: `~/.local/share` (data), `~/.config` (configuration),
+  `~/.local/state` (state), `~/.cache` (cache). The core, the analyses, and the logs use
+  the directory `math-flashcards` under each base directory. The shell library places
+  its own two files by the identifier of the app, `dev.math.flashcards`, and offers no
+  other name: the web view's data in `dev.math.flashcards/webview/` under the cache
+  directory, and `dev.math.flashcards/preferences.json` under the configuration
+  directory, which holds one value, the path of the last workspace. Each file it
   writes outside the workspace MUST be under the base directory for its kind: learning
   data under the data directory, preferences under the configuration directory, other
   persistent state under the state directory, and data that the app can regenerate under
@@ -544,8 +1042,14 @@ record changes, and the earlier analyses give the same results.
 - **FR-049**: All learning data of a workspace MUST be in one directory. A copy of that
   directory MUST be a complete store that the app attaches on any machine (FR-041).
 - **FR-050**: Users MUST be able to write a complete copy of a store to a directory they
-  choose, in one action, from inside the running app. The learning record MUST hold each
-  copy that was made, with its time and place.
+  choose, in one action, from inside the running app. The learning record MUST hold each copy that was made, with its time and place. The
+  copy is the directory `math-flashcards-study-<UTC time>/<store identifier>/` inside the
+  chosen directory. The chosen directory MUST exist and MUST be outside the directory that holds the
+  stores (`math-flashcards/study/` under the XDG data directory). For a directory inside
+  it the message is `Choose a copy destination outside the live Study data directory.`
+  For a directory that does not exist, and when the copy fails, the system MUST show the
+  cause that the operating system reports. A failed copy MUST leave no partial copy. A session that is open stays open and shows its card in a
+  new presentation; the control is in the Study settings dialog (Interface).
 - **FR-051**: Every action in the app that bears on the user's learning MUST be
   recoverable from the git history of the workspace or from the learning record. The
   table below names the source for each action. An action in neither needs a stated
@@ -553,24 +1057,27 @@ record changes, and the earlier analyses give the same results.
 
 | Action in the app | Git history of the workspace | Learning record |
 | --- | --- | --- |
-| Write, edit, tag, move, remove, or restore a card; rename, merge, or reorder decks | Each committed state of the deck files | Each saved state that reaches the review store, with its time and the content (FR-030, FR-033) |
+| Write, edit, tag, move, remove, or restore a card; rename, merge, or reorder decks | Each committed state of the deck files | Each saved state that reaches the store, with its time and the content (FR-030, FR-033) |
 | Start, leave, or finish a study session | | FR-032 |
 | See a card in study, reveal it, grade it, or leave it ungraded | | FR-028 |
 | Undo a grade | | FR-031 |
 | Change a scheduling setting; accept a fit | | FR-034 |
 | Create, attach, or copy a store | | FR-041, FR-050 |
-| Open a card in the editor, outside study | | FR-058 |
+| Open a card in the editor, also from Study with **Edit** | | FR-058 |
 | Search for cards | | Not recorded. A search gives a list; the card that the user opens from it is recorded as a view (FR-058). |
 | Run an analysis or generate a package | | Not recorded. Neither is an act of learning or recall. |
 
-- **FR-058**: The system MUST record each time a card is open in the editor: the card,
-  the time, how long it was open, and how long the window was without focus. The user
+- **FR-058**: The system MUST record each time a card is open in the editor: the card, the time, how long it was open, and how long the window was without focus.
+  A card is open in the editor while it is the selected card of the card list of the
+  open deck file; the place of the text cursor does not count. This includes a card that
+  the user opens from Study with **Edit**. The Study screen itself is not an editor
+  view. The user
   sees the answer of a card there outside the schedule, and an analysis of recall needs
   that fact.
 
 **Analysis and the three parts**
 
-- **FR-052**: The core (scheduling, the review store, and every write of the learning
+- **FR-052**: The core (scheduling, the store, and every write of the learning
   record) MUST be the only part of the app that changes learning data.
 - **FR-053**: An analysis MUST read the learning record without the ability to change
   it, MUST compute its result from recorded history, and MUST keep no permanent data of
@@ -580,53 +1087,99 @@ record changes, and the earlier analyses give the same results.
 - **FR-055**: Users MUST be able to list the analyses in the app, run one, and see its
   result, under the name **Statistics**. A failure of one analysis MUST NOT affect study
   or another analysis.
-- **FR-056**: The first analyses MUST be: for each folder and month, the number of
-  presentations, the share graded Again, and the mean time to reveal; and the
-  scheduler's predicted recall against the recall observed.
+- **FR-056**: The first analyses MUST be these two. Neither counts a recovered entry.
+  1. **Recall by folder.** One row for each folder and month that has presentations
+     whose grade was not undone. The folder is the path, relative to the workspace, of
+     the folder that directly holds the deck; it is empty for a deck at the top level,
+     and a folder does not include its subfolders. The month is the calendar month of
+     the presentation in UTC. The row gives the number of those presentations, graded
+     or not; the number graded Again divided by the number graded; and the mean time to
+     reveal of those that have one.
+  2. **Calibration.** For the presentations of kind review whose grade exists and was
+     not undone: ten bands of the scheduler's predicted recall before the grade (the
+     FSRS retrievability), each 0.1 wide, the last with 1.0 in it, and one band for a
+     missing prediction. Each band gives the number of grades, the mean predicted
+     recall, and the share graded Hard, Good, or Easy.
 - **FR-057**: The project MUST check the boundaries between the interface, the core, and
-  the analyses at each commit.
+  the analyses at each commit: no analysis imports the core, Anki, or the entry script;
+  the core does not import the analyses; no analysis imports another; and the interface
+  can change learning data only through the study requests of the bridge, so the shell
+  grants it no permission to write a file or to open a database: its file-system
+  permissions are to watch a path and to end a watch.
 
 **Basis in research**
 
 - **FR-059**: An analysis MUST name each measure that it computes from grades as
-  self-graded. A grade is the person's own judgement of a recall in thought, and
+  self-graded, in the label of the measure's column and in the summary of the analysis. A grade is the person's own judgement of a recall in thought, and
   research finds that adults grade their own recalled definitions too high.
-- **FR-060**: An analysis that reports a subject as weak or fluent MUST state that the
-  result is about recall of the cards of that subject. Research finds weak transfer from
+- **FR-060**: An analysis that reports a subject as weak or fluent MUST state, in its
+  summary, that the result is about recall of the cards of that subject. Research finds weak transfer from
   recall of tested material to other use of it.
+
+**Diagrams, logs, and dependencies**
+
+- **FR-061**: One job MUST compile the diagrams of the saved decks. It runs without the
+  app, from `just compile-diagrams`. The app MUST start the job when a workspace opens,
+  on the user's request (**Compile diagrams**), and after the edit of a card ends. The
+  edit of a card ends 2 seconds after the last save. The app starts the job at no other
+  time. A card MUST show the cached SVG of a diagram and MUST NOT wait for a compile. The
+  Pandoc TikZ filter owns the compile and the cache: it compiles a diagram only when the cache has no SVG for the diagram. The cache file
+  of a diagram is `dzgtikz-<SHA-1>.svg` in `math-flashcards/tikz-images/` under the XDG
+  cache directory. The SHA-1 is over the diagram source after the filter resolves its
+  macros, the LaTeX template of the filter, the rendering identity, and the directory of
+  the deck file. The rendering identity is a digest of every file of the app's copy of
+  the TikZ assets, by relative path and content. The source of a
+  diagram is in the card Markdown.
+- **FR-062**: The app MUST write a log of its operations under the XDG state directory,
+  in `math-flashcards/diagnostics/`: for each operation of the shell and of the bridge,
+  its name, its start, its result, and its elapsed time, and for each failure its cause.
+  Each process of the bridge writes a directory named by a new UUID, with
+  `context.json` (the revision, the runtime, and the inputs), `events.jsonl` (one JSON
+  object on each line, for the start and for the end of an operation), and one profile
+  file for each operation. The shell writes `native/native.log`, one line for each event
+  in the form `[date][time][target][level] event=… key=value`, in UTC, and starts a new
+  file at 40,000 bytes. The app deletes no log.
+  Each test run MUST keep its log, its timings, its revision, and its inputs in
+  `test-history/`.
+- **FR-063**: A failure of a dependency MUST reach the user with its cause, in the form
+  that Edge Cases and the Interface section give: a store that Anki's library cannot
+  read, a diagram that did not compile, and a missing Pandoc program or filter.
 
 ### Key Entities
 
 - **Card**: One front and back pair of native Markdown source in a deck, identified by
   its card ID. It has tags and one deck; the shared editor renderer presents its source.
-- **Deck**: One Markdown file. Its title places it in the hierarchy of folders and decks.
-- **Schedule**: The review state of one card: new, learning, or in review; its due time;
+- **Deck**: One Markdown file. Its path in the workspace places it in the hierarchy of
+  folders and decks. Its title is the name that the interface shows.
+- **Schedule**: The scheduling state of one card: new, learning, review, or relearning;
+  its due time;
   its interval; and the scheduler's memory estimate for it.
-- **Review record**: One grade of one card: the time, the grade, the time the user took,
-  and the schedule before and after.
-- **Review session**: The sequence of cards the user grades between starting and ending a
-  review of a chosen deck, folder, or workspace.
+- **Response**: The entry of the learning record for the grade of one presentation: the
+  time, the grade, the times the user took, and the schedule before and after.
+- **Session**: One use of Study on one scope, from its start to its end (Glossary): a
+  sequence of presentations.
 - **Scheduling settings**: The daily new-card limit, the daily review limit, and the
   target recall probability.
-- **Review store**: The durable store of schedules, review records, and settings for one
-  workspace.
+- **Store**: The directory of all learning data of one workspace: schedules, responses,
+  settings, and the learning record.
 - **Learning record**: The permanent, append-only record of everything the app observes
-  about the user's learning in one workspace. It is part of the review store and is
-  readable without the app and without Anki.
+  about the user's learning in one workspace. It is a file in the store and is readable without the app and without Anki.
 - **Presentation**: One showing of one card to the user, with its times, its grade or
   the absence of one, the content shown, the card's subject at that moment, and the
   scheduler's state before and after.
-- **Content version**: The front and back of a card as shown at a presentation.
-- **Card change**: One change that the review store applied to a card: added, content
+- **Content version**: What a presentation showed: the front and back source, the
+  identity of the rendering assets, the image bytes, and the mapping from the card's
+  image references to those bytes (FR-030).
+- **Card change**: One change that the store applied to a card: added, content
   changed, tags changed, moved, removed, or restored.
 - **Settings change**: One change of a scheduling setting or of the scheduler's
   parameters, with the earlier and later values.
-- **Core**: The part of the app that schedules, holds the review store, and writes the
+- **Core**: The part of the app that schedules, holds the store, and writes the
   learning record.
 - **Analysis**: One computation over the learning record that gives the user a result
   about their learning. It has a name and a description, and it stands alone.
 - **Store copy**: A complete copy of a store in a directory that the user chose.
-- **Editor view**: One time that a card was open in the editor outside study, with its
+- **Editor view**: One time that a card was open in the editor, with its
   duration and the time without focus (FR-058).
 - **Parameter set**: One set of the scheduler's parameters, with its source (Anki's
   default or a fit) and the time it applied from.
@@ -635,27 +1188,34 @@ record changes, and the earlier analyses give the same results.
 
 ### Measurable Outcomes
 
-- **SC-001**: From a running app, the user reaches the first card of a review in at most
-  two actions, with no export and no second program.
-- **SC-002**: After the user selects a grade, the next card is readable within 0.5 seconds
-  in 95% of cases.
-- **SC-003**: After a deck is saved, its changed cards show the new content in review
+- **SC-001**: From a running app, the user reaches the first card of a session in at most
+  two actions, with no export and no second program. An action is one click, or one key
+  or key combination. The two actions are the **Workspace** button and **Study**, or the
+  context menu of a deck and **Study**.
+- **SC-002**: After the user selects a grade, the next card is readable within 0.5 seconds in 95% of cases: in a session of 20 grades in a row on the full
+  collection, in at least 19. The time starts at the key or click that selects the
+  grade. The card is readable when its front text is on screen and **Show Answer** is
+  on screen; the typesetting of its equations is not part of the limit. The same limit holds for the card that returns after Undo.
+- **SC-003**: After a deck is saved, its changed cards show the new content in Study
   within 10 seconds, with no action by the user.
 - **SC-004**: Across edits of text, moves between decks, deck renames, deck merges, and
   reorders, 100% of cards keep their due date and history.
-- **SC-005**: When the app is terminated during a review, zero selected grades are lost.
+- **SC-005**: When the app is terminated during a session, zero selected grades are lost.
 - **SC-006**: On the full collection of about 3,300 cards in 68 decks, every card of
-  every saved deck is available for review, and the deck tree shows counts within
-  2 seconds of opening the workspace after the first preparation.
-- **SC-007**: A card in review and the same card in the editor use the same native
+  every saved deck is available for study, and the deck tree shows counts within
+  2 seconds of opening the workspace after the first preparation. The time starts when
+  the user selects the workspace, or at the start of the app for the last workspace, and
+  ends when each row of the deck tree shows its counts.
+- **SC-007**: A card in Study and the same card in the editor use the same native
   source and shared renderer for text, equations, diagrams, and images.
 - **SC-008**: For 100% of grades, the interval that the app shows on the selected grade
   equals the interval that Anki's scheduler stores for the card, and Anki's own database
-  check reports no problem in the review store.
+  check reports no problem in the store.
 - **SC-009**: 100% of presentations, graded or not, are in the learning record with every
   field of FR-028. Every grade in the scheduler's log has its entry in the learning
   record.
-- **SC-010**: Across undo, card edits, moves, removals, deck reorganization, app updates,
+- **SC-010**: Across undo, card edits, moves, removals, deck reorganization, the installation of a
+  new release,
   **Rebuild cached data**, and a change of the workspace path, zero entries of the
   learning record are lost or changed.
 - **SC-011**: With a standard database tool and the field documentation alone, the user
@@ -682,16 +1242,30 @@ record changes, and the earlier analyses give the same results.
 - **SC-019**: After every analysis in the app has run, 100% of the entries of the
   learning record are unchanged.
 
+### Time limits
+
+SC-002, SC-003, and SC-006 are the time limits of this feature. These operations have
+no time limit, and each shows that it runs:
+
+| Operation | What shows |
+| --- | --- |
+| The first preparation of a workspace | The number of deck files prepared, of the total (Sidebar status) |
+| The store catches up with a file that another program changed. The app watches the workspace folder and reads a changed file as it reads its own save | `Preparing study cards (N of M decks)` |
+| An analysis | `Running analysis` |
+| A fit | `Fitting scheduler to stored reviews…` |
+| A copy of the store | `Saving the learning store…` |
+
 ## Assumptions
 
 - One person uses one running copy of the app on one desktop machine. Synchronization
-  with AnkiWeb, review on a phone, shared decks, and add-ons are out of scope.
+  with AnkiWeb, study on a phone, shared decks, and add-ons are out of scope.
 - The workspace is a git repository, and the user or the user's agents commit it. The
   app makes no commit.
-- The app is the only program that reviews these cards after this feature exists.
+- The app is the only program that schedules these cards after this feature exists.
 - Scheduling uses Anki's current algorithm, FSRS, with Anki's default parameters until
-  the user accepts a fit to their own history (User Story 7).
-- Each workspace has its own review history.
+  the user accepts a fit to their own history (User Story 7). Scheduler settings gives
+  each value.
+- Each workspace has its own learning data.
 - The subject of a card, for analysis, is its folder, its deck, and its tags. The system
   adds no separate subject classification.
 - This feature makes the place for analyses and ships the two of FR-056. Further
@@ -704,11 +1278,19 @@ record changes, and the earlier analyses give the same results.
   an answer. Research on definitions favours a produced and checked answer (`research.md`
   R19); a form of study with one is a later feature.
 - The target probability of recall, the learning steps, and the review order are
-  defaults of Anki or choices from its manual. No research source supports their values
-  (`research.md` R19).
+  defaults of Anki or choices from its manual, with the values of Scheduler settings. No
+  research source supports their values (`research.md` R19).
 - Cards have one front and one back. Cloze deletions, typed answers, audio, and card
   templates are out of scope.
-- Filtered decks, custom study, burying, and manual rescheduling are out of scope for
-  this feature.
+- Filtered decks, custom study, burying, suspending by the user, flags, marks, card
+  information, audio, and manual rescheduling are out of scope for this feature. These
+  are the actions of the **More** menu of Anki's reviewer.
+- Anki's licence is AGPL-3.0-or-later. One person uses the app on one machine, and the
+  app is not given to another person, so the licence puts no duty on this feature. A
+  distribution of the app would bring the combined work under that licence.
+- The learning record grows by one entry for each presentation. With the initial limits
+  that is about 300 presentations a day at most, and about 100 MB a year at an estimate
+  of 1 kB for each presentation. The estimate is not measured, and no analysis has a
+  time limit at that size (Time limits).
 - The card editor, package export, Problems list, and deck organization keep their
   current behaviour.

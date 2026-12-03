@@ -185,3 +185,26 @@ desktop-format:
     uvx ruff format desktop/backend.py desktop/tests desktop/linux/install.py
     cd desktop && bunx prettier --write src tests/*.ts vite.config.ts index.html
     cd desktop/src-tauri && cargo fmt
+
+[doc("Check one model of specs/: a TLA+ .cfg with TLC on its module, or a .dot graph with Graphviz.")]
+machine file:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    file=$(realpath -e --relative-to=. -- {{quote(file)}})
+    case "$file" in
+        specs/*.dot) exec dot -Tsvg "$file" -o /dev/null ;;
+        specs/*/machines/*.cfg) ;;
+        *) echo "Select one specs/*/machines/*.cfg file or one .dot file under specs/." >&2; exit 2 ;;
+    esac
+    jar="$HOME/.cache/tla2tools/tla2tools-1.7.4.jar"
+    if [ ! -f "$jar" ]; then
+        mkdir -p "$(dirname "$jar")"
+        curl -sSfL -o "$jar" https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+    fi
+    echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $jar" | sha256sum -c --quiet
+    module=$(basename "$file" .cfg)
+    meta=$(mktemp -d)
+    trap 'trash "$meta"' EXIT
+    cd "$(dirname "$file")"
+    java -Xmx1g -XX:+UseParallelGC -cp "$jar" tlc2.TLC -workers 1 -fp 0 -seed 0 \
+        -metadir "$meta" -config "$module.cfg" "$module.tla"

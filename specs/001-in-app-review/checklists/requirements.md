@@ -59,3 +59,8 @@
   choice in `research.md` (R12).
 - SC-002, SC-003, and SC-006 state time limits. No measurement of the full workspace
   backs SC-003 and SC-006 yet; `research.md` records the measurements that exist.
+- The Interface and Scheduler settings sections state what the person sees and does, and
+  each value that the scheduler uses, with Anki citations at a fixed revision. FR-037,
+  FR-048, FR-061, and FR-062 name a file format, directory names, and a recipe because a
+  reader outside the app, the XDG rule, and the person who runs the job depend on them.
+  The Clarifications of 2026-12-04 list the defaults that the user has not confirmed.

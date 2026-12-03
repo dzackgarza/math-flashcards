@@ -222,7 +222,7 @@ window timings, or historical after-state from the card's current state.
 The nine `revlog_*` values preserve Anki's row without conversion. The two window
 durations preserve the full observed time. They serve different questions.
 Anki defines the raw review kinds in
-[`RevlogReviewKind`](https://github.com/ankitects/anki/blob/main/rslib/src/revlog/mod.rs).
+[`RevlogReviewKind`](https://github.com/ankitects/anki/blob/c2d0ab093763cc00321732deca7725adb645b832/rslib/src/revlog/mod.rs).
 
 ## Settings and parameter sets
 
