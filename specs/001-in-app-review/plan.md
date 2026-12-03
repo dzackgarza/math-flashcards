@@ -98,7 +98,8 @@ each):
 
 | Fact | Reason |
 | --- | --- |
-| Pointer movement, scrolling, and keys other than reveal and grade | No analysis in the purpose uses them, and they are not a measure of recall. |
+| Pointer movement, scrolling, and each key | No analysis in the purpose uses them, and they are not a measure of recall. The record holds the reveal and the grade, not the key or the click that made them. |
+| That a dialog of the app was open over a card, and for how long | The time is in the time to reveal or to grade (FR-028). A setting change, a fit, and a copy that the dialog made are in the record with their times. |
 | Keys and text in the editor between two saves | Each saved state of a card is recorded, and each time a card is open in the editor is recorded with its duration (FR-058). The text between saves is not a state that the user kept. |
 | Search text | A search gives a list. The card that the user opens from it is recorded as an editor view. |
 | Which analysis the user ran, and when | Reading a statistic is not an act of learning or recall. The analysis part cannot write the record, by design. |

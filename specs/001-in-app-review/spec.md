@@ -474,8 +474,8 @@ record changes, and the earlier analyses give the same results.
   is decided as a change of this specification.
 - A newer release of Anki's library cannot read the store, or an earlier release of the
   app meets a store that a newer library changed: Study is unavailable, the sidebar
-  shows `Study preparation failed` with `Cannot open <path>: <cause>`, and the editor
-  keeps working. The learning record is a separate file in the app's own format.
+  shows `Study preparation failed`, the alert of the causes shows
+  `Cannot open <path>: <cause>`, and the editor keeps working. The learning record is a separate file in the app's own format.
 - The Pandoc program or the TikZ filter is missing: the action that needs it fails, and
   the app's failure banner shows the cause that the program reports.
 
@@ -643,7 +643,10 @@ Grade buttons (Anki: `qt/aqt/reviewer.py:884-951`):
   the screen, so with the focus on **Edit**, **Undo**, **Study settings**, or **Return
   to editor**, Space and Enter select that button and neither reveal nor grade (Anki:
   `qt/aqt/reviewer.py:657-671`, `qt/aqt/profiles.py:556-557`).
-- Each button shows its key beside its name (App: Anki gives the key in a tooltip).
+- Each button shows its name and then, at the right of the name, its key in a key cap
+  (`Again` `1`). App: Anki gives the key in a tooltip.
+- While a grade is sent, **Undo**, **Edit**, and **Study settings** are disabled, and
+  **Return to editor** stays enabled.
 - Above each button is the interval that the grade leads to. The text is the text that
   Anki's `describe_next_states` returns, shown as given, with its Unicode isolation
   marks.
@@ -663,10 +666,15 @@ A grade that makes the card a leech shows the message `Card was a leech.`, in th
 kind of notification, for 3 seconds (Anki:
 `qt/aqt/reviewer.py:956-961`, `ftl/core/studying.ftl:10`).
 
-**Record block (App).** At the bottom of the Study screen, in each state but Opening:
+**Record block (App).** At the bottom of the Study screen, in the states Front,
+Revealed, and Finished, also with the message of a failed action:
 `Study store: <directory of the store>`, `Learning record: <path of the record file>`,
 and the button **Open study store folder**, which shows the record file in the file manager of the desktop (the shell's function to reveal a file)
 (FR-042).
+
+The selection of a deck or a card in the sidebar, or of a deck in the action list,
+during the Front, Revealed, or Finished state leaves Study (cause `left` with a card on
+screen) and opens that card in the editor.
 
 **States of the Study screen.**
 
@@ -860,7 +868,7 @@ app does not set. Each source is in Anki at the revision of External sources. No
 | New cards per day | 20 | Anki default, then the user | `rslib/src/deckconfig/mod.rs:44` |
 | Reviews per day | 200 | Anki default, then the user | `rslib/src/deckconfig/mod.rs:45` |
 | Target recall | 0.9 | Anki default (R19: default), then the user | `rslib/src/deckconfig/mod.rs:80` |
-| Learning steps | 1 minute, 10 minutes | Anki default | `rslib/src/deckconfig/mod.rs:96` |
+| Learning steps | 1 minute, 10 minutes | Anki default (R19: default) | `rslib/src/deckconfig/mod.rs:96` |
 | Relearning steps | 10 minutes | Anki default (R19: default) | `rslib/src/deckconfig/mod.rs:97` |
 | Learn-ahead limit | 20 minutes | Anki default | `rslib/src/config/schema11.rs:15` |
 | Maximum interval | 36500 days | Anki default | `rslib/src/deckconfig/mod.rs:52` |
@@ -908,8 +916,8 @@ Anki's review log has one row for each grade, with these values (Anki:
   the back on the user's command.
 - **FR-003**: The system MUST offer the grades Again, Hard, Good, and Easy for a revealed card, and MUST show for each grade the interval it produces, in the form
   that the Interface section gives.
-- **FR-004**: The system MUST record each grade, with its time and the time the user took,
-  at the moment the user selects it.
+- **FR-004**: The system MUST record each grade at the moment the user selects it.
+  FR-028 and FR-029 give the content of the record.
 - **FR-005**: The system MUST decide card order, intervals, learning steps, daily limits,
   and the day boundary with Anki's own scheduling code. The system MUST NOT contain a
   second implementation of these rules.
@@ -1203,7 +1211,8 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **FR-061**: One job MUST compile the diagrams of the saved decks. It runs without the
   app, from `just compile-diagrams`. The app MUST start the job when the app starts,
   on the user's request (**Compile diagrams**), and after the edit of a card ends. The
-  app's start is the start of its process, when it opens the last workspace. The opening of another workspace during a run does not start the job, so the diagrams
+  app's start is the first opening of a workspace in a run of its process: the last
+  workspace, or on a first run the workspace that the user chooses. The opening of another workspace during a run does not start the job, so the diagrams
   of that workspace that have no SVG in the cache show the text of a missing diagram
   until the user selects **Compile diagrams** or saves a card. A diagram that the job
   could not compile shows the same text, and the sidebar names its deck file. The
@@ -1211,9 +1220,11 @@ Anki's review log has one row for each grade, with these values (Anki:
   time. A card MUST show the cached SVG of a diagram and MUST NOT wait for a compile. The
   Pandoc TikZ filter owns the compile and the cache: it compiles a diagram only when the cache has no SVG for the diagram. The cache file
   of a diagram is `dzgtikz-<SHA-1>.svg` in `math-flashcards/tikz-images/` under the XDG
-  cache directory. The SHA-1 is over the diagram source after the filter resolves its
-  macros, the LaTeX template of the filter, the TikZ assets digest, and the directory of
-  the deck file. The TikZ assets digest is a digest of every file of the app's copy of
+  cache directory. The SHA-1 is over these four texts in this order, with one zero byte between
+  each two: the diagram source after the filter resolves its inputs, the LaTeX template
+  of the filter, the TikZ assets digest, and the absolute path of the directory of the
+  deck file (`filters/tikzcd.lua:241-254` of the Pandoc TikZ filter). A workspace that
+  moves compiles its diagrams again. The TikZ assets digest is a digest of every file of the app's copy of
   the TikZ assets, by relative path and content. The source of a
   diagram is in the card Markdown.
 - **FR-062**: The app MUST write a log of its operations under the XDG state directory,
