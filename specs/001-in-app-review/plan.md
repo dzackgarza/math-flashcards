@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `/specs/001-in-app-review/spec.md`
 
-**Plan card**: `PLAN-in-app-review` under `FEATURE-in-app-review` in the agent-memory vault. The card points to this directory, which owns the plan.
+**Owning issue**: [dzackgarza/math-flashcards#2](https://github.com/dzackgarza/math-flashcards/issues/2). The issue owns the plan, the tasks, the progress, and the evidence. This directory holds the design artifacts that the issue refers to.
 
 ## Summary
 
@@ -17,7 +17,9 @@ The bridge adds the PyPI `anki` wheel and one long-lived host process that holds
 collection for the workspace. A state-based sync keeps one scheduling note for each
 native `card-id`, so edits, moves, and renames keep review history. The app's existing
 card parser supplies native front and back source. The shared editor renderer displays
-it. A new React screen shows four grades with Anki's interval labels, counts, and Undo.
+it. A new React screen shows the Study interface that the specification states
+(spec.md, Interface): Anki's arrangement of the bottom bar, counts, grades, and finished
+content, and the app's own top bar, record block, and dialogs.
 
 Beside the collection, the host writes the learning record: an append-only SQLite
 database that the app owns. It holds each showing of a card with its content, subject,
@@ -56,7 +58,7 @@ inside the app.
 
 **Constraints**: No network at run time; the learning record never leaves the machine; no row of the record is updated or deleted; the record's schema only grows; installed releases are immutable; dependency changes retain package-manager lockfiles; the complete tier 1 loop under five minutes; Anki is AGPL-3.0-or-later; an analysis has a read-only connection and imports no core code; every file outside the workspace is under its XDG base directory
 
-**Scale/Scope**: About 3,300 cards in 68 decks; a record that grows for decades (an estimate of 1 kB for each presentation, not measured); a catalog of analyses that grows for decades; two new screens (Study, Statistics); fourteen study actions and two analysis actions; one new process type
+**Scale/Scope**: About 3,300 cards in 68 decks; a record that grows for decades (an estimate of 1 kB for each presentation and about 100 MB a year; T058 measures it); a catalog of analyses that grows for decades; one new screen (Study) and one new dialog (Statistics); fourteen study actions and two analysis actions; one new process type
 
 ## Constitution Check
 
@@ -69,12 +71,12 @@ inside the app.
 | II. Native cards, shared rendering, direct Anki integration | Study uses the native card source returned by `cards()` and the shared editor renderer, with the app's MathJax, active macros, diagrams, and recorded media. The core calls Anki's library directly for scheduling; its notes contain the stable card ID as their sole field. | Holds: one diagram job (`compile-diagrams`, `just compile-diagrams`) compiles through the shared TikZ filter; the app starts it at workspace open, on request, and 2 s after the last save; Study and the editor show its SVGs or read the cache only (`TIKZ_CACHE_ONLY`) |
 | III. Dependencies before hand-written code | Scheduling, queues, undo, counts, backups, the database check, and parameter fitting are Anki calls. The sync plan compares native card IDs and source versions with the store. SQLite owns record storage, concurrent reads, and backup; the reference for permanence is the xAPI statement model, and the reference for scheduling fields is Anki's review log and the public research data set (R12). The editor's existing parser and renderer own card content. `anki` has no version pin. | Pass, with the record schema for the user's approval |
 | IV. Fail loudly | Unreadable store, failed copy, failed analysis, unknown store, stale card, invalid settings, too little history, and render failures each reach the window with their cause. No empty store replaces an unreadable one or an unattached one. No import path for earlier history. The record has no migration: its schema only grows, as principle VI requires. | Pass |
-| V. Proof through the real application path | `desktop/tests/study.py` drives the real window and bridge, reads the real store, and reads the real record with `sqlite3` alone. The native scenario proves the host route. Each story's test is committed before its implementation. | Pass |
+| V. Proof through the real application path | `desktop/tests/study.py` drives the real window and bridge, reads the real store, and reads the real record with `sqlite3` alone. The native scenario proves the host route. Each story's test is committed before its implementation. The tier 1 loop measures 352 s against the limit of 300 s (Timing triage). | Open: T081, T059 |
 | VI. The learning record is complete, permanent, and open to analysis | Complete: each presentation, response, undo, session, card change, and settings change is a row (FR-028 to FR-035); rows that Anki has and the record lacks are recovered at open (FR-036). Permanent: the host has no update or delete statement; a store attaches to a new path (FR-041); backups include the record. Independent: a second database in a documented format, readable without the app and without Anki. Additive: a `schema` table and a committed first-version fixture that every later release must read. Open: SQLite, a `review` view, `docs/study-record.md`, and the mapping to the research data set. Private: no study action calls Anki's sync or opens a connection; this is established by inspection; T090 adds the test. Scheduling: ascending retrievability and tag-only leeches (R9). | Pass |
 | VI, easy to keep and covers every act of learning | The store directory is the whole of a workspace's learning data. `study-copy` writes a complete copy to a chosen directory, and a copy attaches on any machine (R18). The specification's table names, for each action that bears on learning, the git history or the record row that holds it; a card open in the editor is a new `editor_view` row (FR-058). | Pass |
 | VII. One person, one running copy | The single-instance plugin gives the focus to the running window (R15). One host is the only writer of the store for the life of the running copy, and an update takes effect at the next launch. | Pass |
 | VIII. XDG Base Directory placement | R16 gives the directory of each file. The feature writes learning data under the data directory and writes no result of an analysis to a file; a result that a later analysis stores is a cache file (R16). The shell creates the web view with its data directory under the cache directory (R16, T082). | Pass |
-| IX. Three parts with a small blast radius | Core in `desktop/study/`, analyses in `desktop/analysis/`, interface in `desktop/src/` (R17). An analysis has a read-only connection, runs outside the host, and returns a generic table that the Statistics screen renders, so a new analysis is one module. Import Linter contracts in the commit gate forbid imports across the boundary. The record holds facts, not results, so an analysis change needs no migration. | Open: T083. `just test-commit` runs the contracts, but the installed commit hook does not run that gate, and no check covers the interface. |
+| IX. Three parts with a small blast radius | Core in `desktop/study/`, analyses in `desktop/analysis/`, interface in `desktop/src/` (R17). An analysis has a read-only connection, runs outside the host, and returns a generic table that the Statistics dialog renders, so a new analysis is one module. Import Linter contracts in the commit gate forbid imports across the boundary. The record holds facts, not results, so an analysis change needs no migration. | Open: T083. The commit hook runs `just test-commit`, which runs the contracts. No check covers the interface yet. |
 | X. Learning decisions rest on published research | R19 gives, for each learning decision of the feature, its sources in `docs/learning-research.md` and a status. Supported: recall before reveal, spaced reviews, relearning, no setting aside, the recorded time to reveal. Inference: the adaptive schedule, and mixed subjects in a session. Default with no source: target recall 0.9, the learning steps, and the review order. Contrary evidence: recall in thought with a self-assigned grade, for definition cards; FR-059 and FR-060 state the limit in each analysis. Reading depth is recorded per source in the register. T079 requires full texts and qualifications before dependent learning decisions are accepted. | Open: T079 |
 | XI. Research becomes durable repository knowledge | Technical choices and alternatives belong in `research.md`; learning evidence belongs in `docs/learning-research.md`; dependency choices belong in `docs/desktop-dependency-survey.md`. Update the owner before accepting dependent work. | Pass at each decision |
 | XII. Durable logs, timing history, and measured optimization | Study scenarios retain revision, source and fixture digests, elapsed time, nested Python profiles, and diagnostics under `test-history/`. Application operations need XDG state logs and timings; broader test runners need the same durable evidence. | Open: T081 |
@@ -119,6 +121,9 @@ specs/001-in-app-review/
 │   └── analysis.md
 ├── checklists/
 │   └── requirements.md
+├── machines/
+│   ├── StudyLifecycle.tla   # the lifecycle of a session and of a store
+│   └── StudyLifecycle.cfg   # the checked model
 └── tasks.md
 ```
 
@@ -127,6 +132,7 @@ specs/001-in-app-review/
 ```text
 desktop/
 ├── backend.py               # entry script: anki dependency, the study-host command, the analysis-list and analysis-run commands
+├── diagnostics.py           # operation events and profiles under the XDG state directory
 ├── study/                   # new: THE CORE. The only writer of learning data
 │   ├── values.py            #   typed study values and requests
 │   ├── store.py             #   store identity, open, attach, counts, recovery, backups, copy
@@ -143,10 +149,13 @@ desktop/
 ├── .importlinter            # new: the import contracts between the parts
 ├── src/                     # THE INTERFACE
 │   ├── bridge.ts            # Zod schemas and request types for the study and analysis actions
-│   ├── study.tsx            # new: study screen, attach list, settings, record location, copy, fit, finished state
+│   ├── study-screen.tsx     # new: study screen, attach list, settings, record location, copy, fit, finished state
 │   ├── study.ts             # new: session state, timing of reveal, grade, focus, and editor views, sync loop, count tree mapping
 │   ├── statistics.tsx       # new: list of analyses and one renderer for every result table
 │   ├── editor.tsx           # shared native card face for editing and study
+│   ├── cards.ts             # native card input from the saved-source bridge
+│   ├── problems.ts          # the Problems list, with duplicate card IDs
+│   ├── problem-drawer.tsx   # the Problems drawer
 │   ├── App.tsx              # entry points, tree counts, sync triggers, editor round trip, editor views
 │   └── App.css
 ├── src-tauri/
@@ -156,9 +165,12 @@ desktop/
 ├── vite.config.ts           # the same study route and a media route for the browser build
 ├── tests/
 │   ├── study.py             # new: browser scenario with a real store; reads the record with sqlite3
+│   ├── study-*.py           # new: one browser scenario for each story (changes, scopes, corrections, draft, settings, fit, statistics, copy, preservation, keys, timing)
+│   ├── native-study.py      # new: the study scenario in the built window
+│   ├── installation.py      # the installed release
+│   ├── evidence.py          # keeps the log, timings, revision, and inputs of a test run in test-history/
 │   ├── analysis.py          # new: the catalog through the entry script; an added, a failing, and a broken analysis
 │   ├── boundaries.py        # new: each import contract rejects its violation
-│   ├── study.test.ts        # new: scope and count mapping units
 │   ├── native.py            # one study step and the second-launch step in the built window
 │   └── fixtures/            # study fixture decks; the first-version record and its row dump
 ├── linux/install.py         # the release holds both packages; validation imports them and anki
@@ -191,7 +203,8 @@ Native card input comes from `desktop/src/cards.ts`, through the saved-source br
 | US4 Correction | `study-undo` with its `undo` row; editor round trip | Quickstart steps for Undo and Edit |
 | US5 Load | Settings screen and bounds; setting-change rows; review order | Quickstart steps for limits, target recall, and order |
 | US7 Fit | `study-fit`, `study-apply-fit`, fit screen, parameter-set rows | Quickstart steps for the fit |
-| US8 Statistics | The analysis package, its two actions, the two first analyses, the Statistics screen, the authoring guide | Quickstart steps for the list, the results, the unchanged record, a failing analysis, and an added analysis |
+| US8 Statistics | The analysis package, its two actions, the two first analyses, the Statistics dialog, the authoring guide | Quickstart steps for the list, the results, the unchanged record, a failing analysis, and an added analysis |
+| Interface conformance | The built Study screen, deck tree counts, sidebar status, and finished content take the form of spec.md, Interface (tasks T097 to T110). The core returns three more facts to the interface: the queue of the card on screen, Anki's finished information, and whether a grade made the card a leech. No stored data changes | The `study-interface` scenario asserts each row of the Interface section in the real window |
 | Keeping the data | `study-copy`, **Save a copy**, a copy attached on an empty data directory | Quickstart steps for the copy |
 | Finish | Backups with record copies, the first-version record fixture read by the host and by every analysis, file placement in an empty home directory, native step, installer validation, documentation, full-workspace measurements | `just test-commit`; the manual table in `quickstart.md` |
 
@@ -265,20 +278,19 @@ before dependent work is accepted (constitution XI).
 | The record and the collection have no common transaction | Two SQLite files | The `response` row is written after Anki stores the grade; rows that the record lacks are recovered at each open and marked |
 | A later change breaks earlier record rows | Principle VI forbids it | A committed first-version record and its row dump; each later host must read it with every row equal |
 | The record's size over decades | Estimated, not measured | Measure in the Finish phase; content and media are stored once for each version, not for each presentation |
-| Anki's fit does not run in the wheel, or needs more history than a test can prepare | Presence of the calls probed; no call made | The US7 test task measures it first and records the result in `research.md` |
+| Anki's fit does not run in the wheel, or needs more history than a test can prepare | Measured (R14): the fit runs in the wheel, and one training item is enough | Closed by T048 |
 | No test proves that the record stays on the machine | A negative property | The host calls no sync function and opens no connection; a reviewer checks this by inspection; T090 adds an offline test |
 | Tests write to the real history | `desktop-test` isolates the cache directory only | The Foundation changes the recipe before the window opens any store |
 | Tier 1 feedback time | The complete tier 1 loop must stay under five minutes | Measure setup and nested work, fix repeated costs from a triage table, and run broader evidence at milestones |
 | A later agent puts an analysis into the core, or a core call into an analysis | Analyses are added all the time, by agents | The import contracts fail the commit; the analysis connection is read-only; `docs/analyses.md` and the repository `AGENTS.md` state the rule |
 | An analysis needs a dependency that conflicts with the core's | One environment for both packages (R17, alternative C) | Not handled now. A separate environment for the analyses is the next step when the first conflict occurs |
-| A newer `anki` changes the core's behaviour with no change in this repository | Principle III against principle IX | Open for the user. The record names the Anki version on each row, and the store has dated backups |
-| The second-launch step needs a D-Bus session in the native test | Not measured | The task for the step measures it and starts a session bus for the test when one is absent |
+| A newer `anki` changes the core's behaviour with no change in this repository | Principle III against principle IX | Decided: no version pin (the user's rule that dependencies track their latest versions). The record names the Anki version on each row, and the store has dated backups. The specification states the interface and the scheduler values at a fixed Anki revision, so a newer Anki does not change the requirement |
+| The second-launch step needs a D-Bus session in the native test | Measured (R15) | Closed by T062 |
 | The time of a copy for a large store, during which the host answers no request | Not measured | Measure in the Finish phase; the window shows progress |
 
 ## Complexity Tracking
 
 | Principle | State | Reason | Closed by |
 | --- | --- | --- | --- |
-| VIII | Kept. The web view writes its cache under the data directory (R16). | The web view library of Tauri owns the placement. The cache holds no learning data. | A change in `wry`, or a web view data directory under the cache directory; the user decides (R16) |
 | X | Open. The research register records reading depth and limits for each cited source. | A learning decision needs its relevant full texts and a supported conclusion or explicit default. | T079 before implementing the learning decision that consumes it |
-| III and IX | Open. `anki` has no version pin, and a newer `anki` changes the core's behaviour with no change in this repository. | The two principles disagree for this dependency. | The user's decision |
+| III and IX | Kept. `anki` has no version pin, and a newer `anki` changes the core's behaviour with no change in this repository. | The two principles disagree for this dependency. The user's rule that dependencies track their latest versions decides it. | Not closed |

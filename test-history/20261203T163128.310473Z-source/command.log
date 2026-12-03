@@ -1,0 +1,53 @@
+bun test v1.4.4 (38afee6c8)
+
+tests/source-roundtrip.test.ts:
+25 |   });
+26 |   const [output, diagnostics] = await Promise.all([
+27 |     new Response(process.stdout).text(),
+28 |     new Response(process.stderr).text(),
+29 |   ]);
+30 |   expect(await process.exited, diagnostics).toBe(0);
+                                                 ^
+error: Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/validate-corpus.py", line 23, in main
+    print(dispatch(request).model_dump_json(), flush=True)
+          ~~~~~~~~^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 1777, in dispatch
+    cards=validate(root, path, source)
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 1416, in validate
+    with render(path, source, scratch) as deck:
+         ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 1376, in render
+    process = subprocess.run(
+        [
+    ...<15 lines>...
+        check=True,
+    )
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['pandoc', '-f', 'markdown', '--lua-filter', '/home/dzack/gitclones/math-flashcards/desktop/paired-cards.lua', '--lua-filter', '/home/dzack/.cache/uv/environments-v2/backend-bd261e903a9711ce/lib/python3.14/site-packages/ankdown/ankdown.lua', '/home/dzack/gitclones/math-flashcards/decks/.flashcards-_84u4m64.tmp', '-t', 'plain']' returned non-zero exit status 127.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/validate-corpus.py", line 29, in <module>
+    main()
+    ~~~~^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/validate-corpus.py", line 25, in main
+    raise RuntimeError(path) from error
+RuntimeError: Mathematical Physics.md
+
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/source-roundtrip.test.ts:30:45)
+(fail) repository card ranges preserve source and agree with Pandoc export [976.87ms]
+
+ 0 pass
+ 1 fail
+ 7075 expect() calls
+Ran 1 test across 1 file. [1068.00ms]

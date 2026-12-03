@@ -124,6 +124,12 @@ No action updates or deletes a row of the learning record.
 - `labels` are Anki's interval texts for the four grades of that card.
 - `counts` are the remaining new, learning, and review counts of the scope.
 - `Finished.next_learning_seconds` is the time until a learning card returns, or null.
+- `queue` is the count that the card on screen belongs to, from the queued card that
+  Anki returns.
+- `Finished.learning_later`, `review_limit_reached`, and `new_limit_reached` are the
+  values of Anki's `congrats_info`: `learn_remaining`, and `review_remaining` and
+  `new_remaining` with their limits reached.
+- `leech` is true in the result of a `study-answer` whose grade made the card a leech.
 - `study-end` writes a `session_end` row with cause `left` or `finished`. A session that
   is not open returns `StaleCard`.
 
@@ -223,18 +229,16 @@ workspace-wide identity before applying scheduling changes.
 
 ## Window
 
+`spec.md`, Interface, owns the elements, arrangement, states, texts, and keys of the
+window. This table gives the rules that tie the window to the bridge.
+
 | Element | Contract |
 | --- | --- |
 | Entry points | **Study** on the workspace, on each folder, and on each deck in the tree; a **Study** command in the Ctrl-K menu. |
-| Keys | Space reveals the answer. 1, 2, 3, 4 select Again, Hard, Good, Easy. Ctrl-Z undoes. E opens the card in the editor. Escape leaves the session. |
 | Card | The native `front` source; after reveal, the `back` source below it. Both use the shared editor renderer in read-only mode, with the active macro set and recorded media. |
-| Grades | Four buttons, each with its `labels` text. Hidden until reveal. |
 | Timing | The window measures, with its monotonic clock, the time from the card on screen to the reveal, the time from the reveal to the grade, and the time in both that the window was hidden or without focus. It sends the three values with the grade. |
-| Counts | New, learning, and review counts of the scope, during the session and in the tree. |
 | Undo | Enabled when `undoable` is true. When false, its tooltip gives the reason. |
-| Finished | States that study for today is complete, Anki's own statement of the cards studied today (`Collection.studied_today()`), and the time until a learning card returns when there is one. |
 | Session end | The window sends `study-end` when the user leaves the session and when the queue is finished. |
 | Attach | For `Unattached`, the window lists each store with its paths, whether its current path exists, its last use, and its numbers of cards and grades. The user attaches one or starts a new one. Study is unavailable until the choice; the editor keeps working. |
-| Settings | New cards per day, reviews per day, and target recall, with their bounds. The path of the learning record and of the store, with a command that opens the folder. A command that runs the fit, shows both sets of measures, and applies the fitted set on the user's choice. **Save a copy** opens the folder picker and writes a copy of the store there. |
-| Editor views | When a card leaves the editor (another card is selected, the deck closes, a study session starts, or the window closes), the window sends `study-viewed` with the time the card was open and the time without focus. With no open store, it sends nothing. |
+| Editor views | When a card leaves the editor (another card is selected, the deck closes, a study session starts, the user returns to Study, or the window closes), the window sends `study-viewed` with the time the card was open and the time without focus. With no open store, it sends nothing. |
 | No scheduling logic | The window shows the labels, counts, and states that the host returns. It computes no interval, no due date, and no order. |

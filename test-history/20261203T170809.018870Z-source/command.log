@@ -1,0 +1,56 @@
+bun test v1.4.4 (38afee6c8)
+
+tests/source-roundtrip.test.ts:
+25 |   });
+26 |   const [output, diagnostics] = await Promise.all([
+27 |     new Response(process.stdout).text(),
+28 |     new Response(process.stderr).text(),
+29 |   ]);
+30 |   expect(await process.exited, diagnostics).toBe(0);
+                                                 ^
+error: Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/validate-corpus.py", line 23, in main
+    print(dispatch(request).model_dump_json(), flush=True)
+          ~~~~~~~~^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 1777, in dispatch
+    cards=validate(root, path, source)
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 1416, in validate
+    with render(path, source, scratch) as deck:
+         ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 1366, in render
+    format, prepared = render_diagrams(source, path)
+                       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 1170, in render_diagrams
+    svg = render_tikzcd_svg(node["c"][1], path)
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 1142, in render_tikzcd_svg
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: The commutative diagram did not compile through the shared TikZ-cd renderer. [tikzcd] lualatex failed (exit 1) without a TeX log:
+Unable to read locale data: please check the 'locale' settings of your environment for consistency. Exiting now.
+
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/validate-corpus.py", line 29, in <module>
+    main()
+    ~~~~^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/validate-corpus.py", line 25, in main
+    raise RuntimeError(path) from error
+RuntimeError: Category Theory.md
+
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/source-roundtrip.test.ts:30:45)
+(fail) repository card ranges preserve source and agree with Pandoc export [1219.54ms]
+
+ 0 pass
+ 1 fail
+ 7075 expect() calls
+Ran 1 test across 1 file. [1258.00ms]

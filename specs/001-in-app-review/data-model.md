@@ -117,7 +117,8 @@ are only inserted. `docs/study-record.md` is the field reference for the user.
 Rules for fields:
 
 - A field that the app could not observe is empty (SQL `NULL`), never zero. A recovered
-  `response` row has empty `presentation`, `reveal_ms`, `grade_ms`, and `unfocused_ms`.
+  `response` row has empty `presentation`, `reveal_ms`, `grade_ms`, `unfocused_ms`,
+  `after_interval_days`, `after_due`, `after_stability`, and `after_difficulty`.
 - `before_stability`, `before_difficulty`, and `before_retrievability` are empty for a
   card that has no memory state yet (a new card).
 - `tags`, `labels`, and `parameters` are JSON text. Times are integers in the unit that
@@ -217,9 +218,14 @@ StudyCard     = { presentation: PresentationId, card_id: CardId, deck: DeckPath,
                   front: str, back: str, assets: Digest,
                   media: { authored_url: retained_file_path }, references: { label: authored_url },
                   labels: GradeLabels, counts: Counts,
+                  queue: "new" | "learning" | "review",          # the count that the card on screen belongs to
+                  leech: bool,                                   # the grade before this card made its card a leech
                   undoable: bool }
 Timing        = { reveal_ms: int, grade_ms: int, unfocused_ms: int }   # measured by the window
 StudyFinished = { studied_today: str, next_learning_seconds: int | null,   # studied_today: Anki's Collection.studied_today()
+                  learning_later: int,                           # learning cards due later today
+                  review_limit_reached: bool, new_limit_reached: bool,   # Anki's congrats information
+                  leech: bool,
                   counts: Counts, undoable: bool }
 StudyNext     = { state: "Card", ...StudyCard } | { state: "Finished", ...StudyFinished }
 

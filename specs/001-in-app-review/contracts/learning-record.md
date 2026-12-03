@@ -10,7 +10,7 @@ for the user is `docs/study-record.md`.
 
 | Rule | Detail |
 | --- | --- |
-| File | `record.sqlite3` in the store directory. The app shows the path in the Study settings (FR-042). |
+| File | `record.sqlite3` in the store directory. The app shows the path in the record block of the Study screen (FR-042). |
 | Format | SQLite 3, with the write-ahead log. No extension, no encryption, no compression. |
 | Reader | Any SQLite client. A reader opens the file read-only. A reader needs no part of this app and no part of Anki (FR-037). |
 | While the app runs | A reader sees every committed row. The app keeps working. |

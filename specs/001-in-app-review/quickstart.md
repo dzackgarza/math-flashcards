@@ -61,7 +61,7 @@ browser. `just test-commit` includes it.
 | Stop the app; start it with an empty data directory that holds the copy; attach it | The counts and every record row equal those of the copy. |
 | Replace `collection.anki2` with an unreadable file and open the workspace | The window shows the error with the store path. The file is unchanged. |
 | Select **Rebuild cached data** | The store, its review log, and the record are unchanged. |
-| Open the Study settings | The path of the learning record shows and is the file that the scenario reads. |
+| Start a session and read the record block of the Study screen | The path of the learning record shows and is the file that the scenario reads. |
 | Stop the app; rename the workspace folder; open it | The window lists the existing store with its earlier path, last use, and numbers of cards and grades. No store is created. |
 | Attach the listed store | The counts and the review history are as before the rename. `store.json` lists both paths. The record has a `store_event` row of kind `attached`. |
 | Open a second workspace and select a new store | A second store directory exists. The first store is unchanged. |
