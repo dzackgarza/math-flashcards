@@ -1,18 +1,20 @@
 ---------------------------- MODULE StudyLifecycle ----------------------------
-VARIABLES host, store, session, recordOpen, lastCause, failure
+VARIABLES host, store, screen, recordOpen, lastCause, failure
 
-vars == <<host, store, session, recordOpen, lastCause, failure>>
+vars == <<host, store, screen, recordOpen, lastCause, failure>>
 
 HostStates == {"Stopped", "Running"}
 StoreStates == {"Closed", "Unattached", "Unreadable", "Open"}
-SessionStates == {"None", "Opening", "Front", "Revealed", "Editing", "Finished"}
-Recorded == SessionStates \ {"None", "Opening"}
+Screens == {"None", "Opening", "Front", "Revealed", "Editing", "Finished", "Lost"}
+Active == {"Front", "Revealed", "Editing"}
+Shown == Active \cup {"Finished"}
+InSession == Active \cup {"Opening"}
 Causes == {"left", "finished", "host-stopped", "recovered"}
 
 TypeOK ==
     /\ host \in HostStates
     /\ store \in StoreStates
-    /\ session \in SessionStates
+    /\ screen \in Screens
     /\ recordOpen \in BOOLEAN
     /\ lastCause \in Causes \cup {"none"}
     /\ failure \in BOOLEAN
@@ -20,7 +22,7 @@ TypeOK ==
 Init ==
     /\ host = "Stopped"
     /\ store = "Closed"
-    /\ session = "None"
+    /\ screen = "None"
     /\ recordOpen = FALSE
     /\ lastCause = "none"
     /\ failure = FALSE
@@ -31,141 +33,157 @@ Recover ==
     ELSE UNCHANGED <<recordOpen, lastCause>>
 
 HostStart ==
-    /\ failure' = FALSE
     /\ host = "Stopped"
     /\ host' = "Running"
-    /\ session' = session
+    /\ UNCHANGED <<screen, failure>>
     /\ \/ store' = "Open" /\ Recover
        \/ store' \in {"Unattached", "Unreadable"} /\ UNCHANGED <<recordOpen, lastCause>>
 
 Attach ==
-    /\ failure' = FALSE
     /\ host = "Running"
     /\ store = "Unattached"
     /\ store' = "Open"
     /\ Recover
-    /\ UNCHANGED <<host, session>>
+    /\ UNCHANGED <<host, screen, failure>>
 
 Begin ==
-    /\ failure' = FALSE
-    /\ store = "Open"
-    /\ session = "None"
-    /\ session' = "Opening"
-    /\ UNCHANGED <<host, store, recordOpen, lastCause>>
-
-OpenRefused ==
     /\ host = "Running"
-    /\ store = "Unreadable"
-    /\ session = "None"
-    /\ UNCHANGED vars
+    /\ store \in {"Open", "Unreadable"}
+    /\ screen = "None"
+    /\ screen' = "Opening"
+    /\ UNCHANGED <<host, store, recordOpen, lastCause, failure>>
+
+SessionStarted ==
+    /\ screen = "Opening"
+    /\ store = "Open"
+    /\ ~recordOpen
+    /\ recordOpen' = TRUE
+    /\ UNCHANGED <<host, store, screen, lastCause, failure>>
+
+NextCard ==
+    \/ screen' = "Front" /\ UNCHANGED <<recordOpen, lastCause>>
+    \/ screen' = "Finished" /\ recordOpen' = FALSE /\ lastCause' = "finished"
 
 Opened ==
+    /\ screen = "Opening"
+    /\ store = "Open"
+    /\ recordOpen
+    /\ NextCard
     /\ failure' = FALSE
-    /\ session = "Opening"
-    /\ session' \in {"Front", "Finished"}
-    /\ recordOpen' = TRUE
-    /\ UNCHANGED <<host, store, lastCause>>
+    /\ UNCHANGED <<host, store>>
 
 OpenFailed ==
-    /\ failure' = FALSE
-    /\ session = "Opening"
-    /\ session' = "None"
-    /\ UNCHANGED <<host, store, recordOpen, lastCause>>
+    /\ screen = "Opening"
+    /\ store = "Unreadable" \/ ~recordOpen
+    /\ screen' = "None"
+    /\ UNCHANGED <<host, store, recordOpen, lastCause, failure>>
 
 Reveal ==
+    /\ screen = "Front"
+    /\ screen' = "Revealed"
     /\ failure' = FALSE
-    /\ session = "Front"
-    /\ session' = "Revealed"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 Grade ==
+    /\ screen = "Revealed"
+    /\ NextCard
     /\ failure' = FALSE
-    /\ session = "Revealed"
-    /\ session' \in {"Front", "Finished"}
-    /\ UNCHANGED <<host, store, recordOpen, lastCause>>
+    /\ UNCHANGED <<host, store>>
 
-Undo ==
+UndoInSession ==
+    /\ screen \in {"Front", "Revealed"}
+    /\ screen' = "Front"
     /\ failure' = FALSE
-    /\ session \in {"Front", "Revealed", "Finished"}
-    /\ session' = "Front"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 Edit ==
+    /\ screen \in {"Front", "Revealed"}
+    /\ screen' = "Editing"
     /\ failure' = FALSE
-    /\ session \in {"Front", "Revealed"}
-    /\ session' = "Editing"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 ReturnToStudy ==
+    /\ screen = "Editing"
+    /\ NextCard
     /\ failure' = FALSE
-    /\ session = "Editing"
-    /\ session' \in {"Front", "Finished"}
-    /\ UNCHANGED <<host, store, recordOpen, lastCause>>
-
-NewPresentation ==
-    /\ failure' = FALSE
-    /\ session \in {"Front", "Revealed"}
-    /\ session' \in {"Front", "Finished"}
-    /\ UNCHANGED <<host, store, recordOpen, lastCause>>
-
-CardReturns ==
-    /\ failure' = FALSE
-    /\ session = "Finished"
-    /\ session' = "Front"
-    /\ UNCHANGED <<host, store, recordOpen, lastCause>>
-
-ActionFailed ==
-    /\ session \in Recorded
-    /\ failure' = TRUE
-    /\ UNCHANGED <<host, store, session, recordOpen, lastCause>>
-
-Leave ==
-    /\ failure' = FALSE
-    /\ session \in Recorded
-    /\ lastCause' = IF session = "Finished" THEN "finished" ELSE "left"
-    /\ session' = "None"
-    /\ recordOpen' = FALSE
     /\ UNCHANGED <<host, store>>
 
-HostStop ==
+NewPresentation ==
+    /\ screen \in {"Front", "Revealed"}
+    /\ NextCard
     /\ failure' = FALSE
+    /\ UNCHANGED <<host, store>>
+
+NewSessionFromFinished ==
+    /\ screen = "Finished"
+    /\ screen' = "Front"
+    /\ recordOpen' = TRUE
+    /\ failure' = FALSE
+    /\ UNCHANGED <<host, store, lastCause>>
+
+ActionFailed ==
+    /\ screen \in Shown
+    /\ failure' = TRUE
+    /\ UNCHANGED <<host, store, screen, recordOpen, lastCause>>
+
+Leave ==
+    /\ screen \in Active
+    /\ screen' = "None"
+    /\ recordOpen' = FALSE
+    /\ lastCause' = "left"
+    /\ failure' = FALSE
+    /\ UNCHANGED <<host, store>>
+
+LeaveEnded ==
+    /\ screen \in {"Finished", "Lost"}
+    /\ screen' = "None"
+    /\ failure' = FALSE
+    /\ UNCHANGED <<host, store, recordOpen, lastCause>>
+
+HostStop ==
     /\ host = "Running"
     /\ host' = "Stopped"
     /\ store' = "Closed"
-    /\ session' = "None"
-    /\ IF session \in Recorded
+    /\ screen' = "None"
+    /\ failure' = FALSE
+    /\ IF screen \in InSession /\ recordOpen
        THEN recordOpen' = FALSE /\ lastCause' = "host-stopped"
        ELSE UNCHANGED <<recordOpen, lastCause>>
 
 Crash ==
-    /\ failure' = FALSE
     /\ host = "Running"
     /\ host' = "Stopped"
     /\ store' = "Closed"
-    /\ session' = "None"
+    /\ screen' = IF screen \in Shown \cup {"Lost"} THEN "Lost" ELSE "None"
+    /\ failure' = FALSE
     /\ UNCHANGED <<recordOpen, lastCause>>
 
-SessionEnds == Leave \/ HostStop \/ Crash
+ScreenEnds == Leave \/ LeaveEnded \/ HostStop \/ Crash
 
 Next ==
-    \/ HostStart \/ Attach \/ Begin \/ OpenRefused \/ Opened \/ OpenFailed \/ Reveal \/ Grade \/ Undo
-    \/ Edit \/ ReturnToStudy \/ NewPresentation \/ CardReturns \/ ActionFailed
-    \/ SessionEnds
+    \/ HostStart \/ Attach \/ Begin \/ SessionStarted \/ Opened \/ OpenFailed
+    \/ Reveal \/ Grade \/ UndoInSession \/ Edit \/ ReturnToStudy \/ NewPresentation
+    \/ NewSessionFromFinished \/ ActionFailed \/ ScreenEnds
 
-Spec == Init /\ [][Next]_vars /\ WF_vars(SessionEnds)
+Spec == Init /\ [][Next]_vars /\ WF_vars(ScreenEnds) /\ WF_vars(LeaveEnded)
 
-FailureNeedsSession == failure => session \in Recorded
+ScreenNeedsOpenStore ==
+    /\ screen \in Shown => host = "Running" /\ store = "Open"
+    /\ screen = "Opening" => host = "Running"
 
-SessionNeedsOpenStore == session # "None" => host = "Running" /\ store = "Open"
+RecordAgrees ==
+    store = "Open" =>
+        /\ screen \in Active => recordOpen
+        /\ recordOpen => screen \in InSession
 
-RecordAgrees == store = "Open" => (recordOpen <=> session \in Recorded)
+FailureNeedsScreen == failure => screen \in Shown
 
 EndHasCause ==
     [][recordOpen /\ ~recordOpen' =>
-        lastCause' = CASE session = "Finished" /\ host' = "Running" -> "finished"
-                       [] session \in Recorded /\ host' = "Running" -> "left"
-                       [] session \in Recorded -> "host-stopped"
+        lastCause' = CASE screen' = "Finished" -> "finished"
+                       [] screen \in InSession /\ host = "Running" /\ host' = "Running" -> "left"
+                       [] screen \in InSession /\ host = "Running" -> "host-stopped"
                        [] OTHER -> "recovered"]_vars
 
-EverySessionEnds == session # "None" ~> session = "None"
+EveryScreenEnds == screen # "None" ~> screen = "None"
 =============================================================================
