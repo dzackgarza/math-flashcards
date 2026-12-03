@@ -14,7 +14,7 @@ path, and each story's test is committed before its implementation and must fail
 stated reason first.
 
 **Organization**: Tasks are grouped by user story. User Stories 1 and 6 are one phase: a
-grade is identified by its row in the learning record, and a review that is not recorded
+grade is identified by its row in the learning record, and a presentation that is not recorded
 in full is lost for all later analysis. Each later story writes its own record rows.
 
 **Record rule for every task**: The host only inserts rows into `record.sqlite3`. No task
@@ -28,7 +28,9 @@ analysis file, and a task of an analysis changes no core file. Task IDs are perm
 T060 and later were added with the requirements for one running copy, file placement,
 the copy, and the analyses. A task ID does not give the order of work. An open task
 blocks a later task only when the later task uses its result. T079 blocks no code, but
-a learning decision of R19 is accepted only after T079 (constitution X). The tier
+a learning decision of R19 is accepted only after T079 (constitution X). The decisions
+of R19 that are built (review order, relearning, no setting aside, spacing, the
+self-graded labels) are provisional until T079, and T079 checks each of them again. The tier
 classification of T081 comes before T059. T085 to T088 complete T016, T018, T019, and T078. The test steps that a task puts in `desktop/tests/study.py` can be in a
 `desktop/tests/study-*.py` scenario or in `desktop/tests/native-study.py`.
 
@@ -77,7 +79,7 @@ operation. Whole-run timing classification does not block a missing user capabil
 
 ---
 
-## Phase 3: User Stories 1 and 6 - Review due cards with a complete record (Priority: P1) 🎯 MVP
+## Phase 3: User Stories 1 and 6 - Study due cards with a complete record (Priority: P1) 🎯 MVP
 
 **Goal**: The user starts a study session of the workspace, sees a front, reveals the back, grades, and continues until study for today is complete. Every showing of a card is in the learning record with its content, subject, measured times, grade, and scheduler state, and the user reads the record with standard tools
 
@@ -113,7 +115,7 @@ before Study resumes. Both session start and the in-session editor return use th
 - [X] T065 [US6] Implement `study-viewed` in `desktop/study/session.py` with its insert function for `editor_view` in `desktop/study/record.py`
 - [X] T066 [US6] Measure editor views in `desktop/src/study.ts` (the time a card is open and the time without focus, with `performance.now()` and the window's visibility and focus events) and send `study-viewed` from `desktop/src/App.tsx` when the card leaves the editor: another card is selected, the deck closes, a study session starts, or the window closes
 
-**Checkpoint**: The T016 to T020 and T064 steps pass; the workspace can be studied end to end and each showing of a card is in the record. Use on the real data directory starts after this checkpoint, not before
+**Checkpoint**: The T016 to T020 and T064 steps pass; the workspace can be studied end to end and each presentation of a card is in the record. Use on the real data directory starts after this checkpoint, not before
 
 ---
 
@@ -160,7 +162,7 @@ before Study resumes. Both session start and the in-session editor return use th
 
 ---
 
-## Phase 6: User Story 4 - Correct a grade or a card during review (Priority: P2)
+## Phase 6: User Story 4 - Correct a grade or a card during a session (Priority: P2)
 
 **Goal**: The user undoes the last grade, and opens the card on screen in the editor and returns
 
@@ -280,8 +282,8 @@ before Study resumes. Both session start and the in-session editor return use th
 
 ## Requirement coverage
 
-The task texts above do not name these requirements. This table gives the tasks that
-implement and test each one.
+This table gives the tasks for the requirements that no task text named when the table
+was made. A task text that names its requirement is the other source.
 
 | Requirement | Tasks |
 | --- | --- |
@@ -378,7 +380,7 @@ therefore needs Phase 3 and US2.
 ### Incremental Delivery
 
 1. Setup and Foundational: the three parts with their checked boundaries; one running copy; a real store with its record opens through the real bridge route.
-2. US1 and US6: the workspace can be studied, and every showing of a card is recorded.
+2. US1 and US6: the workspace can be studied, and every presentation of a card is recorded.
 3. US2: editing and studying can alternate; the record holds each card change.
 4. US3: counts and deck or folder sessions.
 5. US4: Undo and Edit.
@@ -428,17 +430,21 @@ formats that `spec.md` states. Tests come first and fail for the stated reason.
 - [ ] T100 Add failing steps to `desktop/tests/study-interface.py`, then make them pass in `desktop/src/study-screen.tsx`: the Finished state shows the five parts of the finished content in order, with the texts of spec.md for one and for many, for a scope with no card, for a learning card that returns, for a reached review limit, and for a reached new-card limit; the content is read again after 60 seconds, and a learning card that is ready then shows (FR-006)
 - [ ] T101 Add failing steps to `desktop/tests/study-interface.py`, then make them pass in the deck tree of `desktop/src/App.tsx` and `desktop/src/App.css`: the names **New**, **Learn**, and **Due**, the colours of the Deck tree counts table in the light and the dark scheme, and the count of a folder by the rule of that table (FR-008, FR-020)
 - [ ] T102 Add a failing step to `desktop/tests/study-interface.py`, then make it pass in `desktop/src/study.ts` and the sidebar of `desktop/src/App.tsx`: while the store is prepared, the sidebar shows `Preparing study cards (N of M decks)` with the number of deck files applied and their total; each other row of the Sidebar status table shows its text in its state, with the text for a store that the library cannot read (FR-063, SC-006)
-- [ ] T103 Add failing steps to `desktop/tests/study-interface.py`, then make them pass in `desktop/src/study-screen.tsx`: after Undo the message `Answer Card undone` shows; after a grade that makes the card a leech the message `Card was a leech.` shows; a disabled **Undo** gives the reason of spec.md for each of its four causes; the card that returns after Undo is readable within 0.5 s (FR-021, FR-045, SC-002)
-- [ ] T104 Add failing steps to `desktop/tests/study-settings.py`, `desktop/tests/study-fit.py`, `desktop/tests/study-copy.py`, and `desktop/tests/study-statistics.py` for each row of the Study settings dialog, Choose a study store dialog, Statistics dialog, and Display formats of spec.md that the scenario does not assert (labels, bounds, messages, the two measures of the fit, the message for a history with no training item, the copy directory rules, the self-graded labels), then correct each difference in `desktop/src/` (FR-023, FR-041, FR-046, FR-050, FR-059, FR-060)
+- [ ] T103 Add failing steps to `desktop/tests/study-interface.py`, then make them pass in `desktop/src/study-screen.tsx`: after Undo the message `Answer Card undone` shows; after a grade that makes the card a leech the message `Card was a leech.` shows; a disabled **Undo** gives the reason of spec.md for each of its four causes; the card that returns after Undo is readable within 0.5 s; an enabled **Undo** has the tooltip `Undo the last grade`; with two causes the tooltip gives the most recent; a grade of an earlier session on the same scope can be undone, and the start of a session on another scope disables Undo; each notification closes after 3 seconds (FR-021, FR-045, SC-002)
+- [ ] T104 Add failing steps to `desktop/tests/study-settings.py`, `desktop/tests/study-fit.py`, `desktop/tests/study-copy.py`, and `desktop/tests/study-statistics.py` for each row of the Study settings dialog, Choose a study store dialog, Statistics dialog, and Display formats of spec.md that the scenario does not assert (labels, bounds, messages, the two measures of the fit, the message for a history with no training item, the copy directory rules, the self-graded labels), then correct each difference in `desktop/src/`, with the number format of a whole number in a Statistics table, the order of the Study states of the sidebar, the message for a copy destination that is not absolute, the alert of a failed dialog action, and the disabled list while an analysis runs (FR-023, FR-041, FR-046, FR-050, FR-059, FR-060)
 - [ ] T105 Add a failing step to `desktop/tests/study-corrections.py`, then make it pass: when the card on screen changed in the store, the Study screen shows the current front of that card in a new presentation, or the next card when the card is gone; the step produces the `StaleCard` answer through a deck change that the window has not read (spec.md, States of the Study screen)
 - [ ] T106 Add a step to `desktop/tests/study-copy.py`: after a session with grades, a settings change, and a backup, every file of learning data is under the one store directory, and a copy of that directory alone attaches with the same counts, responses, settings, and parameter sets (FR-049)
 - [ ] T107 Add a failing step to `desktop/tests/workbench.py`, then make it pass: with no `pandoc` on the `PATH` of the bridge, an action that needs it shows the app's failure banner with the cause that the program lookup reports, and the editor keeps the text (FR-063)
 - [ ] T108 Add a step to `desktop/tests/study-keys.py`: every action of the Keys table of spec.md works with the keyboard alone, in the Study screen, the Statistics dialog, and each dialog of Study, with no pointer action between the start of the session and its end (FR-007, SC-001)
 - [ ] T109 Bring `desktop/README.md` and `docs/study-record.md` in line with spec.md, Interface: the keys, the names of the counts, the place of the record block, and the finished content
-- [ ] T110 Add failing steps to `desktop/tests/study-interface.py`, then make them pass: the top bar has the title **Study** and, in order, **Study settings**, **Undo**, **Return to editor**; the card area shows the deck path, the rule between the faces, faces of the height of their content, `Loading diagram…` while a diagram request runs, and no timer; **Open learning folder** shows the record file in the file manager; the Opening state, the action-failed state, and the Editing from Study state show what spec.md states, with Escape, the selection of another card, the selection of another deck, and a return after the card was removed; each entry control is in its place and is disabled while the store is prepared; a key of the Study screen does nothing while it repeats, with a modifier, while a grade is sent, and while a dialog is open (spec.md, Interface)
-- [ ] T111 Add a failing step to `desktop/tests/quiver.py`, then make it pass in `desktop/src/quiver.tsx` and `desktop/src/App.tsx`: a card whose diagram has no cached SVG shows its text and does not start the diagram job; the job starts at the opening of a workspace, on **Compile diagrams**, and 2 seconds after the last save, and at no other time (FR-061, constitution II)
+- [ ] T110 Add failing steps to `desktop/tests/study-interface.py`, then make them pass: the top bar has the title **Study** and, in order, **Study settings**, **Undo**, **Return to editor**; the card area shows the deck path, the rule between the faces, faces of the height of their content, `Loading diagram…` while a diagram request runs, and no timer; **Open learning folder** shows the record file in the file manager; the Opening state, the action-failed state, and the Editing from Study state show what spec.md states, with Escape, the selection of another card, the selection of another deck, and a return after the card was removed; each entry control is in its place and is disabled while the store is prepared; a key of the Study screen does nothing while it repeats, with a modifier, while a grade is sent, and while a dialog is open; while a session is open, the **Study** item of a context menu is disabled, **Study** of the **Workspace** menu returns from an edit, the opening of another workspace ends the session with the cause of spec.md, and with a store that cannot be opened the selection of **Study** gives the Opening failed state; an image that cannot be shown gives each of the four texts of spec.md (spec.md, Interface)
+- [ ] T111 Add a failing step to `desktop/tests/quiver.py`, then make it pass in `desktop/src/quiver.tsx` and `desktop/src/App.tsx`: a card whose diagram has no cached SVG shows its text and does not start the diagram job; the job starts at the start of the app, on **Compile diagrams**, and 2 seconds after the last save, and at no other time: not at the opening of another workspace during a run; **Compile diagrams** during a run gives exactly one more run after it, and no two jobs run at one time (FR-061, constitution II)
 - [ ] T112 Add a failing step to `desktop/tests/study-preservation.py`, then make it pass in `desktop/study/store.py`: when two stores have the path of the workspace as their current path, `study-open` returns `Unattached` and the dialog lists both (FR-041)
 - [ ] T113 Add steps: `desktop/tests/installation.py` installs a new release while the app of the earlier release runs, and the running copy keeps working until it closes; `desktop/tests/study-timing.py` sets the clock of the store past the next day start during a session, and the counts and the queue are those of the new day at the next card (Edge Cases)
 - [ ] T114 Add steps to `desktop/tests/diagram-runtime.py` and `desktop/tests/study.py`: after a bridge operation, `math-flashcards/diagnostics/` under the state directory holds a directory with `context.json` and an `events.jsonl` whose lines give the name, start, result, and elapsed time of the operation; the shell's `native/native.log` has a line for the operation (FR-062); with T081
+- [ ] T116 Add steps: `desktop/tests/study-preservation.py` asserts that the record copy of a backup that Anki removed is in the system trash (FR-018); `desktop/tests/study-copy.py`, `desktop/tests/study-settings.py`, and `desktop/tests/study-fit.py` assert that an open session shows its card in a new presentation after a copy, a changed setting, and an applied fit (FR-050); `desktop/tests/native-study.py` asserts that `preferences.json` holds only the path of the last workspace (FR-048); the step of T114 asserts that `native.log` starts a new file at 40,000 bytes and that no log file is removed (FR-062)
+- [ ] T117 Make the `desktop-dependencies` recipe of `justfile` print the installed release of `anki` beside the release of spec.md, External sources, and state when they differ, so that a failure of the Interface tests after a new release has its cause on screen (Edge Cases)
+- [ ] T118 Add steps: `desktop/tests/study-changes.py` prepares two deck files that hold one card ID in one first preparation and asserts that the deck whose path comes first keeps the card, and that no other change of the second deck file reaches the store until the duplicate is corrected; it gives one deck file two cards with one ID and asserts the Problems entry and that the store keeps the earlier state of the deck (FR-015); `desktop/tests/native-study.py` runs the bridge with `XDG_DATA_HOME` unset, empty, and relative, and asserts the default directory each time (FR-048); `desktop/tests/workbench.py` removes the TikZ filter from the bridge and asserts the failure banner with its cause (FR-063); `desktop/tests/diagram-runtime.py` asserts the cache file name `dzgtikz-<SHA-1>.svg` and that a change of each input of the digest gives a new name (FR-061)
+- [ ] T119 Add a failing step to `desktop/tests/study-copy.py` for a copy that fails after it wrote files (a destination that becomes read-only during the copy): the destination holds no part of the copy, the part that was written is in the system trash, and the dialog shows the cause; make it pass in `desktop/study/store.py` if it fails (FR-050)
 - [ ] T115 Run `just machine specs/001-in-app-review/machines/StudyLifecycle.cfg` in `just test-commit`, and add steps to `desktop/tests/study.py` that read the `session_end` row of a session for each cause of the model: left, finished, host-stopped, recovered (FR-032)
 

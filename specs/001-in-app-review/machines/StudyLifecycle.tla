@@ -1,11 +1,11 @@
 ---------------------------- MODULE StudyLifecycle ----------------------------
-VARIABLES host, store, session, recordOpen, lastCause
+VARIABLES host, store, session, recordOpen, lastCause, failure
 
-vars == <<host, store, session, recordOpen, lastCause>>
+vars == <<host, store, session, recordOpen, lastCause, failure>>
 
 HostStates == {"Stopped", "Running"}
 StoreStates == {"Closed", "Unattached", "Unreadable", "Open"}
-SessionStates == {"None", "Opening", "Front", "Revealed", "Editing", "Finished", "Failed"}
+SessionStates == {"None", "Opening", "Front", "Revealed", "Editing", "Finished"}
 Recorded == SessionStates \ {"None", "Opening"}
 Causes == {"left", "finished", "host-stopped", "recovered"}
 
@@ -15,6 +15,7 @@ TypeOK ==
     /\ session \in SessionStates
     /\ recordOpen \in BOOLEAN
     /\ lastCause \in Causes \cup {"none"}
+    /\ failure \in BOOLEAN
 
 Init ==
     /\ host = "Stopped"
@@ -22,6 +23,7 @@ Init ==
     /\ session = "None"
     /\ recordOpen = FALSE
     /\ lastCause = "none"
+    /\ failure = FALSE
 
 Recover ==
     IF recordOpen
@@ -29,6 +31,7 @@ Recover ==
     ELSE UNCHANGED <<recordOpen, lastCause>>
 
 HostStart ==
+    /\ failure' = FALSE
     /\ host = "Stopped"
     /\ host' = "Running"
     /\ session' = session
@@ -36,6 +39,7 @@ HostStart ==
        \/ store' \in {"Unattached", "Unreadable"} /\ UNCHANGED <<recordOpen, lastCause>>
 
 Attach ==
+    /\ failure' = FALSE
     /\ host = "Running"
     /\ store = "Unattached"
     /\ store' = "Open"
@@ -43,68 +47,74 @@ Attach ==
     /\ UNCHANGED <<host, session>>
 
 Begin ==
+    /\ failure' = FALSE
     /\ store = "Open"
     /\ session = "None"
     /\ session' = "Opening"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 Opened ==
+    /\ failure' = FALSE
     /\ session = "Opening"
     /\ session' \in {"Front", "Finished"}
     /\ recordOpen' = TRUE
     /\ UNCHANGED <<host, store, lastCause>>
 
 OpenFailed ==
+    /\ failure' = FALSE
     /\ session = "Opening"
     /\ session' = "None"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 Reveal ==
+    /\ failure' = FALSE
     /\ session = "Front"
     /\ session' = "Revealed"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 Grade ==
+    /\ failure' = FALSE
     /\ session = "Revealed"
     /\ session' \in {"Front", "Finished"}
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 Undo ==
+    /\ failure' = FALSE
     /\ session \in {"Front", "Revealed", "Finished"}
     /\ session' = "Front"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 Edit ==
+    /\ failure' = FALSE
     /\ session \in {"Front", "Revealed"}
     /\ session' = "Editing"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 ReturnToStudy ==
+    /\ failure' = FALSE
     /\ session = "Editing"
     /\ session' \in {"Front", "Finished"}
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 NewPresentation ==
+    /\ failure' = FALSE
     /\ session \in {"Front", "Revealed"}
     /\ session' \in {"Front", "Finished"}
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 CardReturns ==
+    /\ failure' = FALSE
     /\ session = "Finished"
     /\ session' = "Front"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
 ActionFailed ==
-    /\ session \in {"Front", "Revealed", "Finished"}
-    /\ session' = "Failed"
-    /\ UNCHANGED <<host, store, recordOpen, lastCause>>
-
-Retry ==
-    /\ session = "Failed"
-    /\ session' \in {"Front", "Finished"}
-    /\ UNCHANGED <<host, store, recordOpen, lastCause>>
+    /\ session \in Recorded
+    /\ failure' = TRUE
+    /\ UNCHANGED <<host, store, session, recordOpen, lastCause>>
 
 Leave ==
+    /\ failure' = FALSE
     /\ session \in Recorded
     /\ lastCause' = IF session = "Finished" THEN "finished" ELSE "left"
     /\ session' = "None"
@@ -112,6 +122,7 @@ Leave ==
     /\ UNCHANGED <<host, store>>
 
 HostStop ==
+    /\ failure' = FALSE
     /\ host = "Running"
     /\ host' = "Stopped"
     /\ store' = "Closed"
@@ -121,6 +132,7 @@ HostStop ==
        ELSE UNCHANGED <<recordOpen, lastCause>>
 
 Crash ==
+    /\ failure' = FALSE
     /\ host = "Running"
     /\ host' = "Stopped"
     /\ store' = "Closed"
@@ -131,10 +143,12 @@ SessionEnds == Leave \/ HostStop \/ Crash
 
 Next ==
     \/ HostStart \/ Attach \/ Begin \/ Opened \/ OpenFailed \/ Reveal \/ Grade \/ Undo
-    \/ Edit \/ ReturnToStudy \/ NewPresentation \/ CardReturns \/ ActionFailed \/ Retry
+    \/ Edit \/ ReturnToStudy \/ NewPresentation \/ CardReturns \/ ActionFailed
     \/ SessionEnds
 
 Spec == Init /\ [][Next]_vars /\ WF_vars(SessionEnds)
+
+FailureNeedsSession == failure => session \in Recorded
 
 SessionNeedsOpenStore == session # "None" => host = "Running" /\ store = "Open"
 

@@ -54,7 +54,7 @@ of earlier sessions and keep their earlier words.
 | Scheduler history | The schedule of each card and Anki's review log, in Anki's collection in the store. |
 | Learning record | The app's own permanent database of what the person did, in the store. |
 | Learning data | The scheduler history and the learning record together. Earlier text: review history. |
-| Review | Anki's state of a card that has left learning, the count of such cards that are due, and Anki's review log. This specification uses the word for nothing else. |
+| Review | Anki's state of a card that has left learning, the count of such cards that are due, and Anki's review log. This specification uses the word for nothing else, with four stated exceptions that keep earlier names: the editor's control **Review changes** of FR-027, which is not part of Study; the title and the directory of this feature (`001-in-app-review`); the view `review` of the learning record, which joins each presentation with its response (the record's format only grows); and the texts of the fit section, where a review observation is one training item of Anki's fit. |
 | Self-graded | Computed from grades, which are the person's own judgement of a recall in thought. |
 
 ## External sources
@@ -121,6 +121,24 @@ requirement. A later release of the source does not change it.
   behaviour of Anki's own interface. Anki is open source; read its source and use its
   answer. FR-006 is one such question.
 
+### Session 2026-11-16, defaults
+
+These answers are defaults taken from repository evidence. The user has not confirmed
+them. A different answer changes only the requirement named in each line.
+
+- Q: What happens to the review history of a card that is removed from the decks? → A:
+  The history is kept and the card is not offered. A card that returns with the same ID
+  gets its schedule back (FR-016). Reason: deck files change under external editors, and
+  a deleted history cannot be recovered.
+- Q: Where does the review history live? → A: In the app's data directory for the user,
+  one store for each workspace (FR-018). Reason: this machine's convention keeps
+  application data in XDG directories and out of repositories. A store belongs to a
+  workspace, not to a path: when the path changes, the user attaches the store to the new
+  path (FR-041).
+- Q: Is existing review history from Anki imported? → A: No. Every card starts as new
+  (FR-026). Reason: no Anki profile exists at `~/.local/share/Anki2` or
+  `~/.var/app/net.ankiweb.Anki`, the two locations inspected.
+
 ### Session 2026-12-04, completeness revision
 
 A completeness analysis found decisions that this specification did not state. The
@@ -145,24 +163,6 @@ with its source, and a different answer changes only the part named.
   first. `research.md` R20 holds that design, with alternatives, for the user's decision.
 - The operations with no time limit are named as such (Success Criteria, Time limits).
   Source: no measurement exists.
-
-### Session 2026-11-16, defaults
-
-These answers are defaults taken from repository evidence. The user has not confirmed
-them. A different answer changes only the requirement named in each line.
-
-- Q: What happens to the review history of a card that is removed from the decks? → A:
-  The history is kept and the card is not offered. A card that returns with the same ID
-  gets its schedule back (FR-016). Reason: deck files change under external editors, and
-  a deleted history cannot be recovered.
-- Q: Where does the review history live? → A: In the app's data directory for the user,
-  one store for each workspace (FR-018). Reason: this machine's convention keeps
-  application data in XDG directories and out of repositories. A store belongs to a
-  workspace, not to a path: when the path changes, the user attaches the store to the new
-  path (FR-041).
-- Q: Is existing review history from Anki imported? → A: No. Every card starts as new
-  (FR-026). Reason: no Anki profile exists at `~/.local/share/Anki2` or
-  `~/.var/app/net.ankiweb.Anki`, the two locations inspected.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -201,7 +201,8 @@ their schedule and the remaining cards are still offered.
 6. **Given** no card is due and the daily limit of new cards is reached, **When** the
    user starts a session, **Then** the app states that Study for today is complete.
 7. **Given** a card that the user graded Again, **When** its delay passes during the same session (1 minute for a new or learning
-   card, 10 minutes for a review card), **Then** the app offers the card again.
+   card, 10 minutes for a review card), or earlier when no other card is due and the
+   delay ends within the learn-ahead limit of 20 minutes, **Then** the app offers the card again.
 
 ---
 
@@ -424,6 +425,10 @@ record changes, and the earlier analyses give the same results.
   shows.
 - A card's ID changes in the source: the app treats this as the removal of one card and
   the addition of a new card.
+- Two cards of one deck file have the same ID: the Problems list names the card with
+  the kind `Duplicate card`, the deck is a deck that could not be applied (Sidebar
+  status), and the store keeps the earlier state of that deck until the file is
+  corrected.
 - Two cards in different decks have the same ID: the app reports a problem that names
   both cards. The deck that held the ID first keeps the card, its schedule, and its
   history, and Study offers that card. The store applies no change of the other deck
@@ -480,7 +485,9 @@ record changes, and the earlier analyses give the same results.
 This section states what each screen shows and does. A row marked **Anki** does what
 Anki's own interface does, and cites the place in Anki's source (External sources). A row
 marked **App** is an element that Anki's reviewer does not have, or a stated difference
-from Anki. The interface has no element that this section does not name.
+from Anki. The Study screen, the Statistics dialog, and the dialogs of Study have no
+element that this section does not name. The other parts of the app are not in this
+section.
 
 ### Entry controls (App)
 
@@ -493,13 +500,26 @@ from Anki. The interface has no element that this section does not name.
 | **Compile diagrams** | The Ctrl+K action list | The diagram job (FR-061) |
 
 Each **Study** control is disabled while the store is being prepared and while the app
-saves. Study starts with no intermediate screen: Anki's deck overview and its **Study
+saves. While a session is open, the **Study** item of a context menu is disabled, and
+**Study** of the **Workspace** menu and of the action list returns to the Study screen
+from an edit and does nothing else. The opening of another workspace ends the session
+(cause `finished` from the Finished state, otherwise `left`). When the store cannot be
+opened, the controls are enabled, and the selection of one gives the Opening failed
+state. Study starts with no intermediate screen: Anki's deck overview and its **Study
 Now** button are not part of this app. Before a session starts, the app saves unsaved
 edits and applies the saved decks to the store.
 
 ### Sidebar status (App)
 
-The sidebar has one status line for Study and one for diagrams.
+At the bottom of the sidebar, from top to bottom: the legend and the total counts of
+the workspace, the status line for Study, the status line for diagrams (only when it has
+a text), and the line of the workspace checks. A deck row and the total show no counts
+until the store has given them. The Study line shows the first state of this table that
+holds, in this order: the store cannot be opened; no store is attached; the store is
+being prepared; a deck could not be applied or two cards have one ID; ready. The causes
+show in an alert above the editor, with the status text as its title, one cause on each
+line. **Compile diagrams** is always enabled: a start while the job runs makes one more
+run after the current one, for the latest saved state, and no two jobs run at one time.
 
 | State | Text |
 | --- | --- |
@@ -525,7 +545,7 @@ list does (Anki:
 | Colour of **New** | `#3b82f6` (light), `#93c5fd` (dark) | Anki: `ts/lib/sass/card-counts.scss:1-11`, `ts/lib/sass/_vars.scss:383-404` |
 | Colour of **Learn** | `#dc2626` (light), `#f87171` (dark) | The same files |
 | Colour of **Due** | `#16a34a` (light), `#22c55e` (dark) | The same files |
-| A count of zero | The faint text colour of the app | Anki: `ts/lib/sass/card-counts.scss:13-15` |
+| A count of zero | The dimmed text colour of the app's component library (Mantine `dimmed`) | Anki: `ts/lib/sass/card-counts.scss:13-15` |
 | What learning counts | Cards, not steps: the learning cards that are due within 20 minutes, and the learning cards that are due on this or an earlier day | Anki: `rslib/src/scheduler/queue/builder/mod.rs:189-218` |
 | When the counts change | After each applied deck change, grade, undo, and change of a setting | App |
 
@@ -563,25 +583,31 @@ Reasons that Undo is unavailable:
 
 | Condition | Tooltip |
 | --- | --- |
-| No grade in this run of the app, or the last grade is already undone | `Grade a card to enable Undo.` |
+| No grade remains in the scheduler's undo steps: no grade in this run of the app, every grade already undone, or a session on another scope started after the last grade | `Grade a card to enable Undo.` |
 | A deck change reached the store after the last grade | `A card changed. Grade a card to enable Undo.` |
 | A setting changed or a fit was applied after the last grade | `Settings changed. Grade a card to enable Undo.` |
 | The store was copied after the last grade | `Store copied. Grade a card to enable Undo.` |
 
-After an undo, the screen shows the undone card on its front, and a short message
-`Answer Card undone` (Anki: `qt/aqt/operations/collection.py:14-27`,
+When more than one condition holds, the tooltip gives the most recent cause. When Undo
+is available, its tooltip is `Undo the last grade`. A grade of an earlier session of the
+same run and the same scope can be undone; the screen then shows that card.
+
+After an undo, the screen shows the undone card on its front, and the message
+`Answer Card undone` in a notification at the bottom of the screen, which closes itself
+after 3 seconds (Anki: `qt/aqt/utils.py:1061-1063`). The text is the text of Anki (Anki: `qt/aqt/operations/collection.py:14-27`,
 `ftl/core/actions.ftl:55`).
 
 **Card area.**
 
 | Element | Behaviour | Source |
 | --- | --- | --- |
-| Deck path | The path of the card's deck, in small faint text above the card | App |
+| Deck path | The path of the card's deck above the card, in the size `sm` and the colour `dimmed` of the app's component library | App |
 | Front | The native front source, read-only, through the shared editor renderer | App (FR-009) |
 | Back | Hidden until the reveal. After the reveal, a horizontal rule and the native back source below the front. The front stays on screen | Anki: the default card type keeps the question above a rule and the answer (`rslib/src/notetype/stock.rs:101-121`) |
 | Height | Each face has the height of its content, so the bottom bar stays on screen for a short card | App |
 | Diagram | The cached SVG. While the request runs: `Loading diagram…`. With no cached SVG: `Diagram not compiled yet. The diagram job compiles it.` The card does not start the job | App (FR-061) |
 | Equation that does not render | The TeX error that the editor shows for it | App |
+| Image that cannot be shown | In place of the image: `Cannot load image: <cause>`, `Cannot decode image: <alternative text>`, `Unknown image type: <name>`, or `Image preview unavailable: <cause>` | App |
 | Timer | None | Anki: off by default (`rslib/src/deckconfig/mod.rs:66`) |
 
 **Bottom bar (Anki).** The bottom bar has a left, a centre, and a right part, as Anki's
@@ -603,10 +629,13 @@ Remaining counts (Anki: `qt/aqt/reviewer.py:869-882`):
 Grade buttons (Anki: `qt/aqt/reviewer.py:884-951`):
 
 - Four buttons of equal width, in the order **Again**, **Hard**, **Good**, **Easy**
-  (Anki: `ftl/core/studying.ftl:1,27,26,21`). Their style does not recommend a grade.
+  (Anki: `ftl/core/studying.ftl:1,27,26,21`). All four have the default button style of the app, with no colour of their own, as
+  Anki's four buttons have one style (Anki: `qt/aqt/reviewer.py:917-951`).
 - **Good** has the keyboard focus when the buttons appear.
 - Keys 1, 2, 3, and 4 select Again, Hard, Good, and Easy. They do nothing before the
-  reveal. Space and Enter select the button that has the focus (Anki:
+  reveal. Space and Enter select the button that has the focus; this holds for every button of
+  the screen, so with the focus on **Edit**, **Undo**, **Study settings**, or **Return
+  to editor**, Space and Enter select that button and neither reveal nor grade (Anki:
   `qt/aqt/reviewer.py:657-671`, `qt/aqt/profiles.py:556-557`).
 - Each button shows its key beside its name (App: Anki gives the key in a tooltip).
 - Above each button is the interval that the grade leads to. The text is the text that
@@ -624,7 +653,8 @@ The interval text has this form (Anki: `rslib/src/scheduler/timespan.rs:23-32,13
 | Zero | `(end)` |
 | Examples | `<1m`, `<10m`, `4d`, `1.2mo` |
 
-A grade that makes the card a leech shows the short message `Card was a leech.` (Anki:
+A grade that makes the card a leech shows the message `Card was a leech.`, in the same
+kind of notification, for 3 seconds (Anki:
 `qt/aqt/reviewer.py:956-961`, `ftl/core/studying.ftl:10`).
 
 **Record block (App).** At the bottom of the Study screen, in every state:
@@ -641,7 +671,8 @@ and the button **Open learning folder**, which shows the record file in the file
 | Revealed | Top bar, deck path, front, rule, back, bottom bar after the reveal, record block. The grade buttons are disabled while a grade is sent |
 | Finished | Top bar, the finished content below, record block. The scope has no card to offer now, or has no card at all |
 | The card on screen changed in the store, a setting changed, a fit was applied, or the store was copied | The current front of that card in a new presentation, or the next card when the card is gone |
-| An action failed | The message `Study could not continue` with the cause, above the card. The top bar and the record block stay |
+| An action failed | The message `Study could not continue` with the cause, above the card. The screen keeps the card and every control of the state before the failure, and the message goes away at the next action that succeeds. A failure of the core process shows in the same way |
+| Opening failed | The editor stays, and the app's failure banner shows the cause. No session starts |
 | Editing from Study | The editor on that card, and the button **Return to Study** at the top right of the content area. The session stays open. Escape does nothing. The selection of another card of the same deck keeps this state. The selection of another deck ends the session (cause `left`) and removes **Return to Study**. **Return to Study** saves the card, applies it to the store, and shows the same card in a new presentation; when the edit removed the card or changed its ID, it shows the next card of the scope, or the Finished state |
 | No attached store | The dialog **Choose a study store** |
 
@@ -669,8 +700,10 @@ and the button **Open learning folder**, which shows the record file in the file
    options, but please bear in mind that the more new cards you introduce, the higher
    your short-term review workload will become.`
 
-The finished content is read again from the scheduler every 60 seconds (Anki:
-`CongratsPage.svelte:33-43`). Anki's lines on buried cards, on custom study, and on a
+The finished content is read again from the scheduler every 60 seconds, and its texts
+change (Anki: `CongratsPage.svelte:33-43`). App: when the scheduler then has a card to
+offer, the screen shows that card on its front. Anki goes to its deck overview at that
+point (`qt/aqt/overview.py:182-193`), which this app does not have. Anki's lines on buried cards, on custom study, and on a
 deck description do not apply (Assumptions).
 
 ### Study settings dialog (App)
@@ -693,32 +726,40 @@ FR-023, the fit, and the copy. From top to bottom:
 | **Reviews per day** | Whole number, 0 to 9999 | `Whole number from 0 to 9999` | `Enter a whole number from 0 to 9999.` |
 | **Target recall** | 0.70 to 0.99 (Anki: `ts/routes/deck-options/FsrsOptions.svelte:371-387`) | `0.70 to 0.99. A higher target schedules reviews sooner.` | `Enter a target from 0.70 to 0.99.` |
 
-Each field is a text field with no step. **Target recall** takes any decimal number
-inside its bound, for example 0.905. A value outside its bound is not saved. Escape closes the dialog, except while an action
-of the dialog runs.
+A failure of **Save settings**, of **Fit scheduler**, or of **Apply fit** shows its
+cause in a red alert below the button, and the dialog stays open. Each field is a text
+field with no step. **Target recall** takes any decimal number
+inside its bound, for example 0.905. With a value outside its bound in any field, **Save settings** saves no
+field, shows the message of each such field, and leaves the dialog open. Escape closes the dialog, except while an action
+of the dialog runs. The dialog has no Cancel button; when it closes without **Save
+settings**, the changed field values are discarded.
 
 **Fit section.** **Fit scheduler** is disabled while a field has an unsaved change, with
 the text `Save changed settings before fitting.` While the fit runs: `Fitting scheduler
 to stored reviews…`. When the fit ends, the section **Scheduler fit** shows:
 
-1. `Review observations used: N`.
+1. `Review observations used: N`. N is the number of training items that Anki's fit
+   reports for the history (`fsrs_items`).
 2. `Lower log loss and RMSE mean closer predictions of the stored self-graded recall.
    These measures describe the history used for fitting.`
 3. A table with the columns **Measure**, **Current**, **Fitted** and the rows **Log
-   loss** and **RMSE**, each value to 6 significant digits.
+   loss** and **RMSE**, each value with exactly 6 significant digits.
 4. `Anki retained the current parameters.` when the fitted set equals the current set.
 5. Two sections that are closed until the user opens them, **Current parameters** and
    **Fitted parameters**. Each holds the parameters of the set, separated by commas.
 6. The buttons **Apply fit** and **Close fit**. **Apply fit** accepts the fit and closes
-   the dialog. **Close fit** rejects it and writes nothing.
+   the dialog. **Close fit** rejects it, writes nothing, and closes the fit section only.
 
 When the history has no training item, or Anki reports it as insufficient, the dialog
 shows Anki's message `Insufficient review history to perform this operation.` (Anki:
-`ftl/core/deck-config.ftl:390`) and no fit section.
+`ftl/core/deck-config.ftl:390`) in that alert, and no fit section. The numbers of the fit
+section are not in the format of the locale: the decimal mark is a point, and the
+parameters of a list are separated by a comma and a space.
 
 **Save a copy.** The text `Copy the complete learning store to a chosen folder. This
-includes scheduling, recorded history, and retained images.`; the field **Copy
-destination**; the button **Choose copy folder**, which opens the folder picker; and the
+includes scheduling, recorded history, and retained images.`; the field **Copy destination**, which takes typed text. The path MUST be absolute: for
+a relative path, or a path that starts with `~`, the message is `Enter an absolute
+folder path.`, and no copy starts. Then the button **Choose copy folder**, which opens the folder picker and puts the chosen folder in the field; and the
 button **Save a copy**, disabled while the destination is empty. While the copy runs:
 `Saving the learning store…`. When it ends: `Copy saved: <path>`. A failure shows its
 cause in the dialog.
@@ -731,8 +772,9 @@ The dialog opens when the workspace has no attached store and at least one store
 
 1. The text `Attach the learning history for this workspace, or start a new store.`
 2. One entry for each store, in the order of the store identifiers: its current path;
-   `Folder exists` or `Folder moved or unavailable`; `Last used: <local date and time>`;
-   `Cards: N`; `Grades: N`; `Earlier paths: <paths>` when it has more than one path; and
+   `Folder exists` or `Folder moved or unavailable`; `Last used: <local date and time>`, the last time that the core opened that store;
+   `Cards: N` (the cards of the scheduler, with the removed ones); `Grades: N` (the
+   responses of the learning record, with the undone ones); `Earlier paths: <paths>` when it has more than one path; and
    the button **Attach**.
 3. The buttons **Keep editing** (closes the dialog; Study stays unavailable) and **Start
    new** (makes an empty store for the workspace).
@@ -740,16 +782,21 @@ The dialog opens when the workspace has no attached store and at least one store
 ### Statistics dialog (App)
 
 A dialog with the title **Statistics**. It opens during a session, and the session
-continues. The keys of the Study screen do nothing while it is open. Escape closes it.
+continues. Escape closes it.
 
 | Element | Behaviour |
 | --- | --- |
 | Arrangement | One column: the list, then the progress indicator, the failure, or the result |
-| List | One button for each analysis, with its title, in the alphabetical order of the titles, and the summary of the analysis below the button. A click on the button runs the analysis. An analysis that could not be loaded shows its failure in place of the summary |
-| Result | The table of the selected analysis: the title as the caption; each column heading with its unit in small faint text; a missing value as `—` with the tooltip `Not recorded`; a number to 6 significant digits |
+| List | One button for each analysis, with its title, in the alphabetical order of the titles, and the summary of the analysis below the button. A click on the button runs the analysis. While an analysis runs, every button of the list is disabled. An analysis that could not be loaded shows its failure in place of the summary |
+| Result | The table of the selected analysis: the title as the caption; each column heading with its unit in the size `sm` and the colour `dimmed`; a missing value as `—` with the tooltip `Not recorded`; a number in the format of Display formats |
+| Before a selection | The list only. While the list loads, the progress indicator |
+| The list cannot be read | The message `Analysis could not run` with the cause, and no button. For a record that cannot be read, the cause is `<path of the record>: <cause>` |
 | No rows | The table headings and the text `No observations yet.` |
 | Running | A progress indicator named `Running analysis` |
 | Failure | The message `Analysis could not run` with the cause, in place of the table. The list and the other analyses stay usable |
+| Rows of **Calibration** | The band for a missing prediction first, with the label `Not recorded`; then the bands in ascending order, with labels of the form `0.0–0.1`. A band with no grade has no row |
+| Bands of **Calibration** | Band k, for k from 0 to 9, holds a prediction p with k/10 ≤ p < (k+1)/10; the last band also holds 1.0 |
+| Rows of **Recall by folder** | In the order of the folder, by the bytes of its UTF-8 text, then the month. The top level shows as an empty **Folder** cell. A row with no graded presentation shows `—` as its share |
 
 The two first analyses (FR-056) have these texts. A unit shows below its column name.
 
@@ -783,7 +830,7 @@ Ctrl+Z), while a grade is sent, and while a dialog is open.
 | Value | Format |
 | --- | --- |
 | Date and time | The date and time format of the system locale, in local time |
-| A number in a table | At most 6 significant digits, in the number format of the system locale |
+| A number in a table of Statistics | A whole number in full. Another number rounded to at most 6 significant digits, with no zeros added. Both in the number format of the system locale, with its digit grouping |
 | Month of an analysis | `YYYY-MM`, in UTC |
 | Interval of a grade, and the statement of cards studied today | Anki's text, as given |
 
@@ -812,7 +859,7 @@ app does not set. Each source is in Anki at the revision of External sources. No
 | Position of a new card in its deck | The order in which the store received the card: decks by path, and the cards of a deck file from top to bottom | Anki default | `rslib/src/deckconfig/mod.rs:57` |
 | Reschedule cards on a change of target recall or parameters | Off. A change applies from the next grade of each card and changes no existing due date | Anki default | `ts/routes/deck-options/FsrsOptions.svelte:416` |
 | Limits start from top | On | App (Anki default: off) | `rslib/src/decks/tree.rs:147-154` |
-| New cards ignore review limit | Off | Anki default | `rslib/src/config/bool.rs:73-74` |
+| New cards ignore review limit | Off | Anki default | `rslib/src/config/bool.rs:73-74` (the rule that each other option is off) |
 | Burying of related cards | Off | Anki default | `rslib/src/deckconfig/mod.rs:74-76` |
 | Next day starts at | 4:00, local time | Anki default | `rslib/src/scheduler/mod.rs:61-75` |
 | Leech threshold | 8 lapses, then each 4 more lapses | Anki default | `rslib/src/deckconfig/mod.rs:63`, `rslib/src/scheduler/states/review.rs:292-302` |
@@ -892,12 +939,19 @@ Anki's review log has one row for each grade, with these values (Anki:
   updates of the app.
 - **FR-018**: The system MUST keep the learning data in the app's data directory for the
   user, with one store for each workspace, and MUST make dated backups of it, each with a
-  copy of the learning record. When Anki's rule removes a backup, the app moves the copy
-  of the record of the same time to the system trash. The system makes a backup when the store opens and when
+  copy of the learning record. Anki's library removes a backup file of its own by its rule; a backup is a
+  copy, and its removal removes no learning data from the store. When Anki's rule
+  removes a backup, the app moves the copy of the record of the same time to the system
+  trash. The user has not confirmed that the library's direct removal of its backup
+  files meets the constitution's rule on the deletion of user files. The system makes a backup when the store opens and when
   the app stops in order, if Anki's backup rule permits one (Scheduler settings). A
   backup is in the folder `backups/` of the store, with the name
   `backup-YYYY-MM-DD-HH.MM.SS.colpkg` in local time; the copy of the record has the same
-  name with `.sqlite3` added. Anki's rule decides which backups stay. The app has no
+  name with `.sqlite3` added. Anki's rule decides which backups stay (Anki:
+  `rslib/src/collection/backup.rs:186-250`): from the newest backup to the oldest, it
+  keeps every backup of today; then the newest backup of each earlier day, for 12 days;
+  then the newest of each earlier week, for 10 weeks; then the newest of each earlier
+  month, for 9 months; and it removes each other backup. The app has no
   function that restores a backup: the person restores learning data by attaching a
   complete copy (FR-041, FR-050). The store MUST NOT be a cache: the action that rebuilds cached data MUST NOT touch it.
 - **FR-019**: The system MUST NOT replace an existing learning data with an empty one. A
@@ -909,8 +963,8 @@ Anki's review log has one row for each grade, with these values (Anki:
   folder, and MUST update them after each grade.
 - **FR-021**: Users MUST be able to undo the last grade while that grade is the most
   recent step of the scheduler's undo history in the running app. A deck change that
-  reached the store, a change of a scheduling setting, an accepted fit, and a copy of
-  the store each end that condition. A new entry of the learning record alone does not.
+  reached the store, a change of a scheduling setting, an accepted fit, a copy of the
+  store, and the start of a session on another scope each end that condition. A new entry of the learning record alone does not.
   After an undo, the user can undo the grade before it in the same way, as far as the
   scheduler keeps steps (Scheduler settings). The undone card returns on its front.
   When Undo is unavailable, the system MUST show that it is, with the reason that the
@@ -938,8 +992,8 @@ Anki's review log has one row for each grade, with these values (Anki:
 
 - **FR-028**: For each presentation of a card, the system MUST record: the time, with the
   local time zone offset; the card ID; the deck, folder, deck title, and tags of the card
-  at that moment; an identifier of the content shown; the session and the position (the number of the presentation in the session, from 1; an
-  undo, a return from an edit, and a change of the card each make a new presentation) in
+  at that moment; an identifier of the content shown; the session and the position (the number of the presentation in the session, from 1; an undo, a return from an edit, a change of the card in the store, a changed setting,
+  an applied fit, and a copy of the store each make a new presentation) in
   it; the kind of presentation (new, learning, review, relearning); the time from showing
   the front to the reveal; the time from the reveal to the grade; the time the window was
   not in focus; the grade, or the fact that the user left without one; the interval each
@@ -974,8 +1028,9 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **FR-035**: The system MUST record, with each entry, the release of the app and the
   version of the scheduler that wrote it.
 - **FR-036**: The learning record MUST be complete without the scheduler's own database:
-  every grade that the scheduler holds is also in the learning record, with the nine
-  values of Anki's review log for it (Scheduler settings). An entry that the app writes
+  every row of Anki's review log is also in the learning record, with its nine values
+  (Scheduler settings). The app has no function that makes a manual row (`ease` 0); a
+  manual row that the log holds is in the record with an empty grade. An entry that the app writes
   at a later start, for a grade that it did not record when the grade was made, is
   marked as recovered. In it, the presentation, the time to reveal, the time to grade,
   the time without focus, and the scheduler's state after the grade are empty, and the
@@ -992,8 +1047,12 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **FR-041**: A store MUST belong to a workspace and not to its path. A store has an
   identifier and the list of the workspace paths that it was attached to, in order; the
   last is its current path. A workspace holds no identifier. The store of a workspace is the store whose current path is the path of the workspace.
-  When more than one store has that current path, none is attached, and the user
-  chooses in the dialog **Choose a study store**. When the system
+  When more than one store has that current path, the store of the workspace is the one
+  that was attached to that path last. When none of them was attached by the user's
+  choice (two stores that were placed by hand), none is attached, and the user chooses
+  in the dialog **Choose a study store**; the choice is a new attachment, and it
+  settles the question from then on. **Start new** makes a store whose attachment is the
+  last. When the system
   finds no store for the path of a workspace and at least one store exists, it MUST ask
   the user to attach an existing store or to start a new one.
 - **FR-042**: Users MUST be able to find the location of the learning record from inside
@@ -1013,8 +1072,9 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **FR-046**: Users MUST be able to fit the scheduler's parameters to the scheduler
   history of the whole store with Anki's own fitting code, see two measures of the fit
   for the current and for the fitted parameters, and accept or reject it. The measures
-  are the log loss and the root-mean-square error over bins that Anki's evaluation of a
-  given parameter set returns (Anki: `rslib/src/scheduler/fsrs/params.rs:311-337`). When
+  are the two numbers that Anki's evaluation of a given parameter set returns, the log
+  loss and the root-mean-square error over bins. The app shows them as given and
+  computes neither (Anki: `rslib/src/scheduler/fsrs/params.rs:311-337`). When
   the history gives no training item, or Anki reports that the history is insufficient,
   the system MUST say so with Anki's message and MUST change nothing.
 
@@ -1044,11 +1104,12 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **FR-050**: Users MUST be able to write a complete copy of a store to a directory they
   choose, in one action, from inside the running app. The learning record MUST hold each copy that was made, with its time and place. The
   copy is the directory `math-flashcards-study-<UTC time>/<store identifier>/` inside the
-  chosen directory. The chosen directory MUST exist and MUST be outside the directory that holds the
+  chosen directory, with the UTC time in the form `YYYYMMDDTHHMMSS.ffffffZ`. The chosen directory MUST exist and MUST be outside the directory that holds the
   stores (`math-flashcards/study/` under the XDG data directory). For a directory inside
   it the message is `Choose a copy destination outside the live Study data directory.`
   For a directory that does not exist, and when the copy fails, the system MUST show the
-  cause that the operating system reports. A failed copy MUST leave no partial copy. A session that is open stays open and shows its card in a
+  cause that the operating system reports. A failed copy MUST leave no partial copy at the destination: the app moves what it
+  wrote to the system trash. A session that is open stays open and shows its card in a
   new presentation; the control is in the Study settings dialog (Interface).
 - **FR-051**: Every action in the app that bears on the user's learning MUST be
   recoverable from the git history of the workspace or from the learning record. The
@@ -1066,6 +1127,7 @@ Anki's review log has one row for each grade, with these values (Anki:
 | Open a card in the editor, also from Study with **Edit** | | FR-058 |
 | Search for cards | | Not recorded. A search gives a list; the card that the user opens from it is recorded as a view (FR-058). |
 | Run an analysis or generate a package | | Not recorded. Neither is an act of learning or recall. |
+| Run a fit and reject it | | Not recorded. A rejected fit changes no schedule and no setting, and the same fit can be computed again from the scheduler history. |
 
 - **FR-058**: The system MUST record each time a card is open in the editor: the card, the time, how long it was open, and how long the window was without focus.
   A card is open in the editor while it is the selected card of the card list of the
@@ -1121,6 +1183,8 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **FR-061**: One job MUST compile the diagrams of the saved decks. It runs without the
   app, from `just compile-diagrams`. The app MUST start the job when a workspace opens,
   on the user's request (**Compile diagrams**), and after the edit of a card ends. The
+  app's start is the start of its process, when it opens the last workspace. The
+  opening of another workspace during a run does not start the job. The
   edit of a card ends 2 seconds after the last save. The app starts the job at no other
   time. A card MUST show the cached SVG of a diagram and MUST NOT wait for a compile. The
   Pandoc TikZ filter owns the compile and the cache: it compiles a diagram only when the cache has no SVG for the diagram. The cache file
@@ -1181,6 +1245,11 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **Store copy**: A complete copy of a store in a directory that the user chose.
 - **Editor view**: One time that a card was open in the editor, with its
   duration and the time without focus (FR-058).
+- **Undo entry**: One undo of one response, with its time (FR-031).
+- **Store event**: One event of a store: created, attached to a path, or copied to a
+  directory (FR-041, FR-050).
+- **Writer**: One start of the core on a store, with the release of the app and of
+  Anki's library that each later entry of that start refers to (FR-035).
 - **Parameter set**: One set of the scheduler's parameters, with its source (Anki's
   default or a fit) and the time it applied from.
 
@@ -1221,7 +1290,8 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **SC-011**: With a standard database tool and the field documentation alone, the user
   computes, for any folder, deck, or tag and any period: the number of presentations, the
   share graded Again, and the mean time to reveal. No access to the app or to Anki's
-  database is needed.
+  database is needed. A folder here is the folder of
+  FR-056: the decks that it holds directly, without its subfolders.
 - **SC-012**: For any past presentation, the record gives the exact front and back that
   the user saw.
 - **SC-013**: A record written by the first release of this feature is readable, with
