@@ -15,7 +15,7 @@ career (constitution, Purpose); Anki is adapted and reused for it, not copied.
 
 The bridge adds the PyPI `anki` wheel and one long-lived host process that holds an Anki
 collection for the workspace. A state-based sync keeps one scheduling note for each
-native `card-id`, so edits, moves, and renames keep review history. The app's existing
+native `card-id`, so edits, moves, and renames keep the scheduler history. The app's existing
 card parser supplies native front and back source. The shared editor renderer displays
 it. A new React screen shows the Study interface that the specification states
 (spec.md, Interface): Anki's arrangement of the bottom bar, counts, grades, and finished
@@ -31,7 +31,7 @@ the scheduler's parameters to this history with Anki's own fitting code.
 The app has three parts (constitution, principle IX). The core is the Python package
 `desktop/study/`: the host, the store, and the only writer of the record. The analyses
 are the Python package `desktop/analysis/`: each is one module that receives a read-only
-connection to the record and returns a table, and the **Statistics** screen lists and
+connection to the record and returns a table, and the **Statistics** dialog lists and
 shows them. The interface is the window. A new analysis is one new module; it changes no
 core file and no stored data. Import contracts in the commit gate check the boundaries.
 
@@ -58,7 +58,7 @@ inside the app.
 
 **Constraints**: No network at run time; the learning record never leaves the machine; no row of the record is updated or deleted; the record's schema only grows; installed releases are immutable; dependency changes retain package-manager lockfiles; the complete tier 1 loop under five minutes; Anki is AGPL-3.0-or-later; an analysis has a read-only connection and imports no core code; every file outside the workspace is under its XDG base directory
 
-**Scale/Scope**: About 3,300 cards in 68 decks; a record that grows for decades (an estimate of 1 kB for each presentation and about 100 MB a year; T058 measures it); a catalog of analyses that grows for decades; one new screen (Study) and one new dialog (Statistics); fourteen study actions and two analysis actions; one new process type
+**Scale/Scope**: About 3,300 cards in 68 decks; a record that grows for decades (an estimate of 1 kB for each presentation and about 100 MB a year; T058 measures it); a catalog of analyses that grows for decades; one new screen (Study) and three new dialogs (Study settings, Choose a study store, Statistics); fourteen study actions and two analysis actions; one new process type
 
 ## Constitution Check
 
@@ -67,7 +67,7 @@ inside the app.
 | Principle | Check | Result |
 | --- | --- | --- |
 | Purpose | The feature is built for one person's learning over a career. It records more than Anki records, changes Anki's review order and answer-time limit for that purpose (R9), and omits Anki's sync, editor, add-ons, and sharing. | Pass |
-| I. Markdown decks are the only authored source | `study-sync` derives scheduling identities from native card IDs in the decks. Review history and the learning record are user data: they live in the user data directory (R4), have backups, and are outside **Rebuild cached data**. The record keeps the content of each card as shown; it is a history of what the user saw, not an authored source of cards. | Pass |
+| I. Markdown decks are the only authored source | `study-sync` derives scheduling identities from native card IDs in the decks. The scheduler history and the learning record are user data: they live in the user data directory (R4), have backups, and are outside **Rebuild cached data**. The record keeps the content of each card as shown; it is a history of what the user saw, not an authored source of cards. | Pass |
 | II. Native cards, shared rendering, direct Anki integration | Study uses the native card source returned by `cards()` and the shared editor renderer, with the app's MathJax, active macros, diagrams, and recorded media. The core calls Anki's library directly for scheduling; its notes contain the stable card ID as their sole field. | Holds: one diagram job (`compile-diagrams`, `just compile-diagrams`) compiles through the shared TikZ filter; the app starts it at workspace open, on request, and 2 s after the last save; Study and the editor show its SVGs or read the cache only (`TIKZ_CACHE_ONLY`) |
 | III. Dependencies before hand-written code | Scheduling, queues, undo, counts, backups, the database check, and parameter fitting are Anki calls. The sync plan compares native card IDs and source versions with the store. SQLite owns record storage, concurrent reads, and backup; the reference for permanence is the xAPI statement model, and the reference for scheduling fields is Anki's review log and the public research data set (R12). The editor's existing parser and renderer own card content. `anki` has no version pin. | Pass, with the record schema for the user's approval |
 | IV. Fail loudly | Unreadable store, failed copy, failed analysis, unknown store, stale card, invalid settings, too little history, and render failures each reach the window with their cause. No empty store replaces an unreadable one or an unattached one. No import path for earlier history. The record has no migration: its schema only grows, as principle VI requires. | Pass |
@@ -255,7 +255,7 @@ starts it (T095); a card shows the SVG the job returned. A test-driver timeout i
 | Operation | Cost per call | Multipliers | Aggregate cost | Priority | Remedy or boundary | Remaining measured cost |
 | --- | --- | --- | --- | --- | --- | --- |
 | Empty-home diagram request, including initial LuaTeX font discovery | 33.42 s in `20261117T042647.108160Z-diagram-runtime` | One cold font cache per isolated environment; later requests reuse that cache | 33.42 s for the cold request | Milestone setup; within the local minutes limit | Keep generated TeX state in XDG cache; the diagram job compiles, never a shown card (T095) | 33.42 s |
-| Cache-only diagram request (`render-diagram`, `TIKZ_CACHE_ONLY=1`) | 0.80 to 0.87 s, of which 0.66 s is the backend's Python start (measured 2026-11-20) | Each diagram a card or editor shows | Above SC-002's 0.5 s for one card | High: a shown card | The diagram job returns each SVG; the viewer shows it from memory and requests only a source that the last job did not compile | 0 s for a diagram of the last job |
+| Cache-only diagram request (`render-diagram`, `TIKZ_CACHE_ONLY=1`) | 0.80 to 0.87 s, of which 0.66 s is the backend's Python start (measured 2026-11-20) | Each diagram a card or editor shows | Above SC-002's 0.5 s for one card | High: a shown card | The diagram job returns each SVG; the viewer shows it from memory and requests only a source that the last job did not compile | 0 s for a diagram of the last job; 0.80 to 0.87 s for a diagram that the last job did not return (the measurement of this row) |
 | Native release build | 121.19 s in `20261117T042842.781308Z-native-study-backups-build` | One build per integration milestone | 121.19 s per milestone | Deferred from ordinary edit loops | Browser checks use the prepared backend; native checks share the milestone executable | 121.19 s |
 | Tier 1 loop, `just test-commit` at 9b4d4456 | 352 s wall (2026-11-20, runs `20261120T1400*` to `T1405*`) | Once per commit | 352 s; the limit is 300 s (constitution V) | High: over the limit | The rows below price its parts | 352 s |
 | `browser-full` (`workbench.py`) | 110 s | Once per loop | 110 s | High: largest part | Rows below, from its trace | 110 s |
@@ -301,4 +301,6 @@ before dependent work is accepted (constitution XI).
 | V | Open. The tier 1 loop measures 352 s against the limit of 300 s. | The loop grew with the Study scenarios; Timing triage prices its parts. | T081, then T059 |
 | IX | Open. No check covers the boundary of the interface. | The import contracts cover the core and the analyses only. | T083 |
 | XII | Open. Application logs exist; no test asserts them, and the tier classification is not done. | Logging came after the first implementation of the feature. | T081, T114 |
+| VIII | Kept. The app writes under two directory names. | The shell library places the web view's data and the preferences file by the identifier of the app, `dev.math.flashcards`, and offers no other name (spec.md, FR-048). | Not closed |
+| Technical constraint: deletion through the system trash | Kept, not confirmed by the user. Anki's library removes its own backup files directly. | A backup is a copy that the library makes and removes by its retention rule; the app moves the matching record copy to the trash (spec.md, FR-018). | The user's decision |
 | III and IX | Kept. `anki` has no version pin, and a newer `anki` changes the core's behaviour with no change in this repository. | The two principles disagree for this dependency. The user's rule that dependencies track their latest versions decides it. | Not closed |

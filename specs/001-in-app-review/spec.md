@@ -68,6 +68,8 @@ requirement. A later release of the source does not change it.
 | Anki | Release 26.09.5, commit `c2d0ab093763cc00321732deca7725adb645b832` of `https://github.com/ankitects/anki` | **Anki:** and a path with line numbers at that commit |
 | `fsrs` crate | 6.6.2, the version in `Cargo.lock` of that Anki commit | By name |
 | XDG Base Directory Specification | Version 0.8, 8 May 2021 | By name |
+| Mantine | `@mantine/core` 9.8.1, the app's component library. The sizes and colours that this specification names (`sm`, `dimmed`) are its tokens | By name |
+| FreeDesktop.org Trash | The system trash, through the `send2trash` library | By name |
 | Pandoc TikZ filter | `filters/tikzcd.lua` of `https://github.com/dzackgarza/pandoc-config`, commit `b04a2d179f112a57c7e806ab55dc9088cda800f8` | By name |
 
 ## Clarifications
@@ -146,8 +148,8 @@ revision states them. The user has not confirmed the choices below; each is a de
 with its source, and a different answer changes only the part named.
 
 - The Study screen takes the arrangement, names, counts, colours, keys, and messages of
-  Anki's reviewer, deck list, and finished page wherever Anki has the element
-  (Interface). Source: the rule of 2026-11-20 above and constitution principle II.
+  Anki's reviewer, deck list, and finished page wherever Anki has the element, except
+  for each difference that the Interface section states as **App** (Interface). Source: the rule of 2026-11-20 above and constitution principle II.
 - The parts of the interface that Anki does not have keep their built form: the entry
   controls, the top bar, the record block, and the dialogs (Interface). Source: the
   feature's contracts and the built app.
@@ -429,11 +431,7 @@ record changes, and the earlier analyses give the same results.
   the kind `Duplicate card`, the deck is a deck that could not be applied (Sidebar
   status), and the store keeps the earlier state of that deck until the file is
   corrected.
-- Two cards in different decks have the same ID: the app reports a problem that names
-  both cards. The deck that held the ID first keeps the card, its schedule, and its
-  history, and Study offers that card. The store applies no change of the other deck
-  file, so none of its new or changed cards reaches Study until the duplicate is
-  corrected (FR-015).
+- Two cards in different decks have the same ID: FR-015 gives the result.
 - The card on screen is removed or edited by another program during the session: the app
   shows the current state of the card, or the next card when it no longer exists.
 - The user starts the app while it runs: the running window comes to the front, and no
@@ -446,8 +444,9 @@ record changes, and the earlier analyses give the same results.
   at the next start the app writes the missing entry from the scheduler's log and marks
   it as recovered (FR-036).
 - The user's attention leaves the app while a card is on screen: the record gives the time without focus (FR-028), apart from the total time.
-- The date changes during a session: cards due on the new day become available by the
-  scheduler's day boundary.
+- The date changes during a session: cards due on the new day become available by the scheduler's day boundary: the queue and the counts are those of the new day at
+  the next request to the scheduler (the next card, the next reading of the finished
+  content, or the next reading of the counts).
 - The first use on a workspace: the app shows how many of the deck files it has
   prepared (Interface, Sidebar status), and the editor remains usable. The full
   collection has about 3,300 cards in 68 decks.
@@ -501,8 +500,8 @@ section.
 
 Each **Study** control is disabled while the store is being prepared and while the app
 saves. While a session is open, the **Study** item of a context menu is disabled, and
-**Study** of the **Workspace** menu and of the action list returns to the Study screen
-from an edit and does nothing else. The opening of another workspace ends the session
+**Study** of the **Workspace** menu and of the action list does what **Return to Study**
+does during an edit, and does nothing on the Study screen. The opening of another workspace ends the session
 (cause `finished` from the Finished state, otherwise `left`). When the store cannot be
 opened, the controls are enabled, and the selection of one gives the Opening failed
 state. Study starts with no intermediate screen: Anki's deck overview and its **Study
@@ -631,6 +630,8 @@ Grade buttons (Anki: `qt/aqt/reviewer.py:884-951`):
 - Four buttons of equal width, in the order **Again**, **Hard**, **Good**, **Easy**
   (Anki: `ftl/core/studying.ftl:1,27,26,21`). All four have the default button style of the app, with no colour of their own, as
   Anki's four buttons have one style (Anki: `qt/aqt/reviewer.py:917-951`).
+- **Show Answer** has the keyboard focus each time a front appears: at the start of a
+  session, after a grade, after Undo, and after a return from an edit.
 - **Good** has the keyboard focus when the buttons appear.
 - Keys 1, 2, 3, and 4 select Again, Hard, Good, and Easy. They do nothing before the
   reveal. Space and Enter select the button that has the focus; this holds for every button of
@@ -659,7 +660,7 @@ kind of notification, for 3 seconds (Anki:
 
 **Record block (App).** At the bottom of the Study screen, in every state:
 `Study store: <directory of the store>`, `Learning record: <path of the record file>`,
-and the button **Open learning folder**, which shows the record file in the file manager
+and the button **Open study store folder**, which shows the record file in the file manager of the desktop (the shell's function to reveal a file)
 (FR-042).
 
 **States of the Study screen.**
@@ -745,6 +746,7 @@ to stored reviews…`. When the fit ends, the section **Scheduler fit** shows:
 3. A table with the columns **Measure**, **Current**, **Fitted** and the rows **Log
    loss** and **RMSE**, each value with exactly 6 significant digits.
 4. `Anki retained the current parameters.` when the fitted set equals the current set.
+   **Apply fit** does not show then.
 5. Two sections that are closed until the user opens them, **Current parameters** and
    **Fitted parameters**. Each holds the parameters of the set, separated by commas.
 6. The buttons **Apply fit** and **Close fit**. **Apply fit** accepts the fit and closes
@@ -756,12 +758,12 @@ shows Anki's message `Insufficient review history to perform this operation.` (A
 section are not in the format of the locale: the decimal mark is a point, and the
 parameters of a list are separated by a comma and a space.
 
-**Save a copy.** The text `Copy the complete learning store to a chosen folder. This
+**Save a copy.** The text `Copy the complete study store to a chosen folder. This
 includes scheduling, recorded history, and retained images.`; the field **Copy destination**, which takes typed text. The path MUST be absolute: for
 a relative path, or a path that starts with `~`, the message is `Enter an absolute
 folder path.`, and no copy starts. Then the button **Choose copy folder**, which opens the folder picker and puts the chosen folder in the field; and the
 button **Save a copy**, disabled while the destination is empty. While the copy runs:
-`Saving the learning store…`. When it ends: `Copy saved: <path>`. A failure shows its
+`Saving the study store…`. When it ends: `Copy saved: <path>`. A failure shows its
 cause in the dialog.
 
 ### Choose a study store dialog (App)
@@ -776,19 +778,21 @@ The dialog opens when the workspace has no attached store and at least one store
    `Cards: N` (the cards of the scheduler, with the removed ones); `Grades: N` (the
    responses of the learning record, with the undone ones); `Earlier paths: <paths>` when it has more than one path; and
    the button **Attach**.
-3. The buttons **Keep editing** (closes the dialog; Study stays unavailable) and **Start
+3. The buttons **Keep editing** (closes the dialog; Study stays unavailable; Escape does
+   the same) and **Start
    new** (makes an empty store for the workspace).
 
 ### Statistics dialog (App)
 
-A dialog with the title **Statistics**. It opens during a session, and the session
+A dialog with the title **Statistics**. It reads the list of analyses each time it
+opens. It opens during a session, and the session
 continues. Escape closes it.
 
 | Element | Behaviour |
 | --- | --- |
 | Arrangement | One column: the list, then the progress indicator, the failure, or the result |
 | List | One button for each analysis, with its title, in the alphabetical order of the titles, and the summary of the analysis below the button. A click on the button runs the analysis. While an analysis runs, every button of the list is disabled. An analysis that could not be loaded shows its failure in place of the summary |
-| Result | The table of the selected analysis: the title as the caption; each column heading with its unit in the size `sm` and the colour `dimmed`; a missing value as `—` with the tooltip `Not recorded`; a number in the format of Display formats |
+| Result | The table of the selected analysis: the title as the caption; each column heading with its unit in the size `sm` and the colour `dimmed`; a missing value as `—` with the tooltip `Not recorded`, also for a share with no graded presentation; a number in the format of Display formats |
 | Before a selection | The list only. While the list loads, the progress indicator |
 | The list cannot be read | The message `Analysis could not run` with the cause, and no button. For a record that cannot be read, the cause is `<path of the record>: <cause>` |
 | No rows | The table headings and the text `No observations yet.` |
@@ -829,6 +833,7 @@ Ctrl+Z), while a grade is sent, and while a dialog is open.
 
 | Value | Format |
 | --- | --- |
+| Language | Every text of the interface is in English. No text follows the language of the system |
 | Date and time | The date and time format of the system locale, in local time |
 | A number in a table of Statistics | A whole number in full. Another number rounded to at most 6 significant digits, with no zeros added. Both in the number format of the system locale, with its digit grouping |
 | Month of an analysis | `YYYY-MM`, in UTC |
@@ -954,8 +959,7 @@ Anki's review log has one row for each grade, with these values (Anki:
   month, for 9 months; and it removes each other backup. The app has no
   function that restores a backup: the person restores learning data by attaching a
   complete copy (FR-041, FR-050). The store MUST NOT be a cache: the action that rebuilds cached data MUST NOT touch it.
-- **FR-019**: The system MUST NOT replace an existing learning data with an empty one. A
-  history that cannot be read MUST produce an error that names the file.
+- **FR-019**: The system MUST NOT replace an existing learning data with an empty one. Learning data that cannot be read MUST produce an error that names the file.
 
 **Overview and control**
 
@@ -1000,7 +1004,9 @@ Anki's review log has one row for each grade, with these values (Anki:
   of the four grades offered; the scheduler's state and memory estimate for the card
   before and after; and the scheduling settings and parameter set in effect. The time without focus is the
   time, inside the presentation, in which the page was hidden or the window did not have
-  the input focus; it is one total for the time before and after the reveal. The
+  the input focus; it is one total for the time before and after the reveal. The time in which a dialog
+  of the app is open over the card counts in the time to reveal or to grade, and not in
+  the time without focus. FR-058 uses the same definition of the time without focus. The
   scheduler's state before the grade is the interval in days, the due value, the number
   of grades, the number of lapses, and the FSRS stability, difficulty, and
   retrievability; the last three are empty for a card that has no memory state. The
@@ -1016,9 +1022,10 @@ Anki's review log has one row for each grade, with these values (Anki:
   it as its source, which is part of the card source; its compiled SVG is not kept.
 - **FR-031**: The system MUST NOT delete or overwrite an entry of the learning record. An
   undo, a correction, and a removal are new entries that refer to earlier ones.
-- **FR-032**: The system MUST record each session with its start, its scope, its end, and the cause of its end: `left` (the user left with a card on
-  screen, or closed the window), `finished` (the user left from the Finished state),
-  `host-stopped` (the core stopped in order with the session open), or `recovered`
+- **FR-032**: The system MUST record each session with its start, its scope, its end, and the cause of its end: `left` (the user left, or closed the window, with a card on
+  screen), `finished` (the user left, or closed the window, from the Finished state),
+  `host-stopped` (the core stopped in order before the window ended the session, for
+  example on a termination signal), or `recovered`
   (written at the next start for a session that has no end). The model `machines/StudyLifecycle.tla` gives the states of
   a session and of a store and the transitions between them.
 - **FR-033**: The system MUST record each change to a card that the store applies:
@@ -1123,10 +1130,11 @@ Anki's review log has one row for each grade, with these values (Anki:
 | See a card in study, reveal it, grade it, or leave it ungraded | | FR-028 |
 | Undo a grade | | FR-031 |
 | Change a scheduling setting; accept a fit | | FR-034 |
-| Create, attach, or copy a store | | FR-041, FR-050 |
+| Create, attach, copy, or back up a store | | FR-041, FR-050 |
 | Open a card in the editor, also from Study with **Edit** | | FR-058 |
 | Search for cards | | Not recorded. A search gives a list; the card that the user opens from it is recorded as a view (FR-058). |
 | Run an analysis or generate a package | | Not recorded. Neither is an act of learning or recall. |
+| What a diagram or an image of a card showed at a presentation: the picture, the text of a missing diagram, or a failure text | | Not recorded. The record keeps the source, the identity of the rendering assets, and the image bytes. The display state of a diagram is a state of the cache, which the diagram job changes outside a presentation. |
 | Run a fit and reject it | | Not recorded. A rejected fit changes no schedule and no setting, and the same fit can be computed again from the scheduler history. |
 
 - **FR-058**: The system MUST record each time a card is open in the editor: the card, the time, how long it was open, and how long the window was without focus.
@@ -1183,15 +1191,17 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **FR-061**: One job MUST compile the diagrams of the saved decks. It runs without the
   app, from `just compile-diagrams`. The app MUST start the job when a workspace opens,
   on the user's request (**Compile diagrams**), and after the edit of a card ends. The
-  app's start is the start of its process, when it opens the last workspace. The
-  opening of another workspace during a run does not start the job. The
+  app's start is the start of its process, when it opens the last workspace. The opening of another workspace during a run does not start the job, so the diagrams
+  of that workspace that have no SVG in the cache show the text of a missing diagram
+  until the user selects **Compile diagrams** or saves a card. A diagram that the job
+  could not compile shows the same text, and the sidebar names its deck file. The
   edit of a card ends 2 seconds after the last save. The app starts the job at no other
   time. A card MUST show the cached SVG of a diagram and MUST NOT wait for a compile. The
   Pandoc TikZ filter owns the compile and the cache: it compiles a diagram only when the cache has no SVG for the diagram. The cache file
   of a diagram is `dzgtikz-<SHA-1>.svg` in `math-flashcards/tikz-images/` under the XDG
   cache directory. The SHA-1 is over the diagram source after the filter resolves its
-  macros, the LaTeX template of the filter, the rendering identity, and the directory of
-  the deck file. The rendering identity is a digest of every file of the app's copy of
+  macros, the LaTeX template of the filter, the TikZ assets digest, and the directory of
+  the deck file. The TikZ assets digest is a digest of every file of the app's copy of
   the TikZ assets, by relative path and content. The source of a
   diagram is in the card Markdown.
 - **FR-062**: The app MUST write a log of its operations under the XDG state directory,
@@ -1246,8 +1256,8 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **Editor view**: One time that a card was open in the editor, with its
   duration and the time without focus (FR-058).
 - **Undo entry**: One undo of one response, with its time (FR-031).
-- **Store event**: One event of a store: created, attached to a path, or copied to a
-  directory (FR-041, FR-050).
+- **Store event**: One event of a store: created, attached to a path, copied to a
+  directory, or backed up (FR-018, FR-041, FR-050).
 - **Writer**: One start of the core on a store, with the release of the app and of
   Anki's library that each later entry of that start refers to (FR-035).
 - **Parameter set**: One set of the scheduler's parameters, with its source (Anki's
@@ -1278,7 +1288,8 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **SC-007**: A card in Study and the same card in the editor use the same native
   source and shared renderer for text, equations, diagrams, and images.
 - **SC-008**: For 100% of grades, the interval that the app shows on the selected grade
-  equals the interval that Anki's scheduler stores for the card, and Anki's own database
+  equals the interval that Anki's scheduler stores for the card (the label text equals
+  the text that Anki's formatting gives for the stored interval), and Anki's own database
   check reports no problem in the store.
 - **SC-009**: 100% of presentations, graded or not, are in the learning record with every
   field of FR-028. Every grade in the scheduler's log has its entry in the learning
@@ -1323,7 +1334,7 @@ no time limit, and each shows that it runs:
 | The store catches up with a file that another program changed. The app watches the workspace folder and reads a changed file as it reads its own save | `Preparing study cards (N of M decks)` |
 | An analysis | `Running analysis` |
 | A fit | `Fitting scheduler to stored reviews…` |
-| A copy of the store | `Saving the learning store…` |
+| A copy of the store | `Saving the study store…` |
 
 ## Assumptions
 

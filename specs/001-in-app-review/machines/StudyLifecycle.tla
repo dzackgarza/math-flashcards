@@ -53,6 +53,12 @@ Begin ==
     /\ session' = "Opening"
     /\ UNCHANGED <<host, store, recordOpen, lastCause>>
 
+OpenRefused ==
+    /\ host = "Running"
+    /\ store = "Unreadable"
+    /\ session = "None"
+    /\ UNCHANGED vars
+
 Opened ==
     /\ failure' = FALSE
     /\ session = "Opening"
@@ -142,7 +148,7 @@ Crash ==
 SessionEnds == Leave \/ HostStop \/ Crash
 
 Next ==
-    \/ HostStart \/ Attach \/ Begin \/ Opened \/ OpenFailed \/ Reveal \/ Grade \/ Undo
+    \/ HostStart \/ Attach \/ Begin \/ OpenRefused \/ Opened \/ OpenFailed \/ Reveal \/ Grade \/ Undo
     \/ Edit \/ ReturnToStudy \/ NewPresentation \/ CardReturns \/ ActionFailed
     \/ SessionEnds
 
