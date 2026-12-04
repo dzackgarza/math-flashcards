@@ -106,8 +106,8 @@ def choose_store(page: Page, workspace: Path, original: str, store: dict) -> Non
         "value => new Date(value).toLocaleString()", store["last_used"]
     )
     expect(entry.get_by_text(f"Last used: {used}", exact=True)).to_be_visible()
-    expect(entry.get_by_text("Cards: 2", exact=True)).to_be_visible()
-    expect(entry.get_by_text("Grades: 1", exact=True)).to_be_visible()
+    expect(entry.get_by_text("Cards: 3", exact=True)).to_be_visible()
+    expect(entry.get_by_text("Grades: 2", exact=True)).to_be_visible()
     expect(entry).not_to_contain_text("Earlier paths")
     dialog.get_by_role("button", name="Keep editing", exact=True).click()
     expect(dialog).to_have_count(0)
@@ -144,6 +144,14 @@ def study_hosts(data: Path) -> list[psutil.Process]:
     return hosts
 
 
+def one_directory(store: Path) -> None:
+    data = Path(os.environ["XDG_DATA_HOME"]) / "math-flashcards"
+    files = [path for path in data.rglob("*") if path.is_file()]
+    outside = [path for path in files if not path.is_relative_to(store)]
+    assert outside == [], outside
+    assert any(path.parent.name == "backups" for path in files), files
+
+
 def restore(artifacts: Path) -> None:
     manifest = json.loads(Path(os.environ["FLASHCARDS_COPY_MANIFEST"]).read_text())
     workspace = Path(manifest["workspace"])
@@ -166,7 +174,7 @@ def restore(artifacts: Path) -> None:
             page.get_by_label("Workspace folder").fill(str(workspace))
             page.get_by_role("button", name="Open workspace", exact=True).click()
             dialog = page.get_by_role("dialog", name="Choose a study store")
-            expect(dialog).to_contain_text("Grades: 1")
+            expect(dialog).to_contain_text("Grades: 2")
             page.screenshot(path=str(artifacts / "attach-copy.png"))
             unattached = api.post(
                 "/api/request",
@@ -181,6 +189,7 @@ def restore(artifacts: Path) -> None:
             )
             assert opened.ok, opened.text()
             assert opened.json()["counts"]["counts"] == manifest["counts"]
+            assert opened.json()["settings"] == manifest["settings"]
             current = rows(record)
             for table, original in manifest["rows"].items():
                 assert current[table][: len(original)] == original, table
@@ -199,7 +208,7 @@ def restore(artifacts: Path) -> None:
                     name="Congratulations! You have finished this deck for now.",
                 )
             ).to_be_visible()
-            assert len(rows(record)["response"]) == 2
+            assert len(rows(record)["response"]) == 3
             page.screenshot(path=str(artifacts / "restored-study.png"))
         finally:
             (artifacts / "window.txt").write_text(page.locator("body").inner_text())
@@ -219,7 +228,7 @@ def main(artifacts: Path) -> None:
             "".join(
                 f'::: {{.front card-id="copy-{i}"}}\nRecall {i}.\n![Triangle](triangle.svg)\n:::\n\n'
                 f'::: {{.back card-id="copy-{i}"}}\nAnswer {i}.\n:::\n\n'
-                for i in range(2)
+                for i in range(3)
             )
         )
         destination = root / "copies"
@@ -263,6 +272,30 @@ def main(artifacts: Path) -> None:
                 ).to_be_enabled()
                 study.get_by_role("button", name="Study settings", exact=True).click()
                 dialog = page.get_by_role("dialog", name="Study settings")
+                limit = dialog.get_by_label("New cards per day", exact=True)
+                expect(limit).to_have_value("20")
+                limit.fill("19")
+                dialog.get_by_role("button", name="Save settings", exact=True).click()
+                expect(dialog).to_have_count(0)
+                settings = request("study-open")["settings"]
+                assert settings["new_per_day"] == 19, settings
+                with closing(sqlite3.connect(record)) as saved:
+                    assert (
+                        saved.execute(
+                            "select count(*) from store_event where kind='backed-up'"
+                        ).fetchone()[0]
+                        >= 1
+                    )
+                    assert saved.execute(
+                        "select count(*) from setting_change"
+                    ).fetchone() == (1,)
+                one_directory(Path(opened["store"]))
+                study.get_by_role("button", name="Show answer", exact=False).click()
+                study.get_by_role("button", name="Easy", exact=False).click()
+                expect(
+                    study.get_by_role("button", name="Show answer", exact=False)
+                ).to_be_visible()
+                study.get_by_role("button", name="Study settings", exact=True).click()
                 destination_rules(page, dialog)
                 before = rows(record)
                 counts_before = request("study-counts")["counts"]
@@ -332,7 +365,7 @@ def main(artifacts: Path) -> None:
                 ) as collection:
                     assert collection.execute(
                         "select count(*) from revlog"
-                    ).fetchone() == (1,)
+                    ).fetchone() == (2,)
                 with closing(sqlite3.connect(record)) as saved:
                     assert saved.execute(
                         "select path from store_event where kind='copied'"
@@ -354,7 +387,7 @@ def main(artifacts: Path) -> None:
                 expect(
                     study.get_by_role("button", name="Undo", exact=True)
                 ).to_be_enabled()
-                assert len(rows(record)["response"]) == 2
+                assert len(rows(record)["response"]) == 3
             finally:
                 (artifacts / "window.txt").write_text(page.locator("body").inner_text())
                 browser.close()
@@ -382,6 +415,7 @@ def main(artifacts: Path) -> None:
                     "store": copied.name,
                     "rows": before,
                     "counts": counts_before,
+                    "settings": settings,
                 },
                 indent=2,
             )
