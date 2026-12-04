@@ -1395,6 +1395,9 @@ no time limit, and each shows that it runs:
 
 ## Assumptions
 
+- A request of the bridge that reads or writes the disposable cache waits until another
+  request of the same app releases it; a busy cache is not a failure. Default with no
+  research: the cache is derived data, and the only writer of it is the app itself.
 - One person uses one running copy of the app on one desktop machine. Synchronization
   with AnkiWeb, study on a phone, shared decks, and add-ons are out of scope.
 - The workspace is a git repository, and the user or the user's agents commit it. The
