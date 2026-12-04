@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/diagram-runtime.py", line 112, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/diagram-runtime.py", line 80, in main
+    assert bridge(preview)["svg"] is None
+           ~~~~~~^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/diagram-runtime.py", line 71, in bridge
+    assert result.returncode == 0, result.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: The commutative diagram did not compile through the shared TikZ-cd renderer. 
+

@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/diagram-runtime.py", line 112, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/diagram-runtime.py", line 101, in main
+    assert sorted(operations(home / "state")) == [
+                  ~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/diagram-runtime.py", line 16, in operations
+    for directory in sorted((state / "math-flashcards" / "diagnostics").iterdir()):
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/pathlib/__init__.py", line 836, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/dzack/.cache/sage-docker-tmp/flashcards-diagram-runtime-7efukyrb/home/state/math-flashcards/diagnostics'

@@ -4,10 +4,33 @@ import json
 import os
 import subprocess
 import tempfile
+from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree
 
 from evidence import evidence
+
+
+def operations(state: Path) -> list[str]:
+    names = []
+    for directory in sorted((state / "math-flashcards" / "diagnostics").iterdir()):
+        context = json.loads((directory / "context.json").read_text())
+        assert context["python"] and context["sources"], context
+        events = [
+            json.loads(line)
+            for line in (directory / "events.jsonl").read_text().splitlines()
+        ]
+        assert [event["event"] for event in events] == ["started", "completed"]
+        started, completed = events
+        assert started["operation"] == completed["operation"]
+        assert datetime.fromisoformat(started["at"]) <= datetime.fromisoformat(
+            completed["at"]
+        )
+        assert completed["outcome"] == "ok", completed
+        assert completed["elapsed_seconds"] >= 0, completed
+        assert (directory / completed["profile"]).is_file()
+        names.append(started["operation"])
+    return names
 
 
 def main(artifacts: Path) -> None:
@@ -33,6 +56,7 @@ def main(artifacts: Path) -> None:
             "XDG_CONFIG_HOME": str(home / "config"),
             "XDG_STATE_HOME": str(home / "state"),
         }
+
         def bridge(request: dict[str, str]) -> dict:
             result = subprocess.run(
                 [runtime, "-I", str(desktop / "backend.py")],
@@ -53,7 +77,6 @@ def main(artifacts: Path) -> None:
             "path": "Diagram.md",
             "source": diagram,
         }
-        # The preview reads the cache only; the diagram job compiles.
         assert bridge(preview)["svg"] is None
         job = bridge({"action": "compile-diagrams", "workspace": str(workspace)})
         assert job["failures"] == [], job["failures"]
@@ -75,6 +98,11 @@ def main(artifacts: Path) -> None:
             not in {"data", "cache", "config", "state"}
         ]
         assert not misplaced, misplaced
+        assert sorted(operations(home / "state")) == [
+            "compile-diagrams",
+            "render-diagram",
+            "render-diagram",
+        ]
 
 
 if __name__ == "__main__":
