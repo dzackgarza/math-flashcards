@@ -1,10 +1,11 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["playwright", "psutil"]
+# dependencies = ["inotify-simple", "playwright", "psutil"]
 # ///
 """Save a complete learning store while Study is active."""
 
 import argparse
+import configparser
 import json
 import os
 import re
@@ -15,8 +16,10 @@ import tempfile
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
+from urllib.parse import unquote
 
 import psutil
+from inotify_simple import INotify, flags
 from evidence import evidence
 from presentations import latest, presented_again
 from playwright.sync_api import Locator, Page, Request, Route, expect, sync_playwright
@@ -143,6 +146,72 @@ def study_hosts(data: Path) -> list[psutil.Process]:
         except psutil.NoSuchProcess:
             continue
     return hosts
+
+
+def trashed_copy(parent: Path) -> Path:
+    trash = Path(os.environ["XDG_DATA_HOME"]) / "Trash"
+    entries = []
+    for info in (trash / "info").glob("*.trashinfo"):
+        entry = configparser.ConfigParser(interpolation=None)
+        entry.read(info)
+        entries.append((str(trash.parent / unquote(entry["Trash Info"]["Path"])), info))
+    matches = [info for original, info in entries if original == str(parent)]
+    assert len(matches) == 1, entries
+    return trash / "files" / matches[0].stem
+
+
+def read_only_copy(page: Page, dialog: Locator, root: Path, store: Path) -> None:
+    destination = root / "read-only-copies"
+    destination.mkdir()
+    media = store / "record-media"
+    large = []
+    for index in range(2):
+        data = os.urandom(128 * 1024 * 1024)
+        path = media / sha256(data).hexdigest()
+        path.write_bytes(data)
+        large.append(path)
+    [host] = study_hosts(Path(os.environ["XDG_DATA_HOME"]))
+    watcher = INotify()
+    watcher.add_watch(media, flags.OPEN)
+    dialog.get_by_label("Copy destination", exact=True).fill(str(destination))
+    try:
+        with page.expect_response(
+            lambda response: (
+                response.url.endswith("/api/request")
+                and response.request.post_data_json["action"] == "study-copy"
+            )
+        ) as failed:
+            dialog.get_by_role("button", name="Save a copy", exact=True).click()
+            opened = []
+            while not {path.name for path in large} & set(opened):
+                events = watcher.read(timeout=30000)
+                assert events, "The copy opened no large file."
+                opened += [event.name for event in events]
+            host.suspend()
+            try:
+                [copied] = destination.glob("math-flashcards-study-*/*")
+                for directory in [copied, *copied.rglob("*")]:
+                    if directory.is_dir():
+                        directory.chmod(0o555)
+            finally:
+                host.resume()
+        assert (
+            failed.value.status == 422 and failed.value.json()["kind"] == "CopyFailed"
+        )
+        expect(dialog.get_by_role("alert")).to_contain_text(
+            "[Errno 13] Permission denied"
+        )
+        assert list(destination.iterdir()) == []
+        trashed = trashed_copy(copied.parent)
+        written = [path for path in trashed.rglob("*") if path.is_file()]
+        assert written, trashed
+        for directory in [trashed, *trashed.rglob("*")]:
+            if directory.is_dir():
+                directory.chmod(0o755)
+    finally:
+        watcher.close()
+        for path in large:
+            path.unlink()
 
 
 def one_directory(store: Path) -> None:
@@ -368,6 +437,11 @@ def main(artifacts: Path) -> None:
                     assert collection.execute(
                         "select count(*) from revlog"
                     ).fetchone() == (2,)
+                with closing(sqlite3.connect(record)) as saved:
+                    assert saved.execute(
+                        "select path from store_event where kind='copied'"
+                    ).fetchall() == [(str(copied),)]
+                read_only_copy(page, dialog, root, Path(opened["store"]))
                 with closing(sqlite3.connect(record)) as saved:
                     assert saved.execute(
                         "select path from store_event where kind='copied'"
