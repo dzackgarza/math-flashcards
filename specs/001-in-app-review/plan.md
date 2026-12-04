@@ -273,14 +273,14 @@ run (2026-12-04, master between dbdcabbb and 4e781477b).
 | `full` | `desktop-test` | Editor | 2 | 158.8 | `20261204T173318.540535Z-browser-full` |
 | `startup` | `desktop-test` | Editor | 2 | Not measured | |
 | `editor` | `desktop-editor-test` | Editor | 2 | 5.6 | `20261204T113759.357908Z-browser-editor` |
+| `source-roundtrip.test.ts`, a scan of every deck in `decks/` | `desktop-corpus-test` | Editor | 2 | 19.8 | `20261204T175203.230794Z-source` |
 | `missing-pandoc` | `desktop-test` | Editor | 2 | 16.6 | `20261204T173014.883413Z-browser-missing-pandoc` |
 | `quiver` and `diagram-runtime` | `desktop-diagram-test` | Editor | 2 | 72.5 + 16.0 | `20261204T160056.679489Z-browser-quiver`, `20261204T164557.376186Z-diagram-runtime` |
 | `organization` | `desktop-organization-test` | Editor | 2 | 70.4 | `20261204T105415.508203Z-organization` |
 | `native-study` | `desktop-native-study-test` | 1, 6 | 2, release build | Not measured | |
 | `installation` | `desktop-install-study-test` | 1 | 2, release build | Not measured | |
 
-The tier 1 scenarios sum to 248.8 s; the commit checks took 65 to 137 s at load
-averages of 4 to 13 on the same day. T059 measures the whole loop with `just test-tier1`.
+`just test-tier1` took 265.8 s at a load average of 7.2 to 9.1 (T059; Timing triage).
 
 ### Timing triage
 
@@ -294,11 +294,11 @@ starts it (T095); a card shows the SVG the job returned. A test-driver timeout i
 | Empty-home diagram request, including initial LuaTeX font discovery | 33.42 s in `20261117T042647.108160Z-diagram-runtime` | One cold font cache per isolated environment; later requests reuse that cache | 33.42 s for the cold request | Milestone setup; within the local minutes limit | Keep generated TeX state in XDG cache; the diagram job compiles, never a shown card (T095) | 33.42 s |
 | Cache-only diagram request (`render-diagram`, `TIKZ_CACHE_ONLY=1`) | 0.80 to 0.87 s, of which 0.66 s is the backend's Python start (measured 2026-11-20) | Each diagram a card or editor shows | Above SC-002's 0.5 s for one card | High: a shown card | The diagram job returns each SVG; the viewer shows it from memory and requests only a source that the last job did not compile | 0 s for a diagram of the last job; 0.80 to 0.87 s for a diagram that the last job did not return (the measurement of this row) |
 | Native release build | 121.19 s in `20261117T042842.781308Z-native-study-backups-build` | One build per integration milestone | 121.19 s per milestone | Deferred from ordinary edit loops | Browser checks use the prepared backend; native checks share the milestone executable | 121.19 s |
-| Tier 1 loop, `just test-tier1` after 0011b3a35 | 315.0 s wall at a load average of 6.6 to 7.0 (2026-12-05, runs `20261204T175157*` to `T175637*`) | Once at each tier 1 check | 315.0 s; the limit is 300 s (constitution V) | High: over the limit | The rows below price its parts | 315.0 s |
+| Tier 1 loop, `just test-tier1` | 315.0 s wall at a load average of 6.6 to 7.0 after 0011b3a35 (2026-12-05, runs `20261204T175157*` to `T175637*`); 265.8 s at 7.2 to 9.1 after the rows below (runs `20261204T180442*` to `T180841*`) | Once at each tier 1 check | 265.8 s; the limit is 300 s (constitution V) | Low: under the limit | The rows below price its parts | 265.8 s |
 | In tier 1: start of each browser scenario (the evidence run outside the scenario's own run) | 4.3 to 5.1 s; 6.2 to 7.6 s before `WAIT_ON_INTERVAL=100` | 7 scenarios | 33 s | Medium: a test cost | start-server-and-test polled every 2 s (`twoSeconds` in its `src/index.js`) for a server ready in 0.3 s; the recipe now polls every 100 ms | 33 s |
 | In tier 1: `study-changes` body | 58.3 s, of which `duplicate_ids` 15.4 s (its Python profile) | Once | 58.3 s | High: the largest scenario | The duplicate-ID error branch moved to the tier 2 scenario `study-duplicates`; the body then took 45.1 s (`20261204T180119.197015Z-study-changes`) | 45.1 s |
 | In tier 1: `study` body | 50.7 s | Once | 50.7 s | High | 5.5 s of it are fixed waits that the timing steps measure; no trace yet | 50.7 s |
-| In tier 1: `source` (`bun test`, two runs) | 19.8 and 21.4 s | Once | 41.2 s | Medium | Each Pandoc call goes through the Sage container's shim; not yet priced per call | 41.2 s |
+| In tier 1: `source` (`bun test`, two runs) | 19.8 and 21.4 s | Once | 41.2 s | Medium | The 19.8 s run is one test that scans all 79 decks of `decks/` through Pandoc; a corpus scan is a milestone check, so it moved to `desktop-corpus-test` in tier 2 | 21.4 s |
 | `browser-full` (`workbench.py`) | 110 s | Once per loop | 110 s | High: largest part | Rows below, from its trace | 110 s |
 | In `browser-full`: waits for an Anki package build (`.toolbar .status`) | 1.9 s | 11 waits | 20.9 s | Medium: an app cost, not a test cost | Measure the backend's `generate` in the bridge diagnostics before any change | 20.9 s |
 | In `browser-full`: fixed sleeps (`wait_for_timeout`) | 0.2 s | 48 calls | 9.7 s | High: a pure test cost | Wait for the observable condition that each sleep stands for | 9.7 s |
@@ -339,7 +339,7 @@ before dependent work is accepted (constitution XI).
 | Principle | State | Reason | Closed by |
 | --- | --- | --- | --- |
 | X | Open. The research register records reading depth and limits for each cited source. | A learning decision needs its relevant full texts and a supported conclusion or explicit default. | T079 before implementing the learning decision that consumes it |
-| V | Open. `just test-tier1` took 315.0 s, over the limit of 300 s. | The loop grew with the Study scenarios; Timing triage prices its parts. | T059 |
+| V | Kept. `just test-tier1` took 265.8 s at a load average of 7.2 to 9.1, under the limit of 300 s. | | T081, T059 |
 | IX | Open. No check covers the boundary of the interface. | The import contracts cover the core and the analyses only. | T083 |
 | XII | Kept. `study.py` and `diagram-runtime.py` assert the operation logs (T114); Test tiers classifies the scenarios. | | T081, T114 |
 | VIII | Kept. The app writes under two directory names. A copy of the store goes to the directory that the user chose (FR-050), and a removed file goes to the system trash (FR-018, FR-050); both are outside the four directories by their purpose. | The shell library places the web view's data and the preferences file by the identifier of the app, `dev.math.flashcards`, and offers no other name (spec.md, FR-048). | Not closed |
