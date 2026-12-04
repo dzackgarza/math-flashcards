@@ -1,0 +1,54 @@
+Downloading pygments (1.2MiB)
+Downloading pydantic-core (2.2MiB)
+ Downloaded pygments
+ Downloaded pydantic-core
+Installed 14 packages in 59ms
+Using CPython 3.14.7 interpreter at: /home/dzack/.cache/sage-docker-tmp/flashcards-installed-study-fat5w8wp/cache/uv/environments-v2/install-a052b272ff1e3666/bin/python3
+Creating virtual environment at: /home/dzack/.cache/sage-docker-tmp/flashcards-installed-study-fat5w8wp/data/math-flashcards/releases/release-ag72zviy/environment
+Activate with: source /home/dzack/.cache/sage-docker-tmp/flashcards-installed-study-fat5w8wp/data/math-flashcards/releases/release-ag72zviy/environment/bin/activate
+Using script environment at: /home/dzack/.cache/sage-docker-tmp/flashcards-installed-study-fat5w8wp/data/math-flashcards/releases/release-ag72zviy/environment
+   Updating https://github.com/dzackgarza/ankdown-for-math (HEAD)
+    Updated https://github.com/dzackgarza/ankdown-for-math (e6b0c42b6f6a87e5b307e7562be15185e155021f)
+Resolved 34 packages in 5.13s
+   Building ankdown @ git+https://github.com/dzackgarza/ankdown-for-math@e6b0c42b6f6a87e5b307e7562be15185e155021f
+Downloading anki (10.3MiB)
+      Built ankdown @ git+https://github.com/dzackgarza/ankdown-for-math@e6b0c42b6f6a87e5b307e7562be15185e155021f
+ Downloaded anki
+Prepared 34 packages in 2.59s
+Installed 34 packages in 219ms
+Bytecode compiled 1179 files in 1.17s
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@e6b0c42b6f6a87e5b307e7562be15185e155021f)
+ + anki==26.9.5
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.7.2
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.3.3
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.21
+ + markdown==3.11.4
+ + markdown-it-py==4.3.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.14.9
+ + protobuf==7.36.2
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pysocks==1.7.1
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.0
+/home/dzack/.cache/sage-docker-tmp/flashcards-installed-study-fat5w8wp/data/applications/dev.math.flashcards.desktop

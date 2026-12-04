@@ -1,0 +1,19 @@
+{
+  "command": [
+    "env",
+    "-u",
+    "WAYLAND_DISPLAY",
+    "xvfb-run",
+    "-a",
+    "-s",
+    "-screen 0 1600x1200x24",
+    "dbus-run-session",
+    "--",
+    "uv",
+    "run",
+    "--upgrade",
+    "desktop/tests/native.py"
+  ],
+  "status": 1,
+  "seconds": 37.44080393499462
+}

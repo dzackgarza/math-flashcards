@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native-study.py", line 554, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native-study.py", line 304, in main
+    reveal = wait.until(
+        conditions.element_to_be_clickable(
+            (By.XPATH, '//button[contains(., "Show answer")]')
+        )
+    )
+  File "/home/dzack/.cache/uv/environments-v2/native-study-ef6cfc3b8931cc93/lib/python3.14/site-packages/selenium/webdriver/support/wait.py", line 121, in until
+    raise TimeoutException(message, screen, stacktrace)
+selenium.common.exceptions.TimeoutException: Message: 
+

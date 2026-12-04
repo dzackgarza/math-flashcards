@@ -1,0 +1,67 @@
+Installed 19 packages in 129ms
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.gtk.vfs.Daemon' requested by ':1.0' (uid=1000 pid=2970897 comm="/bin/WebKitWebDriver -p 44141")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Successfully activated service 'org.gtk.vfs.Daemon'
+fusermount3: failed to access mountpoint /run/user/1000/gvfs: Permission denied
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.2' (uid=1000 pid=2970899 comm="/home/dzack/gitclones/math-flashcards/desktop/src-")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.4' (uid=1000 pid=2970939 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.5' (uid=1000 pid=2970899 comm="/home/dzack/gitclones/math-flashcards/desktop/src-")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.6' (uid=1000 pid=2970947 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.6' (uid=1000 pid=2970947 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2970947 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.4' (uid=1000 pid=2970939 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+
+** (xdg-desktop-portal-gtk:2970973): WARNING **: 03:53:13.540: AT-SPI: Could not obtain desktop path or name
+
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.4' (uid=1000 pid=2970939 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+
+** (xdg-desktop-portal-gtk:2970973): WARNING **: 03:53:13.543: atk-bridge: GetRegisteredEvents returned message with unknown signature
+
+** (xdg-desktop-portal-gtk:2970973): WARNING **: 03:53:13.543: atk-bridge: get_device_events_reply: unknown signature
+
+(/usr/lib/xdg-desktop-portal:2970947): xdg-desktop-portal-WARNING **: 03:53:13.587: Choosing wlr.portal for org.freedesktop.impl.portal.Screenshot via the deprecated UseIn key
+
+(/usr/lib/xdg-desktop-portal:2970947): xdg-desktop-portal-WARNING **: 03:53:13.587: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.wlr' requested by ':1.6' (uid=1000 pid=2970947 comm="/usr/lib/xdg-desktop-portal")
+2026/12/05 03:53:13 [ERROR] - wayland: failed to connect to display
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.wlr' failed: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2970947): xdg-desktop-portal-WARNING **: 03:53:13.592: Failed to create screenshot proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.wlr: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2970947): xdg-desktop-portal-WARNING **: 03:53:13.595: Choosing wlr.portal for org.freedesktop.impl.portal.ScreenCast via the deprecated UseIn key
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.wlr' requested by ':1.6' (uid=1000 pid=2970947 comm="/usr/lib/xdg-desktop-portal")
+2026/12/05 03:53:13 [ERROR] - wayland: failed to connect to display
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.wlr' failed: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2970947): xdg-desktop-portal-WARNING **: 03:53:13.599: Failed to create screen cast proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.wlr: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.4' (uid=1000 pid=2970939 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.4' (uid=1000 pid=2970939 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.4' (uid=1000 pid=2970939 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.4' (uid=1000 pid=2970939 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2970223]: [session uid=1000 pid=2970223 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T195305.330752Z-native-study
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native-study.py", line 554, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native-study.py", line 304, in main
+    reveal = wait.until(
+        conditions.element_to_be_clickable(
+            (By.XPATH, '//button[contains(., "Show answer")]')
+        )
+    )
+  File "/home/dzack/.cache/uv/environments-v2/native-study-ef6cfc3b8931cc93/lib/python3.14/site-packages/selenium/webdriver/support/wait.py", line 121, in until
+    raise TimeoutException(message, screen, stacktrace)
+selenium.common.exceptions.TimeoutException: Message: 
+
+A connection to the bus can't be made

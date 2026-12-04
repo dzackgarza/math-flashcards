@@ -1,0 +1,84 @@
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=1000 pid=2936678 comm="/home/dzack/gitclones/math-flashcards/desktop/src-")
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.gtk.vfs.Daemon' requested by ':1.1' (uid=1000 pid=2936693 comm="/usr/lib/at-spi-bus-launcher")
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=2936707 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+fusermount3: failed to access mountpoint /run/user/1000/gvfs: Permission denied
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.4' (uid=1000 pid=2936678 comm="/home/dzack/gitclones/math-flashcards/desktop/src-")
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.5' (uid=1000 pid=2936717 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.5' (uid=1000 pid=2936717 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=2936717 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=2936707 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+** (xdg-desktop-portal-gtk:2936740): WARNING **: 03:44:39.896: AT-SPI: Could not obtain desktop path or name
+
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=2936707 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+
+** (xdg-desktop-portal-gtk:2936740): WARNING **: 03:44:39.898: atk-bridge: GetRegisteredEvents returned message with unknown signature
+
+** (xdg-desktop-portal-gtk:2936740): WARNING **: 03:44:39.898: atk-bridge: get_device_events_reply: unknown signature
+
+(/usr/lib/xdg-desktop-portal:2936717): xdg-desktop-portal-WARNING **: 03:44:39.923: Choosing wlr.portal for org.freedesktop.impl.portal.Screenshot via the deprecated UseIn key
+
+(/usr/lib/xdg-desktop-portal:2936717): xdg-desktop-portal-WARNING **: 03:44:39.923: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.wlr' requested by ':1.5' (uid=1000 pid=2936717 comm="/usr/lib/xdg-desktop-portal")
+2026/12/05 03:44:39 [ERROR] - wayland: failed to connect to display
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.wlr' failed: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2936717): xdg-desktop-portal-WARNING **: 03:44:39.927: Failed to create screenshot proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.wlr: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2936717): xdg-desktop-portal-WARNING **: 03:44:39.929: Choosing wlr.portal for org.freedesktop.impl.portal.ScreenCast via the deprecated UseIn key
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.wlr' requested by ':1.5' (uid=1000 pid=2936717 comm="/usr/lib/xdg-desktop-portal")
+2026/12/05 03:44:39 [ERROR] - wayland: failed to connect to display
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.wlr' failed: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2936717): xdg-desktop-portal-WARNING **: 03:44:39.933: Failed to create screen cast proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.wlr: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=2936707 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2936543]: [session uid=1000 pid=2936543 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+WM_CLASS(STRING) = "desktop", "Desktop"
+
+Native window: 4194308
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  20 (X_GetProperty)
+  Resource id in failed request:  0x400004
+  Serial number of failed request:  35
+  Current serial number in output stream:  35
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native.py", line 1137, in main
+    assert status == 0, f"Second launch failed with status {status}"
+           ^^^^^^^^^^^
+AssertionError: Second launch failed with status -6
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native.py", line 1635, in <module>
+    app()
+    ~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/native-6c96489658ec1b3f/lib/python3.14/site-packages/cyclopts/core.py", line 2281, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/home/dzack/.cache/uv/environments-v2/native-6c96489658ec1b3f/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native.py", line 1612, in main
+    close_native(window, process)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native.py", line 973, in close_native
+    pid = int(subprocess.check_output(["xdotool", "getwindowpid", window], text=True))
+              ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['xdotool', 'getwindowpid', '4194308']' returned non-zero exit status 1.
+A connection to the bus can't be made

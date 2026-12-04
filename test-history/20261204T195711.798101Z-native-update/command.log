@@ -1,0 +1,134 @@
+Installed 14 packages in 14ms
+Using CPython 3.14.7 interpreter at: /home/dzack/.cache/uv/environments-v2/install-a052b272ff1e3666/bin/python3
+Creating virtual environment at: /home/dzack/.cache/sage-docker-tmp/flashcards-native-6g158xc4/installation/math-flashcards/releases/release-g603bais/environment
+Activate with: source /home/dzack/.cache/sage-docker-tmp/flashcards-native-6g158xc4/installation/math-flashcards/releases/release-g603bais/environment/bin/activate
+Using script environment at: /home/dzack/.cache/sage-docker-tmp/flashcards-native-6g158xc4/installation/math-flashcards/releases/release-g603bais/environment
+Resolved 34 packages in 1.94s
+Prepared 34 packages in 7ms
+Installed 34 packages in 19ms
+Bytecode compiled 1179 files in 535ms
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@e6b0c42b6f6a87e5b307e7562be15185e155021f)
+ + anki==26.9.5
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.7.2
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.3.3
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.21
+ + markdown==3.11.4
+ + markdown-it-py==4.3.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.14.9
+ + protobuf==7.36.2
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pysocks==1.7.1
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.0
+/home/dzack/.cache/sage-docker-tmp/flashcards-native-6g158xc4/installation/applications/dev.math.flashcards.desktop
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.1' (uid=1000 pid=2991487 comm="/home/dzack/.cache/sage-docker-tmp/flashcards-nati")
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=2991504 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.2' (uid=1000 pid=2991504 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=2991504 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.5' (uid=1000 pid=2991527 comm="/usr/lib/xdg-desktop-portal-gtk")
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.gtk.vfs.Daemon' requested by ':1.6' (uid=1000 pid=2991533 comm="/usr/lib/at-spi-bus-launcher")
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Successfully activated service 'org.a11y.Bus'
+fusermount3: failed to access mountpoint /run/user/1000/gvfs: Permission denied
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.8' (uid=1000 pid=2991547 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.8' (uid=1000 pid=2991547 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+** (xdg-desktop-portal-gtk:2991527): WARNING **: 03:57:23.142: AT-SPI: Could not obtain desktop path or name
+
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.8' (uid=1000 pid=2991547 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+
+** (xdg-desktop-portal-gtk:2991527): WARNING **: 03:57:23.144: atk-bridge: GetRegisteredEvents returned message with unknown signature
+
+** (xdg-desktop-portal-gtk:2991527): WARNING **: 03:57:23.144: atk-bridge: get_device_events_reply: unknown signature
+
+(/usr/lib/xdg-desktop-portal:2991504): xdg-desktop-portal-WARNING **: 03:57:23.157: Choosing wlr.portal for org.freedesktop.impl.portal.Screenshot via the deprecated UseIn key
+
+(/usr/lib/xdg-desktop-portal:2991504): xdg-desktop-portal-WARNING **: 03:57:23.157: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.wlr' requested by ':1.2' (uid=1000 pid=2991504 comm="/usr/lib/xdg-desktop-portal")
+2026/12/05 03:57:23 [ERROR] - wayland: failed to connect to display
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.wlr' failed: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2991504): xdg-desktop-portal-WARNING **: 03:57:23.160: Failed to create screenshot proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.wlr: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2991504): xdg-desktop-portal-WARNING **: 03:57:23.162: Choosing wlr.portal for org.freedesktop.impl.portal.ScreenCast via the deprecated UseIn key
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.wlr' requested by ':1.2' (uid=1000 pid=2991504 comm="/usr/lib/xdg-desktop-portal")
+2026/12/05 03:57:23 [ERROR] - wayland: failed to connect to display
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.wlr' failed: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2991504): xdg-desktop-portal-WARNING **: 03:57:23.164: Failed to create screen cast proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.wlr: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+dbus-daemon[2991011]: [session uid=1000 pid=2991011 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+WM_CLASS(STRING) = "desktop", "Desktop"
+
+Native window: 4194308
+Using CPython 3.14.7 interpreter at: /home/dzack/.cache/uv/environments-v2/install-a052b272ff1e3666/bin/python3
+Creating virtual environment at: /home/dzack/.cache/sage-docker-tmp/flashcards-native-6g158xc4/installation/math-flashcards/releases/release-rn5pyxgt/environment
+Activate with: source /home/dzack/.cache/sage-docker-tmp/flashcards-native-6g158xc4/installation/math-flashcards/releases/release-rn5pyxgt/environment/bin/activate
+Using script environment at: /home/dzack/.cache/sage-docker-tmp/flashcards-native-6g158xc4/installation/math-flashcards/releases/release-rn5pyxgt/environment
+Resolved 34 packages in 2.22s
+Prepared 34 packages in 31ms
+Installed 34 packages in 23ms
+Bytecode compiled 1179 files in 1.01s
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@e6b0c42b6f6a87e5b307e7562be15185e155021f)
+ + anki==26.9.5
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.7.2
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.3.3
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.21
+ + markdown==3.11.4
+ + markdown-it-py==4.3.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.14.9
+ + protobuf==7.36.2
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pysocks==1.7.1
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.0
+/home/dzack/.cache/sage-docker-tmp/flashcards-native-6g158xc4/installation/applications/dev.math.flashcards.desktop
+Native app opens the default workspace, saves workspace changes, and restores them after restart.
+A connection to the bus can't be made

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/installation.py", line 554, in <module>
+    study_installation(artifacts)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/installation.py", line 191, in study_installation
+    running_copy(
+    ~~~~~~~~~~~~^
+        command, environment, data / "math-flashcards", workspace, artifacts
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/installation.py", line 77, in running_copy
+    assert begun["next"]["state"] == "Card", begun
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'session': 1, 'next': {'state': 'Finished', 'studied_today': 'Studied \u20680\u2069 cards\n\u2068in \u20680\u2069 seconds\u2069 today\n(\u20680\u2069s/card)', 'next_learning_seconds': None, 'learning_later': 0, 'review_limit_reached': False, 'new_limit_reached': False, 'leech': False, 'counts': {'new': 0, 'learning': 0, 'review': 0}, 'undoable': False}}

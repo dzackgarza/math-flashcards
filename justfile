@@ -35,6 +35,9 @@ test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machi
 [doc("Run tier 1: the commit checks and one browser scenario for each user story")]
 test-tier1: test-commit desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
 
+[doc("Build the native release and run the native and installation checks once at the feature-release milestone")]
+test-release: desktop-build desktop-native-test desktop-native-study-test desktop-update-test desktop-install-test desktop-install-study-test
+
 [doc("Run the browser scenarios once at a delivery milestone")]
 test-acceptance: test-tier1 desktop-corpus-test desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-duplicates") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
 

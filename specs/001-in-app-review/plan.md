@@ -231,7 +231,7 @@ full release builds, installation, and full-workspace measurements run at these 
 | --- | --- |
 | Foundation complete | Build the native app and verify one running copy, the host route, store identity, and isolated data placement. |
 | First complete Study session with permanent record | Verify the complete native save, study, grade, undo, and recovery path. |
-| Feature release | Run `desktop-update`, installer validation, and the full-workspace checks in T058. |
+| Feature release | Run `just test-release` (the native build and the native, update, and installation checks), `desktop-update`, and the full-workspace checks in T058. |
 
 Study test runs retain evidence under `test-history/<UTC timestamp>-<scenario>/`: `run.json`
 records the revision, working source hashes, fixture hashes, environment, result, preparation
