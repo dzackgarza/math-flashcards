@@ -1,5 +1,3 @@
-/* Mantine owns controls; Grid owns the window layout. Panes are separated by
-   hairlines and tints, not boxes. Type sizes: 12px labels, 14px, 16px, 20px. */
 :root {
   --canvas: #f6f6f8;
   --sidebar: #eeeff2;
@@ -27,7 +25,6 @@ body {
   height: 100vh;
 }
 
-/* Sidebar */
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -89,7 +86,6 @@ body {
   gap: 6px;
   min-height: 30px;
   padding: 4px 8px;
-  /* Mantine Tree passes the nesting depth as --label-offset. */
   padding-inline-start: calc(8px + var(--label-offset, 0px));
   border-radius: 7px;
   font-size: 14px;
@@ -136,8 +132,6 @@ body {
   border-radius: 50%;
   background: var(--mantine-color-orange-5);
 }
-/* MathJax draws a TeX error in red on yellow; the error takes the problem
-   colors instead. MathJax measures the error text, so its font stays. */
 mjx-merror {
   color: var(--mantine-color-red-8) !important;
   background-color: var(--mantine-color-red-0) !important;
@@ -150,7 +144,6 @@ mjx-merror {
   background: var(--mantine-color-red-6);
 }
 
-/* Content */
 .content {
   display: flex;
   flex-direction: column;
@@ -161,14 +154,78 @@ mjx-merror {
   margin: 12px 16px 0;
 }
 .study-screen {
-  overflow-y: auto;
-  padding: 1.5rem;
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  padding: 1.5rem 1.5rem 1rem;
   width: 100%;
   max-width: 64rem;
   align-self: center;
 }
-.study-grades > button {
-  min-height: 4rem;
+.study-card-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.study-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+}
+@container (max-width: 40rem) {
+  .study-bottom {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .study-bottom > :last-child {
+    display: none;
+  }
+}
+.study-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.study-grades {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.study-grade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.study-remaining {
+  font-variant-numeric: tabular-nums;
+}
+.count-new {
+  color: #3b82f6;
+}
+.count-learning {
+  color: #dc2626;
+}
+.count-review {
+  color: #16a34a;
+}
+[data-mantine-color-scheme="dark"] .count-new {
+  color: #93c5fd;
+}
+[data-mantine-color-scheme="dark"] .count-learning {
+  color: #f87171;
+}
+[data-mantine-color-scheme="dark"] .count-review {
+  color: #22c55e;
+}
+.count-zero {
+  color: var(--mantine-color-dimmed);
+}
+.count-current {
+  text-decoration: underline;
 }
 .study-record {
   overflow-wrap: anywhere;
@@ -196,7 +253,6 @@ mjx-merror {
   grid-template-columns: 21rem minmax(0, 1fr);
 }
 
-/* Card list */
 .card-column {
   display: flex;
   flex-direction: column;
@@ -254,7 +310,6 @@ mjx-merror {
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-/* Line clamping counts lines, so a tall fraction also needs a height limit. */
 .card-row-front {
   -webkit-line-clamp: 2;
   max-height: 2lh;
@@ -325,7 +380,6 @@ mjx-merror {
   opacity: 0.35;
 }
 
-/* Editor */
 .editor-column {
   display: flex;
   flex-direction: column;
@@ -469,7 +523,6 @@ mjx-merror {
   overflow-wrap: anywhere;
 }
 
-/* Review of changes not in the Anki packages */
 .review-deck + .review-deck {
   padding-top: 16px;
   border-top: 1px solid var(--hairline);
@@ -539,7 +592,6 @@ button.change-row:hover {
   background: var(--mantine-color-teal-0);
 }
 
-/* The actions stay visible while a long review scrolls. */
 .review-actions {
   position: sticky;
   bottom: 0;
@@ -550,7 +602,6 @@ button.change-row:hover {
   border-top: 1px solid var(--hairline);
 }
 
-/* Organization notice */
 .snackbar {
   position: fixed;
   left: 50%;
@@ -634,8 +685,6 @@ button.change-row:hover {
   }
 }
 
-/* Quiver is the actual editor, installed as part of this release. Its iframe
-   includes all vertex/arrow controls, canvas gestures, and editing history. */
 .side-editor-heading {
   min-height: 28px;
 }
@@ -706,7 +755,6 @@ button.change-row:hover {
 .study-count-review {
   color: var(--mantine-color-teal-8);
 }
-/* Statistics shares one renderer for independently supplied analysis tables. */
 .statistics td,
 .statistics th {
   vertical-align: top;

@@ -136,8 +136,6 @@ def main(artifacts: Path) -> None:
                 collection.close()
             browser, page = open_window()
             try:
-                # External edits go through the workspace watcher and the same
-                # saved-source parser used by an editor save and session start.
                 a.write_text(kept)
                 b.write_text(other + moving)
                 study = start_study(page)
@@ -148,7 +146,6 @@ def main(artifacts: Path) -> None:
                     transfer = record.execute(
                         "select kind,from_deck,to_deck from card_change where card_id='moving' and kind!='added' order by id"
                     ).fetchall()
-                    # The sync records the leech tag that Anki holds (FR-045).
                     assert transfer in (
                         [("tags", "A.md", "B.md"), ("moved", "A.md", "B.md")],
                         [
@@ -202,10 +199,7 @@ def main(artifacts: Path) -> None:
                     changes = record.execute(
                         "select kind from card_change where card_id='moving' order by id"
                     ).fetchall()
-                    # R6 permits removal followed by restoration when the file
-                    # watcher delivers the two sides of a move in separate batches.
                     transfers = [[("moved",)], [("removed",), ("restored",)]]
-                    # The first transfer also records the leech tag (FR-045).
                     leech_transfers = [
                         [("tags",), ("moved",)],
                         [("removed",), ("tags",), ("restored",)],
@@ -387,7 +381,6 @@ def main(artifacts: Path) -> None:
                 page.keyboard.press("Control+a")
                 page.keyboard.insert_text(edited_back)
                 expect(back).to_contain_text("M edited in the editor.")
-                # Starting Study must flush this editor input before it reads source.
                 study = start_study(page)
                 expect(study).to_contain_text("Recall moving.")
                 with closing(sqlite3.connect(record_path)) as record:
@@ -472,9 +465,7 @@ def main(artifacts: Path) -> None:
                 expect(
                     study.get_by_role("heading", name="Study complete for now")
                 ).to_be_visible()
-                expect(study.get_by_label("Remaining cards")).to_have_text(
-                    "New: 0Learning: 0Review: 0"
-                )
+                expect(study.get_by_label("Remaining cards")).to_have_count(0)
                 with closing(sqlite3.connect(record_path)) as record:
                     for identity in ("kept", "moving", "other", "new"):
                         assert record.execute(
@@ -484,8 +475,6 @@ def main(artifacts: Path) -> None:
             finally:
                 browser.close()
             stop_host()
-            # Anki owns its SQL collations, including unicase. Use its reader
-            # for complete table snapshots after the host releases the store.
             collection = Collection(str(store / "collection.anki2"))
             try:
                 collection_tables = collection.db.list(

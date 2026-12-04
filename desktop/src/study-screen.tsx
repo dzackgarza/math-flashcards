@@ -1,7 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Alert,
   Button,
+  Divider,
   Group,
   Kbd,
   Modal,
@@ -33,6 +41,12 @@ import { open } from "@tauri-apps/plugin-dialog";
 
 type Grade = "again" | "hard" | "good" | "easy";
 const grades: Grade[] = ["again", "hard", "good", "easy"];
+const gradeNames: Record<Grade, string> = {
+  again: "Again",
+  hard: "Hard",
+  good: "Good",
+  easy: "Easy",
+};
 
 function StudySettings({
   workspace,
@@ -464,22 +478,52 @@ export function StudyStoreChoice({
   );
 }
 
+const countNames = ["new", "learning", "review"] as const;
+
+function RemainingCounts({
+  counts,
+  queue,
+}: {
+  counts: StudyNext["counts"];
+  queue: Extract<StudyNext, { state: "Card" }>["queue"];
+}) {
+  return (
+    <Text size="sm" className="study-remaining" aria-label="Remaining cards">
+      {countNames.map((name, index) => (
+        <Fragment key={name}>
+          {index > 0 && " + "}
+          <span
+            className={[
+              counts[name] ? `count-${name}` : "count-zero",
+              name === queue ? "count-current" : "",
+            ].join(" ")}
+          >
+            {counts[name]}
+          </span>
+        </Fragment>
+      ))}
+    </Text>
+  );
+}
+
 function Presentation({
   workspace,
   session,
   card,
   mathjax,
   onNext,
-  onClose,
+  onGrading,
   shortcuts,
+  edit,
 }: {
   workspace: string;
   session: number;
   card: Extract<StudyNext, { state: "Card" }>;
   mathjax: MathJaxRuntime | null;
   onNext: (next: StudyNext) => void;
-  onClose: () => void;
+  onGrading: (grading: boolean) => void;
   shortcuts: boolean;
+  edit: ReactNode;
 }) {
   const clock = useRef({
     started: 0,
@@ -488,6 +532,8 @@ function Presentation({
     unfocused: 0,
   });
   const sending = useRef(false);
+  const area = useRef<HTMLDivElement>(null);
+  const rule = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -517,6 +563,26 @@ function Presentation({
       document.removeEventListener("visibilitychange", focus);
     };
   }, []);
+  useEffect(() => {
+    if (!revealed) return;
+    let active = true;
+    const images = Array.from(area.current?.querySelectorAll("img") ?? []);
+    void Promise.all(
+      images.map((image) =>
+        image.complete
+          ? Promise.resolve()
+          : new Promise<void>((resolve) => {
+              image.addEventListener("load", () => resolve(), { once: true });
+              image.addEventListener("error", () => resolve(), { once: true });
+            }),
+      ),
+    ).then(() => {
+      if (active) rule.current?.scrollIntoView({ block: "start" });
+    });
+    return () => {
+      active = false;
+    };
+  }, [revealed]);
   function reveal(at: number) {
     if (clock.current.revealed !== null || sending.current) return;
     clock.current.revealed = Math.max(clock.current.started, at);
@@ -527,6 +593,7 @@ function Presentation({
     if (timing.revealed === null || sending.current) return;
     sending.current = true;
     setPending(true);
+    onGrading(true);
     setError("");
     try {
       const next = await request(
@@ -565,6 +632,7 @@ function Presentation({
     } finally {
       sending.current = false;
       setPending(false);
+      onGrading(false);
     }
   }
   useEffect(() => {
@@ -578,12 +646,15 @@ function Presentation({
         sending.current
       )
         return;
-      if (event.key === "Escape") {
+      if (event.key === " " || event.key === "Enter") {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("button, a, input, textarea, select")
+        )
+          return;
         event.preventDefault();
-        onClose();
-      } else if (event.code === "Space") {
-        event.preventDefault();
-        reveal(event.timeStamp);
+        if (clock.current.revealed === null) reveal(event.timeStamp);
+        else void grade("good", event.timeStamp);
       } else if (
         ["1", "2", "3", "4"].includes(event.key) &&
         clock.current.revealed !== null
@@ -602,62 +673,71 @@ function Presentation({
           {error}
         </Alert>
       )}
-      <Text c="dimmed" size="sm">
-        {card.deck}
-      </Text>
-      <SideEditor
-        key={card.presentation + "front"}
-        minHeight="0"
-        media={card.media}
-        references={card.references}
-        side="front"
-        value={card.front}
-        mathjax={mathjax}
-        editable={false}
-        onChange={() => {}}
-        workspace={workspace}
-        path={card.deck}
-      />
-      {revealed && (
+      <div ref={area} className="study-card-area">
+        <Text c="dimmed" size="sm">
+          {card.deck}
+        </Text>
         <SideEditor
-          key={card.presentation + "back"}
+          key={card.presentation + "front"}
           minHeight="0"
           media={card.media}
           references={card.references}
-          side="back"
-          value={card.back}
+          side="front"
+          value={card.front}
           mathjax={mathjax}
           editable={false}
           onChange={() => {}}
           workspace={workspace}
           path={card.deck}
         />
-      )}
-      <Group className="study-grades" justify="center" grow>
-        {revealed ? (
-          grades.map((value, index) => (
-            <Button
-              key={value}
-              variant="default"
-              size="md"
-              disabled={pending}
-              onClick={(event) => void grade(value, event.timeStamp)}
-            >
-              <Stack gap={2} align="center">
-                <span>
-                  {value[0].toUpperCase() + value.slice(1)}{" "}
-                  <Kbd>{index + 1}</Kbd>
-                </span>
-                <Text size="sm">{card.labels[value]}</Text>
-              </Stack>
-            </Button>
-          ))
-        ) : (
-          <Button autoFocus size="md" onClick={(event) => reveal(event.timeStamp)}>
-            Show answer <Kbd ml="sm">Space</Kbd>
-          </Button>
+        {revealed && (
+          <>
+            <Divider ref={rule} my="md" />
+            <SideEditor
+              key={card.presentation + "back"}
+              minHeight="0"
+              media={card.media}
+              references={card.references}
+              side="back"
+              value={card.back}
+              mathjax={mathjax}
+              editable={false}
+              onChange={() => {}}
+              workspace={workspace}
+              path={card.deck}
+            />
+          </>
         )}
-      </Group>
+      </div>
+      <div className="study-bottom">
+        <div className="study-bottom-left">{edit}</div>
+        {revealed ? (
+          <div className="study-grades">
+            {grades.map((value, index) => (
+              <div key={value} className="study-grade">
+                <Text size="sm">{card.labels[value]}</Text>
+                <Button
+                  variant="default"
+                  fullWidth
+                  autoFocus={value === "good"}
+                  disabled={pending}
+                  onClick={(event) => void grade(value, event.timeStamp)}
+                >
+                  {gradeNames[value]} <Kbd ml="sm">{index + 1}</Kbd>
+                </Button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="study-reveal">
+            <RemainingCounts counts={card.counts} queue={card.queue} />
+            <Button autoFocus onClick={(event) => reveal(event.timeStamp)}>
+              Show Answer <Kbd ml="sm">Space</Kbd>
+            </Button>
+          </div>
+        )}
+        <div />
+      </div>
     </>
   );
 }
@@ -695,7 +775,10 @@ export function StudyScreen({
   const [folderError, setFolderError] = useState("");
   const [actionError, setActionError] = useState("");
   const [pending, setPending] = useState(false);
+  const [grading, setGrading] = useState(false);
+  const gradingNow = useRef(false);
   const running = useRef(false);
+  const busy = pending || grading;
   async function act(action: () => Promise<void>) {
     if (running.current) return;
     running.current = true;
@@ -710,54 +793,56 @@ export function StudyScreen({
       setPending(false);
     }
   }
+  function showGrading(value: boolean) {
+    gradingNow.current = value;
+    setGrading(value);
+  }
   useEffect(() => {
     function key(event: KeyboardEvent) {
-      if (!shortcuts || settingsOpen || event.repeat || event.altKey) return;
       if (
-        (event.ctrlKey || event.metaKey) &&
-        event.key.toLowerCase() === "z" &&
-        !event.shiftKey &&
-        next.undoable
-      ) {
+        !shortcuts ||
+        settingsOpen ||
+        event.repeat ||
+        event.altKey ||
+        event.metaKey ||
+        gradingNow.current
+      )
+        return;
+      const letter = event.key.toLowerCase();
+      if (event.ctrlKey) {
+        if (letter !== "z" || event.shiftKey) return;
         event.preventDefault();
-        void act(onUndo);
-      } else if (
-        !event.ctrlKey &&
-        !event.metaKey &&
-        event.key.toLowerCase() === "e" &&
-        next.state === "Card"
-      ) {
+        if (next.undoable) void act(onUndo);
+      } else if (letter === "u") {
+        event.preventDefault();
+        if (next.undoable) void act(onUndo);
+      } else if (letter === "e" && next.state === "Card") {
         event.preventDefault();
         void act(onEdit);
-      }
-    }
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [next, onUndo, onEdit, settingsOpen, shortcuts]);
-  useEffect(() => {
-    if (next.state !== "Finished" || settingsOpen || !shortcuts) return;
-    function key(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      } else if (letter === "o") {
+        event.preventDefault();
+        setSettingsOpen(true);
+      } else if (event.key === "Escape") {
         event.preventDefault();
         onClose();
       }
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [next.state, onClose, settingsOpen, shortcuts]);
+  }, [next, onUndo, onEdit, onClose, settingsOpen, shortcuts]);
   return (
     <Stack
       component="section"
       aria-label="Study session"
       className="study-screen"
-      gap="lg"
+      gap="md"
     >
-      <Group justify="space-between">
+      <Group justify="space-between" className="study-top">
         <Title order={2}>Study</Title>
         <Group gap="xs">
           <Button
             variant="default"
-            disabled={pending}
+            disabled={busy}
             onClick={() => setSettingsOpen(true)}
           >
             Study settings
@@ -766,31 +851,17 @@ export function StudyScreen({
             variant="default"
             aria-label="Undo"
             title={next.undoable ? "Undo the last grade" : undoReason}
-            disabled={pending || !next.undoable}
+            disabled={busy || !next.undoable}
             onClick={() => void act(onUndo)}
           >
             Undo <Kbd ml="sm">Ctrl Z</Kbd>
           </Button>
-          {next.state === "Card" && (
-            <Button
-              variant="default"
-              disabled={pending}
-              onClick={() => void act(onEdit)}
-            >
-              Edit <Kbd ml="sm">E</Kbd>
-            </Button>
-          )}
-          <Button variant="default" onClick={onClose}>
+          <Button variant="default" disabled={grading} onClick={onClose}>
             Return to editor <Kbd ml="sm">Esc</Kbd>
           </Button>
         </Group>
       </Group>
       {actionError && <Alert color="red">{actionError}</Alert>}
-      <Group gap="lg" aria-label="Remaining cards">
-        <Text>New: {next.counts.new}</Text>
-        <Text>Learning: {next.counts.learning}</Text>
-        <Text>Review: {next.counts.review}</Text>
-      </Group>
       {next.state === "Card" ? (
         <Presentation
           key={next.presentation}
@@ -799,11 +870,20 @@ export function StudyScreen({
           card={next}
           mathjax={mathjax}
           onNext={onNext}
-          onClose={onClose}
+          onGrading={showGrading}
           shortcuts={!settingsOpen && shortcuts}
+          edit={
+            <Button
+              variant="default"
+              disabled={busy}
+              onClick={() => void act(onEdit)}
+            >
+              Edit <Kbd ml="sm">E</Kbd>
+            </Button>
+          }
         />
       ) : (
-        <Stack align="center" py="xl">
+        <Stack align="center" py="xl" className="study-card-area">
           <Title order={3}>Study complete for now</Title>
           <Text>{next.studied_today}</Text>
           {next.next_learning_seconds !== null && (

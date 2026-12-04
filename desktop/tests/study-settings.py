@@ -81,7 +81,7 @@ def main(artifacts: Path) -> None:
                 dialog.get_by_label("Target recall", exact=True).fill("0.95")
                 dialog.get_by_role("button", name="Save settings", exact=True).click()
                 expect(dialog).not_to_be_visible()
-                expect(study.get_by_label("Remaining cards")).to_contain_text("New: 3")
+                expect(study.get_by_label("Remaining cards")).to_have_text("3 + 0 + 0")
                 assert request("study-counts")["counts"]["new"] == 3
                 page.screenshot(path=str(artifacts / "settings-counts.png"))
                 for _ in range(3):
@@ -191,7 +191,7 @@ def main(artifacts: Path) -> None:
 
                 settings("0", "2", "0.80")
                 expect(study.get_by_label("Remaining cards")).to_have_text(
-                    "New: 0Learning: 0Review: 2"
+                    "0 + 0 + 2"
                 )
                 lower = current()
                 settings("0", "2", "0.98")
@@ -257,8 +257,8 @@ def main(artifacts: Path) -> None:
                     study.get_by_role("heading", name="Study complete for now")
                 ).to_be_visible()
                 settings("0", "5", "0.98")
-                expect(study.get_by_label("Remaining cards")).to_contain_text(
-                    "Review: 3"
+                expect(study.get_by_label("Remaining cards")).to_have_text(
+                    "0 + 0 + 3"
                 )
                 for _ in range(3):
                     study.get_by_role("button", name="Show answer", exact=False).click()

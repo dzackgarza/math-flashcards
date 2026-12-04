@@ -86,8 +86,6 @@ def synchronized_state(store: Path, snapshot: Path) -> dict[str, object]:
         ):
             process.kill()
             process.wait(timeout=10)
-    # SQLite's backup includes committed WAL contents while a host runs:
-    # https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.backup
     with (
         closing(
             sqlite3.connect(f"file:{store / 'collection.anki2'}?mode=ro", uri=True)
@@ -172,8 +170,6 @@ def main(artifacts: Path) -> None:
                 record_path = store / "record.sqlite3"
                 assert opened["record"] == str(record_path)
                 assert opened["media"] == str(store / "record-media")
-                # Retained files are content-addressed store input. Serve their bytes
-                # with the authored file's type, independent of the current workspace.
                 image = (workspace / "triangle.svg").read_bytes()
                 retained = store / "record-media" / sha256(image).hexdigest()
                 forbidden = api.get(
@@ -259,9 +255,6 @@ def main(artifacts: Path) -> None:
                 """)
                 try:
                     page.goto("http://127.0.0.1:1420")
-                    # Disable Playwright's focus emulation on the loaded page;
-                    # native window focus must exercise the app's focus handling.
-                    # https://chromedevtools.github.io/devtools-protocol/tot/Emulation/#method-setFocusEmulationEnabled
                     page.context.new_cdp_session(page).send(
                         "Emulation.setFocusEmulationEnabled", {"enabled": False}
                     )
@@ -327,7 +320,6 @@ def main(artifacts: Path) -> None:
                     expect(editor_image).to_have_js_property("complete", True)
                     assert editor_image.evaluate("image => image.naturalWidth > 0")
                     page.screenshot(path=str(artifacts / "editor-reference-image.png"))
-                    # Inspect committed history after the window's navigation.
                     response = api.post(
                         "/api/request",
                         data={"action": "study-open", "workspace": str(workspace)},
@@ -347,8 +339,6 @@ def main(artifacts: Path) -> None:
                         ["xdotool", "getwindowfocus"], text=True
                     ).strip()
                     assert page.evaluate("document.hasFocus()")
-                    # One native command owns the timed interval; browser-driver
-                    # round trips must not extend the time without focus.
                     subprocess.run(
                         [
                             "xdotool",
@@ -484,8 +474,6 @@ def main(artifacts: Path) -> None:
                         )
                     page.keyboard.press("Escape")
                     expect(study).to_have_count(0)
-                    # Escape with a card on screen keeps its presentation and
-                    # records no response for it.
                     with closing(sqlite3.connect(record_path)) as record:
                         assert record.execute(
                             "select count(*), count(response) from review"
@@ -553,7 +541,6 @@ def main(artifacts: Path) -> None:
                             interval * 86400 if interval > 0 else -interval
                         )
                         assert review["revlog_time_ms"] == 3000
-                        # The deck facts are those of the authored deck.
                         facts = authored_facts(workspace, review["card_id"])
                         assert {key: review[key] for key in facts} == facts
                         offset = datetime.now().astimezone().utcoffset()
@@ -614,8 +601,6 @@ def main(artifacts: Path) -> None:
                         "select cause from session_end where session=?", (session,)
                     ).fetchone() == ("left",)
 
-                # Anki owns the collection exclusively. Stop this isolated test host
-                # before inspecting its committed state with Anki's own library.
                 response = api.post(
                     "/api/request",
                     data={
@@ -637,8 +622,6 @@ def main(artifacts: Path) -> None:
                 assert len(hosts) == 1, hosts
                 hosts[0].kill()
                 hosts[0].wait(timeout=10)
-                # SQLite's backup includes committed WAL contents after the stop:
-                # https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.backup
                 snapshot = root / "snapshot.anki2"
                 with (
                     closing(
@@ -664,7 +647,6 @@ def main(artifacts: Path) -> None:
                     assert collection.get_config("fsrs") is True
                     assert collection.get_config("applyAllParentLimits") is True
                     preset = collection.decks.get_config(1)
-                    # Each graded row has Anki's day and the active preset.
                     for review in graded:
                         assert review["scheduler_day"] == collection.sched.today
                         assert (
@@ -794,8 +776,6 @@ def main(artifacts: Path) -> None:
                 assert response.json()["store"] != str(store)
                 fresh_record = Path(response.json()["record"])
                 assert (store / "store.json").read_bytes() == metadata_before
-                # A store synchronized anew from the same decks has the same
-                # notes, deck placement, and content records (FR-012).
                 assert synchronized_state(
                     store, root / "first.anki2"
                 ) == synchronized_state(fresh_record.parent, root / "fresh.anki2")
@@ -832,8 +812,6 @@ def main(artifacts: Path) -> None:
                     expect(page.get_by_role("status", name="Study")).to_have_text(
                         "Study cards ready"
                     )
-                    # The app starts the diagram job when the workspace opens
-                    # (SC-002, Clarifications 2026-11-20). Its end is the start pass.
                     expect(page.get_by_role("status", name="Diagrams")).to_have_text(
                         "Diagrams compiled", timeout=120000
                     )
@@ -842,8 +820,8 @@ def main(artifacts: Path) -> None:
                     study = page.get_by_role("region", name="Study session")
                     seen = set()
                     for remaining in range(12, 0, -1):
-                        expect(study.get_by_label("Remaining cards")).to_contain_text(
-                            f"New: {remaining}"
+                        expect(study.get_by_label("Remaining cards")).to_have_text(
+                            re.compile(rf"^{remaining} \+ \d+ \+ \d+$")
                         )
                         expect(
                             study.get_by_role("button", name="Show answer", exact=False)
@@ -900,24 +878,17 @@ def main(artifacts: Path) -> None:
                         expect(
                             study.get_by_role("button", name="Easy", exact=False)
                         ).to_be_visible()
-                        # The first card is graded Again; the others Easy.
                         if remaining == 12:
                             again = identity
                         page.keyboard.press("1" if remaining == 12 else "4")
-                        # Each grade has a next card: the last new card is
-                        # followed by the Again card. It is readable within
-                        # 0.5 s of the grade (SC-002).
                         expect(
                             study.get_by_role("button", name="Show answer", exact=False)
                         ).to_be_visible(timeout=500)
                         expect(
                             study.locator(".side-editor.front .cm-content")
                         ).not_to_be_empty(timeout=500)
-                    # Anki shows a learning card early when no other card is
-                    # left, up to its learn-ahead limit (20 minutes by
-                    # default), so the Again card returns in this session.
-                    expect(study.get_by_label("Remaining cards")).to_contain_text(
-                        "Learning: 1"
+                    expect(study.get_by_label("Remaining cards")).to_have_text(
+                        re.compile(r"^\d+ \+ 1 \+ \d+$")
                     )
                     with closing(sqlite3.connect(fresh_record)) as record:
                         assert record.execute(
@@ -928,9 +899,6 @@ def main(artifacts: Path) -> None:
                     expect(
                         study.get_by_role("heading", name="Study complete for now")
                     ).to_be_visible()
-                    # Anki's Collection.studied_today() wraps each value in
-                    # Unicode isolation marks (U+2068, U+2069) and breaks
-                    # its statement into lines.
                     expect(study).to_contain_text(
                         re.compile("Studied ⁨13⁩ cards\\s.*today", re.S)
                     )
@@ -940,13 +908,11 @@ def main(artifacts: Path) -> None:
                         "study-absolute-value",
                     } <= seen
                     page.screenshot(path=str(artifacts / "study-finished.png"))
-                    # The screen names the file that this scenario reads (FR-042).
                     expect(study).to_contain_text(f"Learning record: {fresh_record}")
                     with closing(sqlite3.connect(fresh_record)) as record:
                         assert record.execute(
                             "select count(*) from response"
                         ).fetchone() == (13,)
-                        # Every column of every table is documented (FR-038).
                         documented = documented_columns(
                             desktop.parent / "docs" / "study-record.md"
                         )
@@ -962,8 +928,6 @@ def main(artifacts: Path) -> None:
                             and ("*", column) not in documented
                         ]
                         assert not undocumented, undocumented
-                        # The query by deck of the record's contract (SC-011):
-                        # each card once, and the Again card a second time.
                         by_deck = record.execute(
                             "SELECT deck_path, count(*), avg(grade = 'again'), avg(reveal_ms) "
                             "FROM review WHERE undone_at_ms IS NULL GROUP BY deck_path"
@@ -1138,7 +1102,6 @@ def main(artifacts: Path) -> None:
                         assert actual[: len(rows)] == rows, table
                         added = actual[len(rows) :]
                         if table == "store_event":
-                            # Opening a store with no backup writes one (FR-040).
                             (package,) = (historical / "backups").glob("*.colpkg")
                             assert [row[4:] for row in added] == [
                                 ["backed-up", str(package)]
@@ -1164,8 +1127,6 @@ def main(artifacts: Path) -> None:
                     event["error_message"] == unknown["message"] and event["traceback"]
                     for event in failures
                 ), failures
-                # The bridge processes write only under the XDG directories of
-                # the isolated HOME (FR-048, SC-016).
                 home = Path(os.environ["HOME"])
                 directories = {
                     Path(os.environ[name]).relative_to(home).parts[0]
