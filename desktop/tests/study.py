@@ -12,6 +12,7 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
+import time
 from contextlib import closing
 from datetime import datetime
 from hashlib import sha256
@@ -22,6 +23,7 @@ from uuid import UUID, uuid4
 import psutil
 from anki.collection import Collection
 from anki.scheduler.v3 import CardAnswer
+from bridges import open_workspace, second_bridge
 from evidence import evidence
 from playwright.sync_api import expect, sync_playwright
 
@@ -1244,6 +1246,95 @@ def main(artifacts: Path) -> None:
                     shutil.copytree(diagnostics, artifacts / "application")
 
 
+def ended(record_path: Path, count: int) -> list[tuple[int, int, int | None, int]]:
+    deadline = time.monotonic() + 10
+    while True:
+        with closing(sqlite3.connect(record_path)) as record:
+            rows = record.execute(
+                "select presentation, back_shown, reveal_ms, unfocused_ms from presentation_end order by id"
+            ).fetchall()
+        if len(rows) >= count or time.monotonic() > deadline:
+            return rows
+        time.sleep(0.1)
+
+
+def ungraded_ends(artifacts: Path) -> None:
+    with tempfile.TemporaryDirectory(prefix="flashcards-ungraded-") as directory:
+        workspace = Path(directory) / "workspace"
+        workspace.mkdir()
+        (workspace / "Ends.md").write_text(
+            "".join(
+                f'::: {{.front card-id="end-{index}"}}\nFront {index}.\n:::\n\n'
+                f'::: {{.back card-id="end-{index}"}}\nBack {index}.\n:::\n\n'
+                for index in range(2)
+            )
+        )
+        with second_bridge(
+            Path(directory), os.environ["PATH"], "ungraded", headless=False
+        ) as page:
+            open_workspace(page, workspace)
+            expect(page.get_by_role("status", name="Study")).to_have_text(
+                "Study cards ready", timeout=30000
+            )
+            opened = page.request.post(
+                "http://127.0.0.1:1421/api/request",
+                headers={"x-flashcards": "1"},
+                data={"action": "study-open", "workspace": str(workspace)},
+            )
+            assert opened.ok, opened.text()
+            record_path = Path(opened.json()["record"])
+            page.get_by_role("button", name="Workspace", exact=True).click()
+            page.get_by_role("button", name="Study", exact=True).click()
+            study = page.get_by_role("region", name="Study session")
+            show = study.get_by_role("button", name="Show answer", exact=False)
+            good = study.get_by_role("button", name="Good", exact=False)
+            expect(show).to_be_visible()
+            page.wait_for_timeout(300)
+            page.keyboard.press("Space")
+            expect(good).to_be_visible()
+            study.get_by_role("button", name="Study settings", exact=True).click()
+            dialog = page.get_by_role("dialog", name="Study settings")
+            dialog.get_by_label("New cards per day", exact=True).fill("19")
+            dialog.get_by_role("button", name="Save settings", exact=True).click()
+            expect(dialog).to_have_count(0)
+            expect(show).to_be_visible()
+            page.keyboard.press("e")
+            page.get_by_role("button", name="Return to Study", exact=True).click()
+            expect(show).to_be_visible()
+            page.wait_for_timeout(200)
+            page.keyboard.press("Space")
+            expect(good).to_be_visible()
+            with closing(sqlite3.connect(record_path)) as record:
+                presentations = record.execute(
+                    "select * from presentation order by id"
+                ).fetchall()
+                assert record.execute("select count(*) from response").fetchone() == (
+                    0,
+                )
+            assert len(presentations) == 3, presentations
+            page.keyboard.press("Escape")
+            expect(study).to_have_count(0)
+            ends = ended(record_path, 3)
+            page.screenshot(path=str(artifacts / "ungraded-ends.png"))
+        identities = [row[0] for row in presentations]
+        assert [(row[0], row[1], row[2] is None) for row in ends] == [
+            (identities[0], 1, False),
+            (identities[1], 0, True),
+            (identities[2], 1, False),
+        ], ends
+        assert ends[0][2] >= 300 and ends[2][2] >= 200, ends
+        assert all(row[3] >= 0 for row in ends), ends
+        with closing(sqlite3.connect(record_path)) as record:
+            assert (
+                record.execute("select * from presentation order by id").fetchall()
+                == presentations
+            )
+            assert record.execute(
+                "select version from schema order by version"
+            ).fetchall() == [(1,), (2,), (3,)]
+
+
 if __name__ == "__main__":
     with evidence("study", Path(__file__).parent / "fixtures" / "study") as artifacts:
         main(artifacts)
+        ungraded_ends(artifacts)

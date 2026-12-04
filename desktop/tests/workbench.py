@@ -17,13 +17,11 @@ import sys
 import tempfile
 import time
 import zipfile
-from collections.abc import Iterator
-from contextlib import contextmanager
 from pathlib import Path
 
+from bridges import open_workspace, second_bridge
 from playwright.sync_api import (
     APIResponse,
-    Page,
     Request,
     Route,
     WebSocketRoute,
@@ -131,51 +129,6 @@ def startup() -> None:
                 context.tracing.stop(path=str(artifacts / "startup-trace.zip"))
                 (artifacts / "startup-errors.json").write_text(json.dumps(errors))
                 browser.close()
-
-
-@contextmanager
-def second_bridge(root: Path, path: str, name: str) -> Iterator[Page]:
-    desktop = Path(__file__).resolve().parents[1]
-    artifacts = desktop / "test-artifacts"
-    artifacts.mkdir(exist_ok=True)
-    environment = os.environ | {
-        "PATH": path,
-        "XDG_DATA_HOME": str(root / "data"),
-        "XDG_STATE_HOME": str(root / "state"),
-        "XDG_CACHE_HOME": str(root / "cache"),
-        "FLASHCARDS_WORKSPACE": "",
-    }
-    with (artifacts / f"{name}-server.log").open("w") as log:
-        bridge = subprocess.Popen(
-            ["bunx", "vite", "--host", "127.0.0.1", "--port", "1421", "--strictPort"],
-            cwd=desktop,
-            env=environment,
-            stdout=log,
-            stderr=subprocess.STDOUT,
-        )
-    try:
-        subprocess.run(
-            ["bunx", "wait-on", "-t", "60000", "http-get://127.0.0.1:1421"],
-            check=True,
-        )
-        with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
-            page = browser.new_page(viewport={"width": 1440, "height": 1000})
-            page.goto("http://127.0.0.1:1421")
-            try:
-                yield page
-            finally:
-                page.screenshot(path=str(artifacts / f"{name}.png"))
-                browser.close()
-    finally:
-        bridge.terminate()
-        bridge.wait(timeout=10)
-
-
-def open_workspace(page: Page, workspace: Path) -> None:
-    page.get_by_role("button", name="Workspace", exact=True).click()
-    page.get_by_label("Workspace folder").fill(str(workspace))
-    page.get_by_role("button", name="Open workspace", exact=True).click()
 
 
 def missing_pandoc() -> None:
