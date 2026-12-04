@@ -256,13 +256,14 @@ run (2026-12-04, master between dbdcabbb and 4e781477b).
 | Scenario | Recipe | Story | Tier | Seconds | Run |
 | --- | --- | --- | --- | --- | --- |
 | `study` and `study-core` | `desktop-study-test` | 1, 6 | 1 | 57.5 + 0.7 | `20261204T173717.223144Z-browser-study`, `20261204T164304.824865Z-study-core` |
-| `study-changes` | `desktop-test` | 2 | 1 | 65.0 | `20261204T170145.919498Z-browser-study-changes` |
+| `study-changes` | `desktop-test` | 2 | 1 | 49.9 | `20261204T180114.845615Z-browser-study-changes` |
 | `study-scopes` | `desktop-test` | 3 | 1 | 23.5 | `20261204T145031.422799Z-browser-study-scopes` |
 | `study-corrections` | `desktop-test` | 4 | 1 | 19.3 | `20261204T153806.993124Z-browser-study-corrections` |
 | `study-settings` | `desktop-test` | 5 | 1 | 33.1 | `20261204T163241.454131Z-browser-study-settings` |
 | `study-fit` | `desktop-test` | 7 | 1 | 26.8 | `20261204T163315.329729Z-browser-study-fit` |
 | `study-statistics` | `desktop-test` | 8 | 1 | 19.5 | `20261204T163539.233150Z-browser-study-statistics` |
 | `analysis` | `desktop-analysis-test` | 8 | 1 | 3.4 | `20261204T105329.542118Z-analysis` |
+| `study-duplicates` (duplicate card IDs, FR-015) | `desktop-test` | 2 | 2 | 27.1 | `20261204T180042.844456Z-browser-study-duplicates` |
 | `study-timing` | `desktop-test` | 1 | 2 | 16.3 | `20261204T163733.007768Z-browser-study-timing` |
 | `study-draft` | `desktop-test` | 1 | 2 | Not measured | |
 | `study-copy` | `desktop-test` | 6 | 2 | 21.3 | `20261204T170727.255409Z-browser-study-copy` |
@@ -295,7 +296,7 @@ starts it (T095); a card shows the SVG the job returned. A test-driver timeout i
 | Native release build | 121.19 s in `20261117T042842.781308Z-native-study-backups-build` | One build per integration milestone | 121.19 s per milestone | Deferred from ordinary edit loops | Browser checks use the prepared backend; native checks share the milestone executable | 121.19 s |
 | Tier 1 loop, `just test-tier1` after 0011b3a35 | 315.0 s wall at a load average of 6.6 to 7.0 (2026-12-05, runs `20261204T175157*` to `T175637*`) | Once at each tier 1 check | 315.0 s; the limit is 300 s (constitution V) | High: over the limit | The rows below price its parts | 315.0 s |
 | In tier 1: start of each browser scenario (the evidence run outside the scenario's own run) | 4.3 to 5.1 s; 6.2 to 7.6 s before `WAIT_ON_INTERVAL=100` | 7 scenarios | 33 s | Medium: a test cost | start-server-and-test polled every 2 s (`twoSeconds` in its `src/index.js`) for a server ready in 0.3 s; the recipe now polls every 100 ms | 33 s |
-| In tier 1: `study-changes` body | 58.3 s | Once | 58.3 s | High: the largest scenario | No trace yet; record one, then price its parts | 58.3 s |
+| In tier 1: `study-changes` body | 58.3 s, of which `duplicate_ids` 15.4 s (its Python profile) | Once | 58.3 s | High: the largest scenario | The duplicate-ID error branch moved to the tier 2 scenario `study-duplicates`; the body then took 45.1 s (`20261204T180119.197015Z-study-changes`) | 45.1 s |
 | In tier 1: `study` body | 50.7 s | Once | 50.7 s | High | 5.5 s of it are fixed waits that the timing steps measure; no trace yet | 50.7 s |
 | In tier 1: `source` (`bun test`, two runs) | 19.8 and 21.4 s | Once | 41.2 s | Medium | Each Pandoc call goes through the Sage container's shim; not yet priced per call | 41.2 s |
 | `browser-full` (`workbench.py`) | 110 s | Once per loop | 110 s | High: largest part | Rows below, from its trace | 110 s |

@@ -36,7 +36,7 @@ test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machi
 test-tier1: test-commit desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
 
 [doc("Run the browser scenarios once at a delivery milestone")]
-test-acceptance: test-tier1 desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
+test-acceptance: test-tier1 desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-duplicates") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
 
 [private]
 desktop-browser:
@@ -127,6 +127,7 @@ desktop-test scenario="full": desktop-browser
     scenarios["editor"] = "uv run --upgrade tests/editor.py"
     scenarios["quiver"] = "uv run --upgrade tests/quiver.py"
     scenarios["missing-pandoc"] = "uv run --upgrade tests/workbench.py --missing-pandoc"
+    scenarios["study-duplicates"] = "xvfb-run -a uv run --upgrade tests/study-changes.py --duplicates"
     environment.setdefault("UV_CACHE_DIR", subprocess.check_output(["uv", "cache", "dir"], text=True).strip())
     environment.setdefault("UV_PYTHON_INSTALL_DIR", subprocess.check_output(["uv", "python", "dir"], text=True).strip())
     environment.setdefault("BUN_INSTALL_CACHE_DIR", subprocess.check_output(["bun", "pm", "cache"], text=True).strip())
