@@ -127,16 +127,73 @@ def labelled(diagnostics: Path, label: str) -> list[Path]:
 def bridge_operations(diagnostics: Path) -> set[str]:
     names = set()
     for log in labelled(diagnostics, "bridge"):
-        started, completed = [json.loads(line) for line in log.read_text().splitlines()]
-        assert (started["event"], completed["event"]) == ("started", "completed")
-        assert started["operation"] == completed["operation"]
-        assert datetime.fromisoformat(started["at"]) <= datetime.fromisoformat(
-            completed["at"]
-        )
-        assert completed["outcome"] in ("ok", "error"), completed
-        assert completed["elapsed_seconds"] >= 0, completed
-        names.add(completed["operation"])
+        events = [json.loads(line) for line in log.read_text().splitlines()]
+        for completed in [event for event in events if event["event"] == "completed"]:
+            started = next(
+                event
+                for event in events
+                if event["event"] == "started" and event["id"] == completed["id"]
+            )
+            assert started["operation"] == completed["operation"]
+            assert datetime.fromisoformat(started["at"]) <= datetime.fromisoformat(
+                completed["at"]
+            )
+            assert completed["outcome"] in ("ok", "error"), completed
+            assert completed["elapsed_seconds"] >= 0, completed
+            names.add(completed["operation"])
     return names
+
+
+def host_stopped(
+    desktop: Path, workspace: Path, record_path: Path, artifacts: Path
+) -> None:
+    hosts = [
+        process
+        for process in psutil.process_iter(["cmdline"])
+        if process.info["cmdline"] is not None
+        and "study-host" in process.info["cmdline"]
+        and process.environ().get("XDG_DATA_HOME") == os.environ["XDG_DATA_HOME"]
+    ]
+    assert len(hosts) == 1, hosts
+    hosts[0].kill()
+    hosts[0].wait(timeout=10)
+    with (artifacts / "stopped-host.log").open("w") as log:
+        host = subprocess.Popen(
+            [
+                (desktop / "runtime.txt").read_text().strip(),
+                "-I",
+                str(desktop / "backend.py"),
+                "study-host",
+                "--release",
+                "study-test",
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=log,
+            text=True,
+        )
+
+    def send(action: str, **values) -> dict:
+        host.stdin.write(
+            json.dumps({"action": action, "workspace": str(workspace), **values}) + "\n"
+        )
+        host.stdin.flush()
+        reply = json.loads(host.stdout.readline())
+        assert reply["ok"], reply
+        return reply["result"]
+
+    try:
+        send("study-open")
+        begun = send("study-begin", scope={"kind": "workspace"})
+        assert begun["next"]["state"] == "Card", begun
+    finally:
+        host.stdin.close()
+        assert host.wait(timeout=30) == 0
+        host.stdout.close()
+    with closing(sqlite3.connect(record_path)) as record:
+        assert record.execute(
+            "select cause from session_end where session=?", (begun["session"],)
+        ).fetchone() == ("host-stopped",)
 
 
 def main(artifacts: Path) -> None:
@@ -727,6 +784,7 @@ def main(artifacts: Path) -> None:
                         "select cause from session_end where session=?",
                         (interrupted_session,),
                     ).fetchone() == ("recovered",)
+                host_stopped(desktop, workspace, record_path, artifacts)
 
                 other = root / "other"
                 other.mkdir()
