@@ -130,6 +130,8 @@ desktop-test scenario="full": desktop-browser
         environment["XDG_STATE_HOME"] = str(Path(directory) / "state")
         environment["XDG_CONFIG_HOME"] = str(Path(directory) / "config")
         environment["HOME"] = str(Path(directory))
+        if "{{scenario}}" not in ("full", "startup"):
+            environment["FLASHCARDS_WORKSPACE"] = ""
         try:
             with (artifacts / "server.log").open("w") as log:
                 subprocess.run(

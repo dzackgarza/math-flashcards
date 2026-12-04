@@ -485,7 +485,12 @@ def loading_diagram(window: Window, artifacts: Path) -> None:
     held.wait()
     expect(window.study.get_by_text("Loading diagram…", exact=True)).to_be_visible()
     window.screenshot(artifacts, "loading-diagram")
-    held.release()
+    with window.page.expect_response(
+        lambda response: response.url.endswith("/api/request")
+        and response.request.post_data_json["action"] == "render-diagram",
+        timeout=0,
+    ):
+        held.release()
     expect(window.study.get_by_text("Loading diagram…", exact=True)).to_have_count(0)
     window.button("Return to editor").click()
     expect(window.study).not_to_be_visible()
@@ -604,13 +609,9 @@ def selection_leaves(window: Window) -> None:
         window.page.get_by_placeholder("Search decks, cards, and commands")
     ).to_be_focused()
     window.page.keyboard.type("Other")
-    selected = window.page.locator("[data-action][data-selected]")
-    for _ in range(10):
-        window.page.keyboard.press("ArrowDown")
-        if selected.inner_text().strip() == "Other":
-            break
-    expect(selected).to_have_text("Other")
-    window.page.keyboard.press("Enter")
+    window.page.locator("[data-action]").filter(
+        has_text=re.compile(r"^Other$")
+    ).click()
     expect(window.study).to_have_count(0)
     assert ended(window, session) == [("left",)]
 
@@ -821,18 +822,18 @@ def core_stops_during_edit(window: Window, workspace: Path, artifacts: Path) -> 
     back = window.page.locator(".editor-column .side-editor.back .cm-content")
     back.click()
     window.page.keyboard.press("End")
-    window.page.keyboard.type(" Edited after the core stopped.")
-    def saved() -> bool:
-        try:
-            return "Edited after the core stopped." in (workspace / "Faces.md").read_text()
-        except FileNotFoundError:
-            return False
-
-    deadline = time.monotonic() + 10
-    while not saved() and time.monotonic() < deadline:
-        window.page.wait_for_timeout(100)
-    assert saved()
-    returning(window).click()
+    with window.page.expect_response(
+        lambda response: response.url.endswith("/api/request")
+        and response.request.post_data_json["action"] == "save"
+        and "Edited after the core stopped." in response.request.post_data_json["source"]
+    ):
+        window.page.keyboard.type(" Edited after the core stopped.")
+    assert "Edited after the core stopped." in (workspace / "Faces.md").read_text()
+    with window.page.expect_response(
+        lambda response: response.url.endswith("/api/request")
+        and response.request.post_data_json["action"] == "study-next"
+    ):
+        returning(window).click()
     expect(window.study.get_by_text("Study could not continue", exact=True)).to_be_visible()
     expect(window.study.locator(".side-editor")).to_have_count(0)
     expect(window.study.get_by_text(re.compile(r"^Learning record: "))).to_have_count(0)
