@@ -186,6 +186,11 @@ function StudyCounts({
 }
 type Review = { scope: string | null; decks: Pending[] | null };
 
+function studyNotification(message: string) {
+  const id = notifications.show({ message, autoClose: false });
+  window.setTimeout(() => notifications.hide(id), 3000);
+}
+
 const STALE = /changed on disk|changed during|changed before/;
 
 const SideEditor = lazy(() =>
@@ -1251,8 +1256,7 @@ export default function App() {
     const updated = { ...active, next, ended, undoReason };
     studyCurrent.current = updated;
     setStudy(updated);
-    if (next.leech)
-      notifications.show({ message: "Card was a leech.", autoClose: 3000 });
+    if (next.leech) studyNotification("Card was a leech.");
     setStudyCounts(
       await request({ action: "study-counts", workspace }, deckCountsSchema),
     );
@@ -1367,7 +1371,7 @@ export default function App() {
     );
     if (studyCurrent.current !== active) return;
     await updateStudy(next);
-    notifications.show({ message: "Answer Card undone", autoClose: 3000 });
+    studyNotification("Answer Card undone");
   }
 
   async function editStudy() {
