@@ -771,6 +771,7 @@ def closes_after_three_seconds(
     window: Window, shown: Locator, artifacts: Path, name: str
 ) -> None:
     expect(shown).to_be_visible()
+    shown.hover()
     window.page.wait_for_timeout(2000)
     expect(shown).to_be_visible()
     window.screenshot(artifacts, name)
