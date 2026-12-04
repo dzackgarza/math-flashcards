@@ -1811,19 +1811,14 @@ def main() -> None:
     """Read one typed request from stdin and write its result as JSON."""
     request = TypeAdapter(Request).validate_json(sys.stdin.readline())
     try:
-        if isinstance(request, (AnalysisListInput, AnalysisRunInput)):
-            with (
-                closing(Diagnostics("analysis", None)) as diagnostics,
-                diagnostics.operation(
-                    request.action, request.model_dump_json()
-                ) as details,
-            ):
-                result = dispatch(request)
-                if isinstance(result, AnalysisError):
-                    details["failure"] = result.kind
-                    details["message"] = result.message
-        else:
+        with (
+            closing(Diagnostics("bridge", None)) as diagnostics,
+            diagnostics.operation(request.action, request.model_dump_json()) as details,
+        ):
             result = dispatch(request)
+            if isinstance(result, AnalysisError):
+                details["failure"] = result.kind
+                details["message"] = result.message
     except subprocess.CalledProcessError as error:
         print(error.stderr, file=sys.stderr)
         sys.exit(error.returncode)

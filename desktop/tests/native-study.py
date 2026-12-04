@@ -104,6 +104,18 @@ def main(artifacts: Path) -> None:
                 assert (
                     "event=request-completed action=study-open outcome=ok" in events
                 ), events
+                operations = [
+                    json.loads(line)
+                    for log in native_log.parent.parent.glob("*/events.jsonl")
+                    for line in log.read_text().splitlines()
+                ]
+                assert any(
+                    event["event"] == "completed"
+                    and event.get("action") == "study-open"
+                    and event["outcome"] == "ok"
+                    and event["elapsed_seconds"] > 0
+                    for event in operations
+                ), operations
                 release = json.loads((desktop / "package.json").read_text())["version"]
                 assert "elapsed_ms=" in events and f"release={release}" in events, (
                     events
