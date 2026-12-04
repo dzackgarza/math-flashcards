@@ -97,6 +97,7 @@ desktop-editor-test: (desktop-test "editor")
 
 [private]
 desktop-diagram-test: (desktop-test "quiver")
+    uv run --no-project desktop/tests/diagram-runtime.py
 
 [doc("Run one browser scenario of the desktop app against the dev server, with its evidence under test-history/.")]
 desktop-test scenario="full": desktop-browser
