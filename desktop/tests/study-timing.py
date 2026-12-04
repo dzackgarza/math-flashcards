@@ -1,9 +1,12 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["playwright"]
+# dependencies = ["libfaketime", "playwright"]
 # ///
 """Measure Study events through the window with Playwright's browser clock."""
 
+import hashlib
+import json
+import os
 import sqlite3
 import subprocess
 import tempfile
@@ -12,6 +15,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
+import libfaketime
 from evidence import evidence
 from playwright.sync_api import expect, sync_playwright
 
@@ -275,8 +279,120 @@ def main(artifacts: Path) -> None:
                 api.dispose()
 
 
+def day_start(artifacts: Path) -> None:
+    desktop = Path(__file__).resolve().parents[1]
+    _, preload = libfaketime.get_reload_information()
+    with tempfile.TemporaryDirectory(prefix="flashcards-day-start-") as directory:
+        root = Path(directory)
+        workspace = root / "workspace"
+        workspace.mkdir()
+        cards = ["first", "second", "third"]
+        source = "---\ntitle: Day\ntags: []\n---\n\n" + "".join(
+            f'::: {{.front card-id="{card}"}}\nFront {card}.\n:::\n\n'
+            f'::: {{.back card-id="{card}"}}\nBack {card}.\n:::\n\n'
+            for card in cards
+        )
+        (workspace / "Day.md").write_text(source)
+        clock = root / "clock"
+        clock.write_text("@2030-01-01 03:50:00")
+        host = subprocess.Popen(
+            [
+                (desktop / "runtime.txt").read_text().strip(),
+                "-I",
+                str(desktop / "backend.py"),
+                "study-host",
+                "--release",
+                "study-timing",
+            ],
+            env=os.environ
+            | preload
+            | {
+                "FAKETIME_TIMESTAMP_FILE": str(clock),
+                "TZ": "UTC",
+                "XDG_DATA_HOME": str(root / "data"),
+                "XDG_STATE_HOME": str(root / "state"),
+                "XDG_CACHE_HOME": str(root / "cache"),
+            },
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=(artifacts / "day-start-host.log").open("w"),
+            text=True,
+        )
+
+        def send(action: str, **values) -> dict:
+            host.stdin.write(
+                json.dumps({"action": action, "workspace": str(workspace), **values})
+                + "\n"
+            )
+            host.stdin.flush()
+            reply = json.loads(host.stdout.readline())
+            assert reply["ok"], reply
+            return reply["result"]
+
+        try:
+            opened = send("study-open")
+            send(
+                "study-set-settings",
+                settings=opened["settings"] | {"new_per_day": 1},
+            )
+            synced = send(
+                "study-sync",
+                assets=json.loads((desktop / "assets.json").read_text())["identity"],
+                paths=["Day.md"],
+                decks=[
+                    {
+                        "path": "Day.md",
+                        "source_hash": hashlib.sha256(source.encode()).hexdigest(),
+                        "title": "Day",
+                        "tags": [],
+                        "cards": [
+                            {
+                                "id": card,
+                                "front": f"<p>Front {card}.</p>",
+                                "back": f"<p>Back {card}.</p>",
+                                "tags": [],
+                                "media": [],
+                                "references": {},
+                            }
+                            for card in cards
+                        ],
+                    }
+                ],
+            )
+            assert synced["failed"] == [], synced
+            begun = send("study-begin", scope={"kind": "workspace"})
+            first = begun["next"]
+            assert first["state"] == "Card", first
+            assert first["queue"] == "new", first
+            assert first["counts"] == {"new": 1, "learning": 0, "review": 0}, first
+            finished = send(
+                "study-answer",
+                session=begun["session"],
+                presentation=first["presentation"],
+                grade="easy",
+                timing={"reveal_ms": 1000, "grade_ms": 1000, "unfocused_ms": 0},
+            )
+            assert finished["state"] == "Finished", finished
+            assert finished["new_limit_reached"], finished
+            assert finished["counts"] == {"new": 0, "learning": 0, "review": 0}
+            clock.write_text("@2030-01-01 04:10:00")
+            following = send("study-next", session=begun["session"])
+            assert following["state"] == "Card", following
+            assert following["queue"] == "new", following
+            assert following["card_id"] != first["card_id"], following
+            assert following["counts"] == {"new": 1, "learning": 0, "review": 0}, (
+                following
+            )
+            send("study-end", session=begun["session"])
+        finally:
+            host.stdin.close()
+            assert host.wait(timeout=30) == 0
+            host.stdout.close()
+
+
 if __name__ == "__main__":
     with evidence(
         "study-timing", Path(__file__).parent / "fixtures/study"
     ) as artifacts:
+        day_start(artifacts)
         main(artifacts)
