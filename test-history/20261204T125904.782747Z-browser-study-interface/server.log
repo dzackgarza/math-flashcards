@@ -1,0 +1,76 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 630 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+BEGIN Course True None []
+AFTER Course [] []
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T125911.634363Z-study-interface
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1039, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1009, in main
+    bottom_bar_and_keys(window, artifacts)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 315, in bottom_bar_and_keys
+    window.begin("Course")
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 172, in begin
+    with self.page.expect_response(
+         ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        lambda response: response.url.endswith("/api/request")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        and response.request.post_data_json["action"] == "study-begin"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) as begun:
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 89, in __exit__
+    self._event.value
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 54, in value
+    raise exception
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 387, in finish
+    raise e from None
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/page.py", line 817, in result
+    result = await wait
+             ^^^^^^^^^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/waiter.py", line 201, in wait_for_promise
+    raise rewrite_error_message(
+        e, str(e) + format_log_recording(self._logs)
+    ) from None
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/waiter.py", line 184, in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py", line 131, in race
+    return winner.result()
+           ~~~~~~~~~~~~~^^
+playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-interface.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-interface.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 83 by signal 2

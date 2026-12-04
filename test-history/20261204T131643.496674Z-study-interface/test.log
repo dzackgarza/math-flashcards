@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1038, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1021, in main
+    core_stops_during_edit(window, workspace, artifacts)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 835, in core_stops_during_edit
+    assert saved()
+           ~~~~~^^
+AssertionError

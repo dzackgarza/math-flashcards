@@ -21,9 +21,6 @@ const metadataSchema = z.object({
   tags: z.union([z.string(), z.array(z.string())]).default([]),
 });
 
-// Lezer owns Markdown syntax; YAML and micromark decode its metadata and URLs.
-// https://eemeli.org/yaml/#parsing-documents
-// https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-string
 export function nativeDeck(
   source: Pick<
     Extract<SourceResult, { state: "ready" }>,
@@ -131,8 +128,6 @@ function nativeDecks(sources: SourceResult[]) {
   return { decks, failed };
 }
 
-// A session starts from disk after the editor has saved. Background preparation
-// may still be publishing its final React state when the user selects Study.
 export async function syncSavedStudy(
   workspace: string,
   assets: string,
@@ -186,6 +181,15 @@ export function useStudySync(
 ) {
   const [status, setStatus] = useState("Preparing study cards");
   const [error, setError] = useState("");
+  const inputs = useRef({ entries, sources });
+  inputs.current = { entries, sources };
+  const content = JSON.stringify([
+    entries.map((entry) => entry.path),
+    [...sources].map(([path, result]) => [
+      path,
+      result.state === "ready" ? result.revision : result.message,
+    ]),
+  ]);
   useEffect(() => {
     if (!workspace || !assets) return;
     let cancelled = false;
@@ -202,6 +206,7 @@ export function useStudySync(
         onUnattached(opened);
         return;
       }
+      const { entries, sources } = inputs.current;
       const paths = entries.map((entry) => entry.path);
       const { decks, failed } = nativeDecks(
         paths.flatMap((path) => {
@@ -248,20 +253,10 @@ export function useStudySync(
     return () => {
       cancelled = true;
     };
-  }, [
-    workspace,
-    entries,
-    sources,
-    assets,
-    onUnattached,
-    attachmentEpoch,
-    onChanged,
-  ]);
+  }, [workspace, content, assets, onUnattached, attachmentEpoch, onChanged]);
   return { status, error };
 }
 
-// React effect cleanup closes the previous view before the next one starts:
-// https://react.dev/reference/react/useEffect
 export function useEditorViews(
   workspace: string,
   deck: string | null,
@@ -283,15 +278,10 @@ export function useEditorViews(
   useEffect(() => {
     const ready = opening.current;
     if (!workspace || !deck || !cardId || !ready) return;
-    // Monotonic duration, independent of wall-clock changes:
-    // https://developer.mozilla.org/en-US/docs/Web/API/Performance/now
     const started = performance.now();
     let unfocused = 0;
     let away = document.hidden || !document.hasFocus() ? started : null;
     const focus = (event: Event) => {
-      // Event timestamps share performance.now()'s origin and precede slow
-      // listeners. Measure the transition, not when its handler gets CPU time.
-      // https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp
       const now = Math.max(started, event.timeStamp);
       if (document.hidden || !document.hasFocus()) {
         away ??= now;

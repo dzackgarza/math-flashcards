@@ -148,6 +148,7 @@ import {
   type Manifest,
   type SourceResult,
   type PackageCheck,
+  StudyError,
 } from "./bridge";
 
 type Task = "Idle" | "Loading" | "Generating" | "Organizing";
@@ -181,14 +182,10 @@ function StudyCounts({
     </span>
   );
 }
-// `scope` is one deck path, or null for every deck.
 type Review = { scope: string | null; decks: Pending[] | null };
 
 const STALE = /changed on disk|changed during|changed before/;
 
-// Loading the CodeMirror/MathJax field editor is only required after a deck is
-// selected. Keep its extensions out of the initial navigation bundle; Tauri
-// serves this chunk locally, without an installer or network dependency.
 const SideEditor = lazy(() =>
   import("./editor").then(({ SideEditor }) => ({ default: SideEditor })),
 );
@@ -240,7 +237,6 @@ function treeData(paths: string[]): TreeNodeData[] {
   return roots;
 }
 
-// The Anki deck name a new deck receives from its path.
 const deckTitle = (path: string) =>
   JSON.stringify(path.replace(/\.md$/, "").replace(/\//g, "::"));
 
@@ -255,13 +251,10 @@ export default function App() {
   });
   const [workspace, setWorkspace] = useState("");
   const [diagramStatus, setDiagramStatus] = useState("");
-  // The diagram job: one run at a time; a request during a run queues one
-  // more run for the latest workspace (SC-002, Clarifications 2026-11-20).
   const diagramJob = useRef<{ running: boolean; next: string | null }>({
     running: false,
     next: null,
   });
-  // Shown diagrams that no saved deck holds, by workspace and key.
   const shownDiagrams = useRef(new Map<string, ShownDiagram>());
   const [decks, setDecks] = useState<Entry[]>([]);
   const [sourceRecords, setSourceRecords] = useState(
@@ -333,8 +326,36 @@ export default function App() {
     record: string;
     ended: boolean;
     undoReason: string;
+    stopped: { message: string; card: boolean } | null;
   } | null>(null);
   const [studyEditing, setStudyEditing] = useState(false);
+  const [studyOpening, setStudyOpening] = useState(false);
+  useEffect(() => {
+    function openRowMenu(event: KeyboardEvent) {
+      if (
+        !(event.key === "F10" && event.shiftKey) &&
+        event.key !== "ContextMenu"
+      )
+        return;
+      const item = window.document.activeElement;
+      if (!(item instanceof Element) || !item.matches("[role=treeitem]"))
+        return;
+      const row = item.querySelector(".tree-row");
+      if (!row) return;
+      event.preventDefault();
+      const box = row.getBoundingClientRect();
+      row.dispatchEvent(
+        new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          clientX: box.left + 16,
+          clientY: box.bottom - 2,
+        }),
+      );
+    }
+    window.addEventListener("keydown", openRowMenu, true);
+    return () => window.removeEventListener("keydown", openRowMenu, true);
+  }, []);
   const [statisticsRecord, setStatisticsRecord] = useState<string | null>(null);
   const studyCurrent = useRef(study);
   studyCurrent.current = study;
@@ -355,7 +376,6 @@ export default function App() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [review, setReview] = useState<Review | null>(null);
   const [problemsOpen, setProblemsOpen] = useState(false);
-  // The latest document for asynchronous saves and disk events.
   const current = useRef<Document | null>(null);
   const saving = useRef<Promise<void>>(Promise.resolve());
   const savingPreferences = useRef<Promise<void>>(Promise.resolve());
@@ -471,16 +491,11 @@ export default function App() {
     setError,
     attachmentEpoch,
   );
-  // Mantine's Tree reinitializes its expansion state from a stale closure
-  // whenever `data` changes identity, which can drop a folder the user has just
-  // expanded. Republishing unchanged membership therefore keeps the same data.
   const membership = decks.map((deck) => deck.path).join("\n");
   const data = useMemo(
     () => treeData(membership ? membership.split("\n") : []),
     [membership],
   );
-  // The publication mark precedes React's DOM commit. Release measurements
-  // also need the first usable, painted tree (with navigation enabled).
   useEffect(() => {
     if (
       !workspace ||
@@ -496,18 +511,12 @@ export default function App() {
           !window.document.querySelector('.sidebar-head [aria-label="Loading"]')
         ) {
           performance.mark("flashcards:tree-usable");
-          // Request the local editor chunk only after navigation has painted.
-          // Its JavaScript compilation must not delay the initial deck tree.
           void import("./editor");
         }
       });
     });
     return () => cancelAnimationFrame(frame);
-    // Cached navigation and the reconciled manifest can have identical
-    // membership but distinct array identities. Do not cancel the first
-    // painted-tree measurement (or its editor prefetch) for that refetch.
   }, [workspace, busy, membership]);
-  // Pandoc counts the saved deck's cards; the editor parser must agree.
   const mismatch = useMemo(
     () =>
       document !== null &&
@@ -545,7 +554,6 @@ export default function App() {
     () => new Map(changes.map((change) => [change.id, change.kind])),
     [changes],
   );
-  // The open deck is checked as saved; the others as listed.
   const sources = useMemo(
     () =>
       decks.flatMap((deck) => {
@@ -1114,8 +1122,6 @@ export default function App() {
       refresh(workspace, paths).catch((failure) => setError(String(failure)));
   }, 500);
 
-  // Saves queue behind each other, so each one sends the hash the previous
-  // save returned. A deck with invalid card structure stays unsaved.
   function persist(): Promise<void> {
     saving.current = saving.current.then(async () => {
       const open = current.current;
@@ -1179,7 +1185,6 @@ export default function App() {
 
   const autosave = useDebouncedCallback(() => void persist(), 600);
 
-  // Every operation that reads the deck from disk first writes pending edits.
   async function flush(allowInvalidDraft = false) {
     autosave.cancel();
     await persist();
@@ -1259,18 +1264,25 @@ export default function App() {
       setAttachment(opened);
       return;
     }
-    await syncSavedStudy(workspace, assetIdentity, reconciliation.current);
-    await finishEditorView();
-    const begun = await request(
-      { action: "study-begin", workspace, scope },
-      studyBegunSchema,
-    );
+    setStudyOpening(true);
+    let begun: z.infer<typeof studyBegunSchema>;
+    try {
+      await syncSavedStudy(workspace, assetIdentity, reconciliation.current);
+      await finishEditorView();
+      begun = await request(
+        { action: "study-begin", workspace, scope },
+        studyBegunSchema,
+      );
+    } finally {
+      setStudyOpening(false);
+    }
     const active = {
       ...begun,
       scope,
       record: opened.record,
       ended: false,
       undoReason: "Grade a card to enable Undo.",
+      stopped: null,
     };
     studyCurrent.current = active;
     setStudy(active);
@@ -1343,6 +1355,18 @@ export default function App() {
       );
   }
 
+  function stopStudy(message: string, card: boolean) {
+    const active = studyCurrent.current;
+    if (!active) return;
+    const stopped = {
+      ...active,
+      ended: true,
+      stopped: { message, card },
+    };
+    studyCurrent.current = stopped;
+    setStudy(stopped);
+  }
+
   async function resumeStudy() {
     const changed = await syncSavedStudy(
       workspace,
@@ -1353,10 +1377,19 @@ export default function App() {
     const active = studyCurrent.current;
     if (!active) return;
     if (!active.ended) {
-      const next = await request(
-        { action: "study-next", workspace, session: active.session },
-        studyNextSchema,
-      );
+      let next: StudyNext;
+      try {
+        next = await request(
+          { action: "study-next", workspace, session: active.session },
+          studyNextSchema,
+        );
+      } catch (failure) {
+        if (!(failure instanceof StudyError && failure.kind === "StaleCard"))
+          throw failure;
+        stopStudy(String(failure), false);
+        setStudyEditing(false);
+        return;
+      }
       if (studyCurrent.current === active)
         await updateStudy(
           next,
@@ -1407,7 +1440,6 @@ export default function App() {
       if (published) return;
       published = true;
       void compileDiagrams(result.session.root);
-      // Release timing reads this mark to separate page work from launch.
       if (!performance.getEntriesByName("flashcards:tree-published").length)
         performance.mark("flashcards:tree-published");
       if (isTauri())
@@ -1423,7 +1455,6 @@ export default function App() {
             if (token === workspaceNavigation.current)
               setError(String(failure));
           });
-      // A path the user is typing for the next workspace takes precedence.
       const typed = workspaceForm.getValues().workspace;
       if (!typed || typed === publishedField.current)
         workspaceForm.setFieldValue("workspace", result.session.root);
@@ -1568,8 +1599,6 @@ export default function App() {
     }
   }
 
-  // The open deck follows its file. Pending edits keep priority; their save
-  // reports the conflict.
   async function followDisk() {
     await saving.current;
     const open = current.current;
@@ -1609,7 +1638,6 @@ export default function App() {
         latest?.session.root !== open?.session.root
       )
         return;
-      // A deck removed outside the app closes.
       if (/No such file|does not exist/.test(String(failure))) {
         updateDocument(() => null);
         updateDraft(null);
@@ -1632,7 +1660,7 @@ export default function App() {
 
   useEffect(() => {
     if (!isTauri()) {
-      void chooseWorkspace(__DEFAULT_WORKSPACE__);
+      if (__DEFAULT_WORKSPACE__) void chooseWorkspace(__DEFAULT_WORKSPACE__);
       return;
     }
     preferences()
@@ -1723,8 +1751,6 @@ export default function App() {
 
   function edit(source: string) {
     noteForegroundInput();
-    // The ref holds the latest text; a render-time copy can predate the
-    // previous keystroke, which would drop an edit that restores it.
     const open = current.current;
     if (!open || open.source === source) return;
     updateDocument((open) => (open ? { ...open, source } : open));
@@ -1756,7 +1782,6 @@ export default function App() {
     edit(source);
   }
 
-  // The disk version replaces the edits that could not be saved.
   function useDiskVersion() {
     const open = current.current;
     if (!open) return;
@@ -1767,7 +1792,6 @@ export default function App() {
     void chooseDeck(open.path, selected?.id, "preferred");
   }
 
-  // The edits replace the disk version.
   async function keepMyVersion() {
     const open = current.current;
     if (!open) return;
@@ -1925,8 +1949,6 @@ export default function App() {
     });
   }
 
-  // The open deck supplies the hash it was loaded with, so a disk edit after
-  // loading rejects the change, as it does for a save.
   async function loadDeck(path: string) {
     const open = current.current;
     if (open?.path === path) return open;
@@ -1936,8 +1958,6 @@ export default function App() {
     );
   }
 
-  // Changes publish immediately; the open deck reloads, or follows `focus`.
-  // Without `originals` the change has no Undo.
   async function organize(
     changes: Change[],
     originals: Record<string, string | null> | null,
@@ -1952,8 +1972,6 @@ export default function App() {
       root === workspaceRoot.current;
     const ownsSelection = () =>
       active() && navigationToken === navigation.current;
-    // The caller may have awaited a file read in an older workspace before
-    // invoking organize. Do not write its edits to that obsolete root.
     if (!active()) return;
     const open = current.current?.path;
     const touched = changes.some((change) => change.path === open);
@@ -1997,7 +2015,6 @@ export default function App() {
     } catch (failure) {
       if (active()) throw failure;
     } finally {
-      // A superseding deck load or workspace change owns the task indicator.
       if (ownsSelection()) setTask("Idle");
     }
   }
@@ -2125,7 +2142,6 @@ export default function App() {
             if (next === path) return;
             guard(async () => {
               const origin = await loadDeck(path);
-              // A title derived from the old path follows the new path.
               const header =
                 /^---\n[\s\S]*?\n---\n/.exec(origin.source)?.[0] ?? "";
               const source =
@@ -2169,7 +2185,6 @@ export default function App() {
     });
   }
 
-  // Rows receive one stable handler that calls the current chooseRow.
   const chooseRowRef = useRef(chooseRow);
   chooseRowRef.current = chooseRow;
   const chooseCard = useCallback(
@@ -2272,7 +2287,6 @@ export default function App() {
     const result = packageRecords.get(deck.path);
     return result?.state === "ready" && result.status === "Unsynced";
   });
-  // One status: the editor's save state first, then the package.
   const status =
     task === "Generating"
       ? progress
@@ -2312,8 +2326,6 @@ export default function App() {
     !dirty &&
     !blocked &&
     !conflict;
-  // Summaries are keyed by renderer and TeX source, so an edit renders only
-  // the changed field. Unrendered fields show no summary until their turn.
   const previewCache = useRef<{
     renderer: MathJaxRuntime | null;
     html: Map<string, string>;
@@ -2339,15 +2351,9 @@ export default function App() {
     async function renderPreviews(renderer: MathJaxRuntime) {
       let published = performance.now();
       for (const source of missing) {
-        // Each MathJax conversion is synchronous and can outlast a frame.
-        // Yielding through a zero-delay timer immediately queues more main-
-        // thread work, competing with typing. Render one summary at a time
-        // only when the browser has an idle turn (with a finite fallback).
         await backgroundTurn();
         if (cancelled) return;
         cache.html.set(source, previewHtml(renderer, source));
-        // The cache is mutable; publish at bounded intervals rather than
-        // triggering one whole-editor React render for every card summary.
         if (performance.now() - published > 50) {
           setPreviewVersion((version) => version + 1);
           published = performance.now();
@@ -2369,7 +2375,6 @@ export default function App() {
       const back = html.get(range.back.value.split(/\n\s*\n/)[0]);
       return front !== undefined && back !== undefined ? { front, back } : null;
     });
-    // previewVersion publishes insertions into the mutable cache.
   }, [ranges, previewVersion, mathjax]);
   const statuses = useMemo(
     () =>
@@ -2431,7 +2436,6 @@ export default function App() {
     }
   }
 
-  // An edit ends when saves stop for this interval (a default, not a finding).
   const scheduleDiagrams = useDebouncedCallback(
     (root: string) => void compileDiagrams(root),
     2000,
@@ -2732,8 +2736,6 @@ export default function App() {
                 >
                   Refresh workspace
                 </Button>
-                {/* A pending load is superseded by its navigation token, so a
-                    stalled workspace never prevents opening another. */}
                 <Button
                   disabled={busy && task !== "Loading"}
                   onClick={openWorkspace}
@@ -3072,8 +3074,20 @@ export default function App() {
             </Button>
           </Group>
         )}
-        {study && !studyEditing ? (
-          <Suspense fallback={<Loader aria-label="Opening Study" />}>
+        {studyOpening ? (
+          <Stack className="empty-state" align="center" justify="center">
+            <Loader />
+            <Text>Opening Study</Text>
+          </Stack>
+        ) : study && !studyEditing ? (
+          <Suspense
+            fallback={
+              <Stack className="empty-state" align="center" justify="center">
+                <Loader />
+                <Text>Opening Study</Text>
+              </Stack>
+            }
+          >
             <StudyScreen
               workspace={workspace}
               session={study.session}
@@ -3081,6 +3095,8 @@ export default function App() {
               record={study.record}
               mathjax={mathjax}
               undoReason={study.undoReason}
+              stopped={study.stopped}
+              onStopped={(message) => stopStudy(message, true)}
               onUndo={undoStudy}
               onEdit={editStudy}
               onSettings={refreshStudyQueue}

@@ -38,18 +38,13 @@ for (const source of [
     .update("\0");
 }
 
-// Vite's development middleware runs the same bridge as the native command.
-// https://vite.dev/guide/api-plugin.html#configureserver
 function workbenchBackend(): Plugin {
   return {
     name: "workbench-backend",
     configureServer(server) {
-      // Separate limits reserve foreground capacity during verification:
-      // https://github.com/sindresorhus/p-limit#usage
       const foreground = pLimit(1);
       const background = pLimit(1);
       const diagram = pLimit(1);
-      // The diagram job can run for minutes; it must not hold another queue.
       const diagramJob = pLimit(1);
       const study = pLimit(1);
       const release = z
@@ -110,8 +105,6 @@ function workbenchBackend(): Plugin {
               .end("The file is outside the opened media directories.");
             return;
           }
-          // Retained filenames are digests. mrmime resolves the authored name:
-          // https://github.com/lukeed/mrmime#lookupinput
           const type = lookup(query.data.name);
           if (!type) {
             response
@@ -177,7 +170,6 @@ function workbenchBackend(): Plugin {
           return;
         }
         const body = await text(request);
-        // Installation prepares this interpreter; document work never installs dependencies.
         const script = fileURLToPath(new URL("./backend.py", import.meta.url));
         const scope = z
           .object({ action: z.string() })
@@ -372,7 +364,8 @@ export default defineConfig({
     __PARSER_IDENTITY__: JSON.stringify(parserIdentity.digest("hex")),
     __CHECKER_IDENTITY__: JSON.stringify(checkerIdentity.digest("hex")),
     __DEFAULT_WORKSPACE__: JSON.stringify(
-      fileURLToPath(new URL("../decks", import.meta.url)),
+      process.env.FLASHCARDS_WORKSPACE ??
+        fileURLToPath(new URL("../decks", import.meta.url)),
     ),
   },
   plugins: [
@@ -390,35 +383,22 @@ export default defineConfig({
           dest: "fonts/mathjax-newcm-font/chtml",
           rename: { stripBase: 4 },
         },
-        // Reuse the maintained Quiver editor fork, not a second diagram
-        // implementation. Its KaTeX and host bridge are part of the installed
-        // release, so cards can be edited and viewed offline.
         {
           src: "../../visual-tikz-editor/vendor/quiver/src/**/*",
           dest: "quiver",
           rename: { stripBase: 4 },
           transform(content, filename) {
             if (filename.endsWith("/zettlr-host.mjs")) {
-              // Only the graphical editor uses Quiver's iframe. Read-only
-              // previews use the exact compiled SVG shared with Anki export,
-              // not a CSS-scaled assemblage of independent Quiver SVG layers.
               const origin =
                 "const host_origin = new URL(document.referrer).origin;";
               if (!content.includes(origin))
                 throw new Error("The vendored Quiver host protocol changed.");
-              // Tauri's local resource protocol omits iframe referrers. Both
-              // documents still share an origin; validate it on messages.
               return content.replace(
                 origin,
                 "const host_origin = window.location.origin;",
               );
             }
             if (!filename.endsWith("/parser.mjs")) return content;
-            // The pinned Quiver exporter emits `Rightarrow, nfold` for
-            // 2-cells, but its TikZ-cd importer only accepts `double line`.
-            // Teach that importer its own option so every emitted diagram can
-            // be reopened without losing higher-cell semantics. Do not patch
-            // the separate visual-tikz-editor checkout.
             const needle = 'if (this.eat("double line")) {';
             if (!content.includes(needle))
               throw new Error(
@@ -445,8 +425,6 @@ export default defineConfig({
     }),
   ],
   clearScreen: false,
-  // Lazy card faces must not trigger a dependency discovery reload mid-session.
-  // https://vite.dev/config/dep-optimization-options#optimizedeps-include
   optimizeDeps: {
     include: [
       "@codemirror/view",

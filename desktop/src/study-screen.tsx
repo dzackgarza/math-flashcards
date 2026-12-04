@@ -28,6 +28,7 @@ import {
   studySettingsSchema,
   studyFitSchema,
   storeCopySchema,
+  StudyError,
   type StudyFit,
   type StudyNext,
   type StudyOpen,
@@ -377,6 +378,13 @@ function StudySettings({
   );
 }
 
+function inMenuOrDialog(event: KeyboardEvent) {
+  return (
+    event.target instanceof Element &&
+    event.target.closest("[role=menu], [role=dialog]") !== null
+  );
+}
+
 export function StudyStoreChoice({
   workspace,
   stores,
@@ -513,6 +521,8 @@ function Presentation({
   mathjax,
   onNext,
   onGrading,
+  onStopped,
+  stopped,
   shortcuts,
   edit,
 }: {
@@ -522,6 +532,8 @@ function Presentation({
   mathjax: MathJaxRuntime | null;
   onNext: (next: StudyNext) => void;
   onGrading: (grading: boolean) => void;
+  onStopped: (message: string) => void;
+  stopped: boolean;
   shortcuts: boolean;
   edit: ReactNode;
 }) {
@@ -617,7 +629,7 @@ function Presentation({
       );
       onNext(next);
     } catch (failure) {
-      if (String(failure).includes("StaleCard")) {
+      if (failure instanceof StudyError && failure.kind === "StaleCard") {
         try {
           onNext(
             await request(
@@ -627,6 +639,11 @@ function Presentation({
           );
         } catch (currentFailure) {
           setError(String(currentFailure));
+          if (
+            currentFailure instanceof StudyError &&
+            currentFailure.kind === "StaleCard"
+          )
+            onStopped(String(currentFailure));
         }
       } else setError(String(failure));
     } finally {
@@ -638,12 +655,20 @@ function Presentation({
   useEffect(() => {
     function key(event: KeyboardEvent) {
       if (
+        shortcuts &&
+        event.repeat &&
+        (event.key === " " || event.key === "Enter")
+      )
+        event.preventDefault();
+      if (
         !shortcuts ||
         event.repeat ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
-        sending.current
+        sending.current ||
+        stopped ||
+        inMenuOrDialog(event)
       )
         return;
       if (event.key === " " || event.key === "Enter") {
@@ -720,7 +745,7 @@ function Presentation({
                   variant="default"
                   fullWidth
                   autoFocus={value === "good"}
-                  disabled={pending}
+                  disabled={pending || stopped}
                   onClick={(event) => void grade(value, event.timeStamp)}
                 >
                   {gradeNames[value]} <Kbd ml="sm">{index + 1}</Kbd>
@@ -731,7 +756,11 @@ function Presentation({
         ) : (
           <div className="study-reveal">
             <RemainingCounts counts={card.counts} queue={card.queue} />
-            <Button autoFocus onClick={(event) => reveal(event.timeStamp)}>
+            <Button
+              autoFocus
+              disabled={stopped}
+              onClick={(event) => reveal(event.timeStamp)}
+            >
               Show Answer <Kbd ml="sm">Space</Kbd>
             </Button>
           </div>
@@ -753,6 +782,8 @@ export function StudyScreen({
   onUndo,
   onEdit,
   undoReason,
+  stopped,
+  onStopped,
   onSettings,
   onCopied,
   shortcuts,
@@ -767,6 +798,8 @@ export function StudyScreen({
   onUndo: () => Promise<void>;
   onEdit: () => Promise<void>;
   undoReason: string;
+  stopped: { message: string; card: boolean } | null;
+  onStopped: (message: string) => void;
   onSettings: () => Promise<void>;
   onCopied: () => Promise<void>;
   shortcuts: boolean;
@@ -778,7 +811,7 @@ export function StudyScreen({
   const [grading, setGrading] = useState(false);
   const gradingNow = useRef(false);
   const running = useRef(false);
-  const busy = pending || grading;
+  const busy = pending || grading || stopped !== null;
   async function act(action: () => Promise<void>) {
     if (running.current) return;
     running.current = true;
@@ -805,9 +838,16 @@ export function StudyScreen({
         event.repeat ||
         event.altKey ||
         event.metaKey ||
-        gradingNow.current
+        gradingNow.current ||
+        inMenuOrDialog(event)
       )
         return;
+      if (stopped !== null) {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        onClose();
+        return;
+      }
       const letter = event.key.toLowerCase();
       if (event.ctrlKey) {
         if (letter !== "z" || event.shiftKey) return;
@@ -829,7 +869,7 @@ export function StudyScreen({
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [next, onUndo, onEdit, onClose, settingsOpen, shortcuts]);
+  }, [next, onUndo, onEdit, onClose, settingsOpen, shortcuts, stopped]);
   return (
     <Stack
       component="section"
@@ -862,7 +902,11 @@ export function StudyScreen({
         </Group>
       </Group>
       {actionError && <Alert color="red">{actionError}</Alert>}
-      {next.state === "Card" ? (
+      {stopped && !stopped.card ? (
+        <Alert color="red" title="Study could not continue">
+          {stopped.message}
+        </Alert>
+      ) : next.state === "Card" ? (
         <Presentation
           key={next.presentation}
           workspace={workspace}
@@ -871,6 +915,8 @@ export function StudyScreen({
           mathjax={mathjax}
           onNext={onNext}
           onGrading={showGrading}
+          onStopped={onStopped}
+          stopped={stopped !== null}
           shortcuts={!settingsOpen && shortcuts}
           edit={
             <Button
@@ -894,27 +940,29 @@ export function StudyScreen({
           )}
         </Stack>
       )}
-      <Stack gap="xs" className="study-record">
-        <Text size="sm" c="dimmed">
-          Study store: {dirname(record)}
-        </Text>
-        <Text size="sm" c="dimmed">
-          Learning record: {record}
-        </Text>
-        {isTauri() && (
-          <Button
-            variant="subtle"
-            onClick={() =>
-              void revealItemInDir(record).catch((failure) =>
-                setFolderError(String(failure)),
-              )
-            }
-          >
-            Open learning folder
-          </Button>
-        )}
-        {folderError && <Alert color="red">{folderError}</Alert>}
-      </Stack>
+      {(!stopped || stopped.card) && (
+        <Stack gap="xs" className="study-record">
+          <Text size="sm" c="dimmed">
+            Study store: {dirname(record)}
+          </Text>
+          <Text size="sm" c="dimmed">
+            Learning record: {record}
+          </Text>
+          {isTauri() && (
+            <Button
+              variant="subtle"
+              onClick={() =>
+                void revealItemInDir(record).catch((failure) =>
+                  setFolderError(String(failure)),
+                )
+              }
+            >
+              Open learning folder
+            </Button>
+          )}
+          {folderError && <Alert color="red">{folderError}</Alert>}
+        </Stack>
+      )}
       {settingsOpen && (
         <StudySettings
           workspace={workspace}

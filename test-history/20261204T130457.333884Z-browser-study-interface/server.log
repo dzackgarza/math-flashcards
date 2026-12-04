@@ -1,0 +1,52 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 457 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+BEGIN Course True None []
+SENT ['store-problems', 'study-sync', 'sources', 'sources', 'store-search', 'store-problems'] []
+AFTER Course [] []
+BEGIN Faces.md True None []
+SENT ['store-problems', 'study-sync', 'study-viewed', 'study-begin', 'problems', 'store-problems'] []
+AFTER Faces.md [] []
+BEGIN Diagram.md True None []
+SENT ['sources', 'study-sync', 'study-viewed', 'study-begin', 'render-diagram', 'render-diagram'] []
+AFTER Diagram.md [] []
+BEGIN Edit.md True None []
+SENT ['sources', 'study-sync', 'sources', 'study-sync', 'study-viewed', 'study-begin'] []
+AFTER Edit.md [] []
+BEGIN Faces.md True None []
+SENT ['store-problems', 'study-sync', 'sources', 'study-sync', 'study-viewed', 'study-begin'] []
+AFTER Faces.md [] []
+BEGIN Faces.md False true []
+SENT ['sources', 'study-sync', 'sources', 'study-sync', 'study-viewed', 'study-begin'] []
+AFTER Faces.md [] []
+BEGIN Done.md True None []
+SENT ['compile-diagrams', 'study-sync', 'study-viewed', 'study-begin', 'study-end', 'study-counts'] []
+AFTER Done.md [] []
+BEGIN Faces.md False true []
+SENT ['sources', 'study-sync', 'sources', 'study-sync', 'study-viewed', 'study-begin'] []
+AFTER Faces.md [] []
+BEGIN Faces.md True None []
+SENT ['sources', 'study-sync', 'sources', 'study-sync', 'study-viewed', 'study-begin'] []
+AFTER Faces.md [] []
+BEGIN Faces.md True None []
+SENT ['store-problems', 'study-sync', 'sources', 'study-sync', 'study-viewed', 'study-begin'] ['error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)']
+AFTER Faces.md [] []
+BEGIN Images.md False true []
+SENT ['search', 'study-sync', 'study-counts', 'study-sync', 'study-begin', 'cached-checks'] ['error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)', 'error: Failed to load resource: the server responded with a status of 404 (Not Found)']
+AFTER Images.md ['Cannot load image: Error: Image request failed: 404', 'Cannot decode image: undecodable', 'Unknown image type: figure.xyz', 'Image preview unavailable: URIError: URI malformed'] []
+BEGIN Faces.md True None []
+SENT ['study-counts', 'sources', 'study-sync', 'sources', 'study-sync', 'study-begin'] ['error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)', 'error: Failed to load resource: the server responded with a status of 404 (Not Found)']
+AFTER Faces.md [] []
+RESUME ['load', 'checks', 'save', 'checks', 'manifest', 'search', 'problems', 'load', 'manifest', 'sources', 'cache-manifest', 'cached-checks', 'study-open', 'study-sync', 'compile-diagrams', 'study-sync', 'sources', 'study-counts', 'study-sync', 'study-counts', 'sources', 'study-sync', 'study-viewed', 'study-next', 'checks', 'study-open', 'search', 'problems', 'study-sync', 'study-counts', 'study-sync'] ['error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)', 'error: Failed to load resource: the server responded with a status of 404 (Not Found)', 'error: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)']
+BEGIN Long.md True None []
+SENT ['store-problems', 'study-sync', 'sources', 'study-sync', 'study-viewed', 'study-begin'] ['error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)', 'error: Failed to load resource: the server responded with a status of 404 (Not Found)', 'error: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)']
+AFTER Long.md [] []
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T130504.973790Z-study-interface
+error: recipe `desktop-web` was terminated on line 83 by signal 2
