@@ -30,7 +30,7 @@ lint-prose-citations:
 test-push: test
 
 [private]
-test-commit: test desktop-boundaries desktop-frontend desktop-source-test
+test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg")
 
 [doc("Run the browser scenarios once at a delivery milestone")]
 test-acceptance: desktop-editor-test desktop-test desktop-study-test desktop-analysis-test desktop-diagram-test desktop-organization-test
