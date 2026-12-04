@@ -30,10 +30,10 @@ lint-prose-citations:
 test-push: test
 
 [private]
-test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg")
+test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg") desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
 
 [doc("Run the browser scenarios once at a delivery milestone")]
-test-acceptance: desktop-editor-test desktop-test desktop-study-test desktop-analysis-test desktop-diagram-test desktop-organization-test
+test-acceptance: test-commit desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
 
 [private]
 desktop-browser:

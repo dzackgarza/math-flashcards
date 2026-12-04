@@ -48,7 +48,7 @@ inside the app.
 
 **Storage**: One store for each workspace under `user_data_path("math-flashcards")/study/<store ID>/`: an Anki collection (SQLite) with its media folder, the learning record `record.sqlite3` (SQLite, schema owned by the app, rows only inserted) with `record-media/` and `record-assets/`, `store.json`, and `backups/` with Anki `.colpkg` files and record copies
 
-**Testing**: Tier 1 covers real user stories and meaningful branches through Playwright and the prepared bridge, plus type and boundary checks. Tier 2 covers the built Linux app under Xvfb and broader combinations at milestones. Tests follow `test-guidelines`; internal assertions do not replace real-path evidence.
+**Testing**: Tier 1 covers real user stories and meaningful branches through Playwright and the prepared bridge, plus type and boundary checks; `just test-commit` runs it at each commit. Tier 2 covers the built Linux app under Xvfb and broader combinations at milestones; `just test-acceptance` runs it with tier 1, and the native recipes run with the release build. The table Test tiers assigns each scenario. Tests follow `test-guidelines`; internal assertions do not replace real-path evidence.
 
 **Target Platform**: Linux desktop (Tauri/WebKitGTK), one user, one machine, one running copy
 
@@ -247,6 +247,41 @@ of action. Only `workbench.py` records a trace. A timing
 optimization starts with the cost table required by constitution XII, in the design that
 owns the operation.
 
+### Test tiers
+
+Tier 1 holds one browser scenario for each user story of `spec.md`, with the commit
+checks. Each other scenario is in tier 2. Times are the `elapsed_seconds` of the named
+run (2026-12-04, master between dbdcabbb and 4e781477b).
+
+| Scenario | Recipe | Story | Tier | Seconds | Run |
+| --- | --- | --- | --- | --- | --- |
+| `study` and `study-core` | `desktop-study-test` | 1, 6 | 1 | 57.5 + 0.7 | `20261204T173717.223144Z-browser-study`, `20261204T164304.824865Z-study-core` |
+| `study-changes` | `desktop-test` | 2 | 1 | 65.0 | `20261204T170145.919498Z-browser-study-changes` |
+| `study-scopes` | `desktop-test` | 3 | 1 | 23.5 | `20261204T145031.422799Z-browser-study-scopes` |
+| `study-corrections` | `desktop-test` | 4 | 1 | 19.3 | `20261204T153806.993124Z-browser-study-corrections` |
+| `study-settings` | `desktop-test` | 5 | 1 | 33.1 | `20261204T163241.454131Z-browser-study-settings` |
+| `study-fit` | `desktop-test` | 7 | 1 | 26.8 | `20261204T163315.329729Z-browser-study-fit` |
+| `study-statistics` | `desktop-test` | 8 | 1 | 19.5 | `20261204T163539.233150Z-browser-study-statistics` |
+| `analysis` | `desktop-analysis-test` | 8 | 1 | 3.4 | `20261204T105329.542118Z-analysis` |
+| `study-timing` | `desktop-test` | 1 | 2 | 16.3 | `20261204T163733.007768Z-browser-study-timing` |
+| `study-draft` | `desktop-test` | 1 | 2 | Not measured | |
+| `study-copy` | `desktop-test` | 6 | 2 | 21.3 | `20261204T170727.255409Z-browser-study-copy` |
+| `study-preservation` | `desktop-test` | 6 | 2 | 22.6 | `20261204T162842.521892Z-browser-study-preservation` |
+| `study-keys` | `desktop-test` | 1 | 2 | 22.8 | `20261204T134901.171321Z-browser-study-keys` |
+| `study-interface` | `desktop-test` | 1, 3, 4 | 2 | 133.9 | `20261204T153412.361529Z-browser-study-interface` |
+| `full` | `desktop-test` | Editor | 2 | 158.8 | `20261204T173318.540535Z-browser-full` |
+| `startup` | `desktop-test` | Editor | 2 | Not measured | |
+| `editor` | `desktop-editor-test` | Editor | 2 | 5.6 | `20261204T113759.357908Z-browser-editor` |
+| `missing-pandoc` | `desktop-test` | Editor | 2 | 16.6 | `20261204T173014.883413Z-browser-missing-pandoc` |
+| `quiver` and `diagram-runtime` | `desktop-diagram-test` | Editor | 2 | 72.5 + 16.0 | `20261204T160056.679489Z-browser-quiver`, `20261204T164557.376186Z-diagram-runtime` |
+| `organization` | `desktop-organization-test` | Editor | 2 | 70.4 | `20261204T105415.508203Z-organization` |
+| `native-study` | `desktop-native-study-test` | 1, 6 | 2, release build | Not measured | |
+| `installation` | `desktop-install-study-test` | 1 | 2, release build | Not measured | |
+
+The tier 1 scenarios sum to 248.8 s; the commit checks took 65 to 137 s at load
+averages of 4 to 13 on the same day. T059 measures the whole loop through the commit
+hook.
+
 ### Timing triage
 
 Read the named run's `run.json`, source hashes, and profiles before reusing a
@@ -300,9 +335,9 @@ before dependent work is accepted (constitution XI).
 | Principle | State | Reason | Closed by |
 | --- | --- | --- | --- |
 | X | Open. The research register records reading depth and limits for each cited source. | A learning decision needs its relevant full texts and a supported conclusion or explicit default. | T079 before implementing the learning decision that consumes it |
-| V | Open. The tier 1 loop measures 352 s against the limit of 300 s. | The loop grew with the Study scenarios; Timing triage prices its parts. | T081, then T059 |
+| V | Open. Test tiers assigns the scenarios; the parts of tier 1 sum to 314 to 386 s, over the limit of 300 s. | The loop grew with the Study scenarios; Timing triage prices its parts. | T059 |
 | IX | Open. No check covers the boundary of the interface. | The import contracts cover the core and the analyses only. | T083 |
-| XII | Open. Application logs exist; no test asserts them, and the tier classification is not done. | Logging came after the first implementation of the feature. | T081, T114 |
+| XII | Kept. `study.py` and `diagram-runtime.py` assert the operation logs (T114); Test tiers classifies the scenarios. | | T081, T114 |
 | VIII | Kept. The app writes under two directory names. A copy of the store goes to the directory that the user chose (FR-050), and a removed file goes to the system trash (FR-018, FR-050); both are outside the four directories by their purpose. | The shell library places the web view's data and the preferences file by the identifier of the app, `dev.math.flashcards`, and offers no other name (spec.md, FR-048). | Not closed |
 | Technical constraint: deletion through the system trash | Kept, not confirmed by the user. Anki's library removes its own backup files directly. | A backup is a copy that the library makes and removes by its retention rule; the app moves the matching record copy to the trash (spec.md, FR-018). | The user's decision |
 | III and IX | Kept. `anki` has no version pin, and a newer `anki` changes the core's behaviour with no change in this repository. | The two principles disagree for this dependency. The user's rule that dependencies track their latest versions decides it. | Not closed |
