@@ -30,7 +30,10 @@ lint-prose-citations:
 test-push: test
 
 [private]
-test-commit: test desktop-boundaries desktop-frontend desktop-source-test desktop-editor-test desktop-test desktop-study-test desktop-analysis-test desktop-diagram-test desktop-organization-test
+test-commit: test desktop-boundaries desktop-frontend desktop-source-test
+
+[doc("Run the browser scenarios once at a delivery milestone")]
+test-acceptance: desktop-editor-test desktop-test desktop-study-test desktop-analysis-test desktop-diagram-test desktop-organization-test
 
 [private]
 desktop-browser:
