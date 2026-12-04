@@ -305,6 +305,7 @@ class Store:
             temporary = package.with_suffix(".sqlite3.tmp")
             with closing(sqlite3.connect(temporary)) as snapshot:
                 self.record.connection.backup(snapshot)
+                snapshot.execute("pragma journal_mode=delete")
             temporary.replace(package.with_suffix(".sqlite3"))
         for snapshot in directory.glob("backup-*.sqlite3"):
             if not snapshot.with_suffix(".colpkg").exists():
