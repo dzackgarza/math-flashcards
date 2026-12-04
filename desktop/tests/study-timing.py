@@ -65,7 +65,7 @@ def main(artifacts: Path) -> None:
                 editor = page.locator(".editor-column .side-editor.front .cm-content")
                 expect(editor).to_contain_text("Measure elapsed time.")
                 page.clock.pause_at(
-                    page.evaluate("new Date(Date.now() + 10).toISOString()")
+                    page.evaluate("new Date(Date.now() + 1000).toISOString()")
                 )
                 page.locator(".card-row-label").filter(
                     has_text="Measure time without focus."
@@ -113,6 +113,46 @@ def main(artifacts: Path) -> None:
                     assert reader.execute(
                         "select count(*) from response"
                     ).fetchone() == (0,)
+                    sent: list[str] = []
+                    page.on(
+                        "request",
+                        lambda request: sent.append(request.post_data_json["action"])
+                        if request.url.endswith("/api/request")
+                        else None,
+                    )
+                    page.evaluate(
+                        """() => {
+                            const status = document.querySelector('[role="status"][aria-label="Study"]');
+                            window.studyStatuses = [];
+                            new MutationObserver(() => window.studyStatuses.push(status.textContent))
+                                .observe(status, { childList: true, characterData: true, subtree: true });
+                        }"""
+                    )
+                    page.get_by_role("button", name="Workspace", exact=True).click()
+                    page.clock.run_for(250)
+                    with page.expect_response(
+                        lambda response: (
+                            response.url.endswith("/api/request")
+                            and response.request.post_data_json.get("action")
+                            == "manifest"
+                        )
+                    ):
+                        page.get_by_role(
+                            "button", name="Refresh workspace", exact=True
+                        ).click()
+                    for _ in range(20):
+                        page.clock.run_for(50)
+                        page.wait_for_timeout(50)
+                    expect(page.get_by_role("status", name="Study")).to_have_text(
+                        "Study cards ready"
+                    )
+                    assert "sources" in sent, sent
+                    assert "study-sync" not in sent, sent
+                    assert page.evaluate("window.studyStatuses") == [], page.evaluate(
+                        "window.studyStatuses"
+                    )
+                    page.keyboard.press("Escape")
+                    page.clock.run_for(250)
                     page.get_by_role("button", name="Workspace", exact=True).click()
                     page.clock.run_for(250)
                     page.get_by_role("button", name="Study", exact=True).click()
