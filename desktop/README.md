@@ -72,26 +72,45 @@ the editor's parser and renderer and schedules its native card identities with
 Anki's library. Study saves a valid draft before starting. A structurally invalid
 draft stays in the editor while Study uses the last valid saved content.
 
-| Control | Action |
-| --- | --- |
-| Space | Reveal the answer |
-| 1, 2, 3, 4 | Again, Hard, Good, Easy after revealing |
-| Ctrl-Z | Undo the latest grade while Undo is available |
-| E | Edit the current card; **Return to Study** saves and reloads it |
-| Escape | Leave Study; in a dialog, close the dialog first |
-| Deck or folder menu → Study | Study only that part of the workspace |
+| Key | Where | Action |
+| --- | --- | --- |
+| Ctrl+K | Everywhere | Open the action list: **Study**, **Statistics**, **Compile diagrams** |
+| Space, Enter | Study, before the reveal | Show the answer |
+| Space, Enter | Study, after the reveal | Select the focused grade button; with no button in focus, grade **Good** |
+| 1, 2, 3, 4 | Study, after the reveal | Again, Hard, Good, Easy |
+| U, Ctrl+Z | Study | Undo the last grade while **Undo** is enabled |
+| E | Study, with a card on screen | Edit the card; **Return to Study** saves it and shows it again |
+| O | Study | Open **Study settings** |
+| Escape | Study | Return to the editor |
+| Escape | A dialog | Close the dialog |
 
-The grade buttons show Anki's proposed intervals. Sidebar counts and the session
-counts use Anki's due queue and daily limits. Study settings changes new and review
-limits and target recall. **Fit scheduler** computes candidate parameters from
-recorded reviews; inspect the metrics, then apply or discard them. These metrics
-describe self-graded card recall. They do not measure mathematical understanding.
+The context menu of a deck or a folder has **Study**, which studies only that part of
+the workspace. The grade buttons show Anki's proposed intervals.
+
+The deck tree shows three counts for each deck and folder, in the order **New**,
+**Learn**, **Due**, as Anki's deck list does. The legend above the total of the
+workspace gives the three names in the colour of each count. The counts come from
+Anki's due queue and daily limits. Before the reveal, the Study screen shows the
+remaining counts of the session as `N + L + R`, in the same order and colours.
+
+When the scope has no card to offer, the Study screen shows Anki's finished content:
+the heading `Congratulations! You have finished this deck for now.`, the cards studied
+today, the time to the next learning card, and a line for a review limit or a new-card
+limit that was reached. The screen reads this content again every 60 seconds. When a
+card becomes due, a new session shows it.
+
+Study settings changes the new and review limits and the target recall. **Fit
+scheduler** computes candidate parameters from recorded reviews; inspect the metrics,
+then select **Apply fit** or **Close fit**. These metrics describe self-graded card
+recall. They do not measure mathematical understanding.
 
 The permanent learning store is under
 `$XDG_DATA_HOME/math-flashcards/study/<store ID>/`. It contains the Anki collection,
 the append-only `record.sqlite3`, retained source and media, and attachment metadata.
-The Study screen shows the record path; **Open learning folder** opens its location.
-Cache rebuilding preserves learning data. Detailed logs are under
+The record block at the bottom of the Study screen shows `Study store:` with the store
+directory and `Learning record:` with the path of the record. Its button **Open study
+store folder** shows the record file in the file manager. Cache rebuilding preserves
+learning data. Detailed logs are under
 `$XDG_STATE_HOME/math-flashcards/diagnostics/`; derived caches are under
 `$XDG_CACHE_HOME/math-flashcards/`. The app runs as one copy for one person.
 

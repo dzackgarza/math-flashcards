@@ -1,8 +1,8 @@
 # Reading the learning record
 
-Study keeps permanent learning facts in `record.sqlite3`. The Study screen shows
-its full path. **Open learning folder** in the native app selects the file in the
-file manager. The store is under the XDG data directory, normally
+Study keeps permanent learning facts in `record.sqlite3`. The record block at the
+bottom of the Study screen shows its full path after `Learning record:`. **Open study
+store folder** in the native app shows the file in the file manager. The store is under the XDG data directory, normally
 `~/.local/share/math-flashcards/study/<store-id>/` on Linux. The app resolves this
 location through `platformdirs`.
 
