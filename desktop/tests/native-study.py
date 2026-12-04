@@ -245,6 +245,20 @@ def main(artifacts: Path) -> None:
                             (By.XPATH, '//button[contains(., "Show answer")]')
                         )
                     )
+                    wait.until(
+                        conditions.text_to_be_present_in_element(
+                            (By.CSS_SELECTOR, ".study-record"),
+                            f"Study store: {opened['store']}",
+                        )
+                    )
+                    wait.until(
+                        conditions.element_to_be_clickable(
+                            (
+                                By.XPATH,
+                                '//button[normalize-space(.)="Open study store folder"]',
+                            )
+                        )
+                    )
                     with closing(sqlite3.connect(opened["record"])) as record:
                         identity = record.execute(
                             "select card_id from presentation order by id desc limit 1"

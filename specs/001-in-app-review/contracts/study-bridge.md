@@ -192,6 +192,8 @@ session's finished screen. The completed session remains in the record.
   the attach list.
 - Writes a `store_event` row of kind `copied` with the destination, after the store is
   open again.
+- `StoreCopy.path` is the absolute path of the directory
+  `<directory>/math-flashcards-study-<time>` that the copy made.
 - A directory that does not exist or cannot be written returns `CopyFailed` with the
   cause. The store is open and unchanged afterward.
 - After a copy, `undoable` is false until the next grade.

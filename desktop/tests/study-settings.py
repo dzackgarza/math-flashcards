@@ -174,7 +174,20 @@ def main(artifacts: Path) -> None:
                 page.get_by_label("Workspace folder").fill(str(workspace))
                 page.get_by_role("button", name="Open workspace", exact=True).click()
                 if new_store:
-                    page.get_by_role("button", name="Start new", exact=True).click()
+                    stores = page.get_by_role("dialog", name="Choose a study store")
+                    expect(stores).to_be_visible(timeout=30000)
+                    page.keyboard.press("Escape")
+                    expect(stores).to_have_count(0)
+                    page.get_by_role("button", name="Workspace", exact=True).click()
+                    page.get_by_role("button", name="Study", exact=True).click()
+                    stores.get_by_role("button", name="Start new", exact=True).click()
+                    expect(stores).to_have_count(0)
+                    expect(page.get_by_role("status", name="Study")).to_have_text(
+                        "Study cards ready", timeout=30000
+                    )
+                    expect(
+                        page.get_by_role("region", name="Study session")
+                    ).to_have_count(0)
                 expect(page.get_by_role("status", name="Study")).to_have_text(
                     "Study cards ready", timeout=30000
                 )

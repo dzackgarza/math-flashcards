@@ -283,7 +283,7 @@ class Store:
                 StudyError(kind="CopyFailed", message=str(error))
             ) from error
         self.record.store_event("copied", str(copied))
-        return StoreCopy(path=str(copied))
+        return StoreCopy(path=str(parent))
 
     def backup(self) -> None:
         directory = self.directory / "backups"
