@@ -30,10 +30,13 @@ lint-prose-citations:
 test-push: test
 
 [private]
-test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg") desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
+test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg")
+
+[doc("Run tier 1: the commit checks and one browser scenario for each user story")]
+test-tier1: test-commit desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
 
 [doc("Run the browser scenarios once at a delivery milestone")]
-test-acceptance: test-commit desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
+test-acceptance: test-tier1 desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
 
 [private]
 desktop-browser:
@@ -128,6 +131,7 @@ desktop-test scenario="full": desktop-browser
     environment.setdefault("UV_PYTHON_INSTALL_DIR", subprocess.check_output(["uv", "python", "dir"], text=True).strip())
     environment.setdefault("BUN_INSTALL_CACHE_DIR", subprocess.check_output(["bun", "pm", "cache"], text=True).strip())
     environment.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "ms-playwright"))
+    environment["WAIT_ON_INTERVAL"] = "100"
     environment.setdefault("MESA_SHADER_CACHE_DIR", str(Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "mesa_shader_cache"))
     with evidence("browser-{{scenario}}", Path("desktop/tests/fixtures")) as artifacts, tempfile.TemporaryDirectory(prefix="flashcards-browser-cache-") as directory:
         environment["XDG_CACHE_HOME"] = str(Path(directory) / "cache")
