@@ -3,6 +3,7 @@ import { useHotkeys } from "@mantine/hooks";
 import {
   Alert,
   Button,
+  Group,
   Loader,
   Modal,
   Stack,
@@ -20,6 +21,27 @@ import {
 const numbers = new Intl.NumberFormat(undefined, {
   maximumSignificantDigits: 6,
 });
+const wholeNumbers = new Intl.NumberFormat(undefined, {
+  maximumFractionDigits: 0,
+});
+
+function formatNumber(value: number) {
+  return Number.isInteger(value)
+    ? wholeNumbers.format(value)
+    : numbers.format(value);
+}
+
+function byCodePoints(left: Analysis, right: Analysis) {
+  const a = Array.from(left.title, (character) => character.codePointAt(0)!);
+  const b = Array.from(right.title, (character) => character.codePointAt(0)!);
+  for (let index = 0; index < Math.min(a.length, b.length); index += 1)
+    if (a[index] !== b[index]) return a[index] - b[index];
+  return a.length - b.length;
+}
+
+function failureText(failure: unknown) {
+  return failure instanceof Error ? failure.message : String(failure);
+}
 
 export function Statistics({
   record,
@@ -32,6 +54,7 @@ export function Statistics({
   const [result, setResult] = useState<AnalysisTable | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(true);
+  const [running, setRunning] = useState(false);
   const [selected, setSelected] = useState("");
   const generation = useRef(0);
   useHotkeys(
@@ -51,10 +74,10 @@ export function Statistics({
     let active = true;
     request({ action: "analysis-list" }, analysisListSchema)
       .then((items) => {
-        if (active) setAnalyses(items);
+        if (active) setAnalyses([...items].sort(byCodePoints));
       })
       .catch((failure) => {
-        if (active) setError(String(failure));
+        if (active) setError(failureText(failure));
       })
       .finally(() => {
         if (active) setPending(false);
@@ -70,7 +93,7 @@ export function Statistics({
     setSelected(analysis.name);
     setResult(null);
     setError("");
-    setPending(true);
+    setRunning(true);
     try {
       const table = await request(
         { action: "analysis-run", record, name: analysis.name },
@@ -84,13 +107,14 @@ export function Statistics({
             { action: "analysis-list" },
             analysisListSchema,
           );
-          if (token === generation.current) setAnalyses(items);
+          if (token === generation.current)
+            setAnalyses([...items].sort(byCodePoints));
         }
       } else setResult(table);
     } catch (failure) {
-      if (token === generation.current) setError(String(failure));
+      if (token === generation.current) setError(failureText(failure));
     } finally {
-      if (token === generation.current) setPending(false);
+      if (token === generation.current) setRunning(false);
     }
   }
 
@@ -107,6 +131,7 @@ export function Statistics({
           <Stack key={analysis.name} gap="xs">
             <Button
               variant={selected === analysis.name ? "light" : "default"}
+              disabled={running}
               onClick={() => void run(analysis)}
             >
               {analysis.title}
@@ -119,7 +144,13 @@ export function Statistics({
             )}
           </Stack>
         ))}
-        {pending && <Loader aria-label="Running analysis" />}
+        {pending && <Loader aria-label="Loading analyses" />}
+        {running && (
+          <Group gap="xs">
+            <Loader size="sm" />
+            <Text>Running analysis</Text>
+          </Group>
+        )}
         {error && (
           <Alert color="red" title="Analysis could not run">
             {error}
@@ -136,7 +167,7 @@ export function Statistics({
                       <Table.Th key={index}>
                         {column.name}
                         {column.unit && (
-                          <Text size="xs" c="dimmed">
+                          <Text size="sm" c="dimmed">
                             {column.unit}
                           </Text>
                         )}
@@ -155,7 +186,7 @@ export function Statistics({
                           {cell === null
                             ? "—"
                             : typeof cell === "number"
-                              ? numbers.format(cell)
+                              ? formatNumber(cell)
                               : cell}
                         </Table.Td>
                       ))}
