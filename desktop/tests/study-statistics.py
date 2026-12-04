@@ -4,8 +4,8 @@
 # ///
 """Read Statistics during Study without changing the learning record."""
 
-import math
 import os
+import re
 import sqlite3
 import tempfile
 import time
@@ -16,7 +16,124 @@ import psutil
 from anki.cards_pb2 import FsrsMemoryState
 from anki.collection import Collection
 from evidence import evidence
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Locator, Page, Route, expect, sync_playwright
+
+ANALYSES = {
+    "Calibration": (
+        "Predicted recall and self-graded recall from review grades, grouped in probability bands.",
+        [
+            ("Predicted recall band", None),
+            ("Self-graded reviews", None),
+            ("Mean predicted recall", "probability"),
+            ("Self-graded recall", "proportion"),
+        ],
+    ),
+    "Recall by folder": (
+        "Presentations, self-graded Again share, and reveal time for recall of the cards in each folder and month.",
+        [
+            ("Folder", None),
+            ("Month", "UTC"),
+            ("Presentations", None),
+            ("Self-graded Again share", "proportion"),
+            ("Mean time to reveal", "ms"),
+        ],
+    ),
+}
+
+
+def grouped(digits: str) -> str:
+    return f"{int(digits):,}"
+
+
+def displayed(value: float) -> str:
+    if float(value).is_integer():
+        return grouped(str(int(value)))
+    text = f"{value:.6g}"
+    assert "e" not in text, text
+    whole, _, fraction = text.partition(".")
+    sign = "-" if whole.startswith("-") else ""
+    return f"{sign}{grouped(whole.lstrip('-'))}.{fraction}"
+
+
+def held_run(page: Page, dialog: Locator, title: str) -> None:
+    held: list[Route] = []
+
+    def hold(route: Route) -> None:
+        if route.request.post_data_json["action"] == "analysis-run":
+            held.append(route)
+        else:
+            route.continue_()
+
+    page.route("**/api/request", hold)
+    dialog.get_by_role("button", name=title, exact=True).click()
+    expect(dialog.get_by_text("Running analysis", exact=True)).to_be_visible()
+    for name in ANALYSES:
+        expect(dialog.get_by_role("button", name=name, exact=True)).to_be_disabled()
+    assert len(held) == 1, held
+    held[0].continue_()
+    page.unroute("**/api/request", hold)
+    for name in ANALYSES:
+        expect(dialog.get_by_role("button", name=name, exact=True)).to_be_enabled()
+
+
+def dialog_rows(page: Page, dialog: Locator, record: str) -> None:
+    buttons = dialog.get_by_role("button").filter(
+        has_text=re.compile("^(" + "|".join(map(re.escape, ANALYSES)) + ")$")
+    )
+    expect(buttons).to_have_text(sorted(ANALYSES))
+    for title, (summary, columns) in ANALYSES.items():
+        button = dialog.get_by_role("button", name=title, exact=True)
+        text = dialog.get_by_text(summary, exact=True)
+        expect(text).to_be_visible()
+        assert button.bounding_box()["y"] < text.bounding_box()["y"], title
+        held_run(page, dialog, title)
+        table = dialog.get_by_role("table", name=title, exact=True)
+        expect(table.locator("caption")).to_have_text(title)
+        headings = table.locator("thead th")
+        expect(headings).to_have_count(len(columns))
+        for index, (name, unit) in enumerate(columns):
+            heading = headings.nth(index)
+            expect(heading).to_have_text(name + (unit or ""))
+            if unit is not None:
+                label = heading.get_by_text(unit, exact=True)
+                assert label.evaluate(
+                    "element => getComputedStyle(element).fontSize"
+                ) == page.evaluate(
+                    "() => { const probe = document.createElement('span'); probe.style.fontSize = 'var(--mantine-font-size-sm)'; document.body.append(probe); const value = getComputedStyle(probe).fontSize; probe.remove(); return value; }"
+                ), (title, unit)
+                assert label.evaluate(
+                    "element => getComputedStyle(element).color"
+                ) == page.evaluate(
+                    "() => { const probe = document.createElement('span'); probe.style.color = 'var(--mantine-color-dimmed)'; document.body.append(probe); const value = getComputedStyle(probe).color; probe.remove(); return value; }"
+                ), (title, unit)
+        cells = table.locator("tbody tr").evaluate_all(
+            "rows => rows.map(row => [...row.cells].map(cell => cell.textContent))"
+        )
+        if title == "Calibration":
+            labels = [row[0] for row in cells]
+            assert all(
+                re.fullmatch(r"\d\.\d–\d\.\d", label)
+                for label in labels
+                if label != "Not recorded"
+            ), labels
+            assert labels == sorted(
+                labels, key=lambda label: (label != "Not recorded", label)
+            ), labels
+        else:
+            assert [row[0] for row in cells] == ["Algebra"] * len(cells), cells
+            assert all(re.fullmatch(r"\d{4}-\d{2}", row[1]) for row in cells), cells
+    Path(record).rename(record + ".moved")
+    try:
+        dialog.get_by_role("button", name="Calibration", exact=True).click()
+        alert = dialog.get_by_role("alert")
+        expect(alert).to_contain_text("Analysis could not run")
+        expect(alert).to_contain_text(f"{record}: ")
+        expect(alert).not_to_contain_text("Error")
+        expect(
+            dialog.get_by_role("button", name="Recall by folder", exact=True)
+        ).to_be_enabled()
+    finally:
+        Path(record + ".moved").rename(record)
 
 
 def main(artifacts: Path) -> None:
@@ -118,6 +235,7 @@ def main(artifacts: Path) -> None:
                 page.get_by_role("button", name="Workspace", exact=True).click()
                 page.get_by_role("button", name="Statistics", exact=True).click()
                 dialog = page.get_by_role("dialog", name="Statistics")
+                dialog_rows(page, dialog, opened["record"])
                 catalog = request("analysis-list")
                 for item in catalog:
                     expect(dialog).to_contain_text(item["summary"])
@@ -139,12 +257,7 @@ def main(artifacts: Path) -> None:
                         cells = rows.nth(index).locator("td").all_text_contents()
                         for actual, value in zip(cells, expected, strict=True):
                             if isinstance(value, (float, int)):
-                                assert math.isclose(
-                                    float(actual.replace(",", "")),
-                                    value,
-                                    rel_tol=1e-5,
-                                    abs_tol=1e-5,
-                                ), (actual, value)
+                                assert actual == displayed(value), (actual, value)
                             else:
                                 assert actual == ("—" if value is None else value)
                     with closing(sqlite3.connect(opened["record"])) as record:
@@ -158,7 +271,10 @@ def main(artifacts: Path) -> None:
                 expect(study).to_be_visible()
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 with closing(sqlite3.connect(opened["record"])) as record:
                     assert record.execute(
