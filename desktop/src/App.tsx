@@ -167,18 +167,18 @@ function StudyCounts({
     <span
       className="study-counts"
       aria-label={`Study counts for ${path}`}
-      title={`New: ${counts.new}, Learning: ${counts.learning}, Review: ${counts.review}`}
+      title={`New: ${counts.new}, Learn: ${counts.learning}, Due: ${counts.review}`}
     >
-      <span className="study-count-new">
+      <span className={counts.new ? "count-new" : "count-zero"}>
         <VisuallyHidden>New: </VisuallyHidden>
         {counts.new}{" "}
       </span>
-      <span className="study-count-learning">
-        <VisuallyHidden>Learning: </VisuallyHidden>
+      <span className={counts.learning ? "count-learning" : "count-zero"}>
+        <VisuallyHidden>Learn: </VisuallyHidden>
         {counts.learning}{" "}
       </span>
-      <span className="study-count-review">
-        <VisuallyHidden>Review: </VisuallyHidden>
+      <span className={counts.review ? "count-review" : "count-zero"}>
+        <VisuallyHidden>Due: </VisuallyHidden>
         {counts.review}
       </span>
     </span>
@@ -2935,12 +2935,14 @@ export default function App() {
         </div>
         <Stack gap={4}>
           {studyCounts && (
-            <Group justify="space-between" px="xs" gap="xs">
+            <Stack gap={0} align="flex-end" px="xs">
               <Text size="xs" c="dimmed">
-                New · Learning · Review
+                <span className="count-new">New</span> ·{" "}
+                <span className="count-learning">Learn</span> ·{" "}
+                <span className="count-review">Due</span>
               </Text>
               <StudyCounts path="workspace" counts={studyCounts.counts} />
-            </Group>
+            </Stack>
           )}
           {workspace && (
             <Text size="xs" c="dimmed" px="xs" role="status" aria-label="Study">

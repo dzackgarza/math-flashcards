@@ -231,7 +231,7 @@ def main(artifacts: Path) -> None:
                                 .get_attribute("textContent")
                                 .split()
                             )
-                            == f"New: {remaining} Learning: 0 Review: 0"
+                            == f"New: {remaining} Learn: 0 Due: 0"
                         )
                     )
                     wait.until(
@@ -296,7 +296,10 @@ def main(artifacts: Path) -> None:
                     ).click()
                 wait.until(
                     conditions.visibility_of_element_located(
-                        (By.XPATH, '//*[text()="Congratulations! You have finished this deck for now."]')
+                        (
+                            By.XPATH,
+                            '//*[text()="Congratulations! You have finished this deck for now."]',
+                        )
                     )
                 )
                 assert "study-image" in seen and len(seen) == 12, seen

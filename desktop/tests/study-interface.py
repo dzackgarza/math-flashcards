@@ -49,6 +49,12 @@ DECKS = {
     "Later.md": ["later1", "later2"],
     "Limits.md": ["limnew", "limrev"],
     "Empty.md": [],
+    "Tree/A.md": ["ta"],
+    "Tree/B.md": ["tb"],
+}
+SCHEME_COLOURS = {
+    "light": ("rgb(59, 130, 246)", "rgb(220, 38, 38)", "rgb(22, 163, 74)"),
+    "dark": ("rgb(147, 197, 253)", "rgb(248, 113, 113)", "rgb(34, 197, 94)"),
 }
 FINISHED = "Congratulations! You have finished this deck for now."
 REVIEW_LIMIT = (
@@ -61,7 +67,7 @@ NEW_LIMIT = (
     "you introduce, the higher your short-term review workload will become."
 )
 LONG_LINES = 60
-DIAGRAM = "\\begin{tikzcd}\nA \\arrow[r, \"f\"] & B\n\\end{tikzcd}"
+DIAGRAM = '\\begin{tikzcd}\nA \\arrow[r, "f"] & B\n\\end{tikzcd}'
 IMAGES = (
     "![gone](gone.png)\n\n![undecodable](undecodable.png)\n\n"
     "![odd](figure.xyz)\n\n![malformed](bad%zz.png)"
@@ -103,7 +109,10 @@ def box(locator: Locator) -> FloatRect:
     return rectangle
 
 
-def poll(read: Callable[[], dict[str, float | None]], holds: Callable[[dict[str, float | None]], bool]) -> dict[str, float | None]:
+def poll(
+    read: Callable[[], dict[str, float | None]],
+    holds: Callable[[dict[str, float | None]], bool],
+) -> dict[str, float | None]:
     deadline = time.monotonic() + 3
     observed = read()
     while not holds(observed) and time.monotonic() < deadline:
@@ -186,8 +195,10 @@ class Window:
             has=self.page.get_by_label(f"Study counts for {row}", exact=True)
         ).click(button="right")
         with self.page.expect_response(
-            lambda response: response.url.endswith("/api/request")
-            and response.request.post_data_json["action"] == "study-begin"
+            lambda response: (
+                response.url.endswith("/api/request")
+                and response.request.post_data_json["action"] == "study-begin"
+            )
         ) as begun:
             self.page.get_by_role("menuitem", name="Study", exact=True).click()
         assert begun.value.ok, begun.value.text()
@@ -199,8 +210,10 @@ class Window:
     def grade_by(self, press: Callable[[], None], grade: str) -> None:
         before = len(self.actions("study-answer"))
         with self.page.expect_response(
-            lambda response: response.url.endswith("/api/request")
-            and response.request.post_data_json["action"] == "study-answer",
+            lambda response: (
+                response.url.endswith("/api/request")
+                and response.request.post_data_json["action"] == "study-answer"
+            ),
             timeout=5000,
         ) as answered:
             press()
@@ -297,7 +310,9 @@ def front(window: Window) -> None:
 def revealed(window: Window) -> None:
     shown = window.latest()
     expect(window.study).to_contain_text(f"Answer {shown['card_id']}.")
-    expect(window.study.get_by_text(re.compile(r"^\d+ \+ \d+ \+ \d+$"))).to_have_count(0)
+    expect(window.study.get_by_text(re.compile(r"^\d+ \+ \d+ \+ \d+$"))).to_have_count(
+        0
+    )
     expect(window.button("Good")).to_be_focused()
     widths = []
     styles = []
@@ -354,8 +369,10 @@ def bottom_bar_and_keys(window: Window, artifacts: Path) -> None:
 
     front(window)
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-undo",
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-undo"
+        ),
         timeout=5000,
     ) as undone:
         window.page.keyboard.press("u")
@@ -405,7 +422,9 @@ STYLE_TOKENS = """() => {
   probe.remove();
   return tokens;
 }"""
-TEXT_STYLE = "element => [getComputedStyle(element).fontSize, getComputedStyle(element).color]"
+TEXT_STYLE = (
+    "element => [getComputedStyle(element).fontSize, getComputedStyle(element).color]"
+)
 
 
 class Held:
@@ -506,8 +525,10 @@ def loading_diagram(window: Window, artifacts: Path) -> None:
     expect(window.study.get_by_text("Loading diagram…", exact=True)).to_be_visible()
     window.screenshot(artifacts, "loading-diagram")
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "render-diagram",
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "render-diagram"
+        ),
         timeout=0,
     ):
         held.release()
@@ -523,15 +544,19 @@ def opening(window: Window, artifacts: Path) -> None:
     held.wait()
     progress = window.page.get_by_text("Opening Study", exact=True)
     expect(progress).to_be_visible()
-    expect(window.page.get_by_role("heading", name="Study", exact=True)).to_have_count(0)
+    expect(window.page.get_by_role("heading", name="Study", exact=True)).to_have_count(
+        0
+    )
     expect(window.page.get_by_role("button", name="Show Answer")).to_have_count(0)
     window.screenshot(artifacts, "opening")
     for key in ("Escape", "o", "Space"):
         window.page.keyboard.press(key)
     expect(window.page.get_by_role("dialog", name="Study settings")).to_have_count(0)
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-begin"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-begin"
+        )
     ):
         held.release()
     expect(progress).to_have_count(0)
@@ -558,8 +583,10 @@ def editing_from_study(window: Window, artifacts: Path) -> None:
     expect(returning(window)).to_be_visible()
     window.screenshot(artifacts, "editing-from-study")
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-next"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-next"
+        )
     ):
         returning(window).click()
     expect(window.button("Show Answer")).to_be_focused()
@@ -575,8 +602,10 @@ def editing_from_study(window: Window, artifacts: Path) -> None:
     window.page.get_by_role("button", name="Delete card", exact=True).click()
     window.page.get_by_role("button", name="Delete", exact=True).click()
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-next"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-next"
+        )
     ):
         returning(window).click()
     expect(window.button("Show Answer")).to_be_focused()
@@ -589,14 +618,20 @@ def editing_from_study(window: Window, artifacts: Path) -> None:
     expect(returning(window)).to_be_visible()
     deck = window.workspace / "Edit.md"
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-sync",
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-sync"
+        ),
         timeout=10000,
     ):
-        deck.write_text(deck.read_text().replace(f'"{renamed}"', f'"{renamed}-renamed"'))
+        deck.write_text(
+            deck.read_text().replace(f'"{renamed}"', f'"{renamed}-renamed"')
+        )
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-next"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-next"
+        )
     ):
         returning(window).click()
     expect(window.button("Show Answer")).to_be_focused()
@@ -608,7 +643,9 @@ def editing_from_study(window: Window, artifacts: Path) -> None:
     expect(returning(window)).to_be_visible()
     tree_row(window, "Other.md").click()
     expect(returning(window)).to_have_count(0)
-    expect(window.page.locator(".card-row-label").filter(has_text="Recall o1.")).to_be_visible()
+    expect(
+        window.page.locator(".card-row-label").filter(has_text="Recall o1.")
+    ).to_be_visible()
     assert ended(window, session) == [("left",)]
 
 
@@ -617,7 +654,9 @@ def selection_leaves(window: Window) -> None:
     session = window.session()
     tree_row(window, "Other.md").click()
     expect(window.study).to_have_count(0)
-    expect(window.page.locator(".card-row-label").filter(has_text="Recall o1.")).to_be_visible()
+    expect(
+        window.page.locator(".card-row-label").filter(has_text="Recall o1.")
+    ).to_be_visible()
     assert ended(window, session) == [("left",)]
 
     window.begin("Faces.md")
@@ -629,15 +668,15 @@ def selection_leaves(window: Window) -> None:
         window.page.get_by_placeholder("Search decks, cards, and commands")
     ).to_be_focused()
     window.page.keyboard.type("Other")
-    window.page.locator("[data-action]").filter(
-        has_text=re.compile(r"^Other$")
-    ).click()
+    window.page.locator("[data-action]").filter(has_text=re.compile(r"^Other$")).click()
     expect(window.study).to_have_count(0)
     assert ended(window, session) == [("left",)]
 
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-end"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-end"
+        )
     ):
         window.begin("Done.md")
     session = window.session()
@@ -660,8 +699,10 @@ def grade_in_flight(window: Window) -> None:
     for key in ("1", "Escape", "e", "u", "o"):
         window.page.keyboard.press(key)
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-answer"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-answer"
+        )
     ):
         held.release()
     assert len(held.routes) == 1, held.routes
@@ -748,8 +789,10 @@ def undo_messages(window: Window, artifacts: Path) -> None:
     window.begin("Undo.md")
     expect(undo).to_be_enabled()
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-undo"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-undo"
+        )
     ) as undone:
         window.page.keyboard.press("u")
     assert undone.value.ok, undone.value.text()
@@ -779,8 +822,10 @@ def undo_messages(window: Window, artifacts: Path) -> None:
     expect(undo).to_be_enabled()
     deck = window.workspace / "Undo.md"
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-sync",
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-sync"
+        ),
         timeout=10000,
     ):
         deck.write_text(deck.read_text().replace("Answer u4.", "Answer u4, revised."))
@@ -813,16 +858,22 @@ def leech_message(window: Window, artifacts: Path) -> None:
 
 
 def finished_lines(window: Window) -> list[str]:
-    expect(window.study.get_by_role("heading", name=FINISHED, exact=True)).to_be_visible()
+    expect(
+        window.study.get_by_role("heading", name=FINISHED, exact=True)
+    ).to_be_visible()
     text = window.study.locator(".study-card-area").inner_text()
     return [line.strip() for line in text.split("\n") if line.strip()]
 
 
 def studied(line: str) -> bool:
     shown = line.replace("\u2068", "").replace("\u2069", "")
-    return re.fullmatch(
-        r"Studied \d+ cards? in [\d.]+ (seconds?|minutes?) today \([\d.]+s/card\)", shown
-    ) is not None
+    return (
+        re.fullmatch(
+            r"Studied \d+ cards? in [\d.]+ (seconds?|minutes?) today \([\d.]+s/card\)",
+            shown,
+        )
+        is not None
+    )
 
 
 def limits(window: Window, new: str, reviews: str) -> None:
@@ -859,8 +910,10 @@ def finished_content(window: Window, store: Path, artifacts: Path) -> None:
     collection.update_card(card)
     collection.close()
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-finished"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-finished"
+        )
     ):
         window.page.clock.fast_forward("01:00")
     expect(window.study.get_by_text("Recall later1.", exact=True)).to_be_visible()
@@ -894,6 +947,93 @@ def finished_content(window: Window, store: Path, artifacts: Path) -> None:
     expect(window.study).to_have_count(0)
 
 
+def tree_counts(window: Window, path: str) -> Locator:
+    return window.page.get_by_label(f"Study counts for {path}", exact=True)
+
+
+def colour(locator: Locator) -> str:
+    return locator.evaluate("element => getComputedStyle(element).color")
+
+
+def dimmed(window: Window) -> str:
+    return window.page.evaluate(
+        """() => {
+            const probe = document.createElement("span");
+            probe.style.color = "var(--mantine-color-dimmed)";
+            document.body.append(probe);
+            const value = getComputedStyle(probe).color;
+            probe.remove();
+            return value;
+        }"""
+    )
+
+
+def deck_tree_counts(window: Window, store: Path, artifacts: Path) -> None:
+    legend = window.page.get_by_text("New · Learn · Due", exact=True)
+    expect(legend).to_be_visible()
+    total = tree_counts(window, "workspace")
+    assert box(legend)["y"] + box(legend)["height"] <= box(total)["y"], (
+        box(legend),
+        box(total),
+    )
+    stop_host()
+    collection = Collection(str(store / "collection.anki2"))
+    day, introduced = collection.decks.by_name("Workspace")["newToday"]
+    assert day == collection.sched.today, (day, collection.sched.today)
+    collection.close()
+    window.begin("Tree")
+    window.button("Study settings").click()
+    dialog = window.page.get_by_role("dialog", name="Study settings")
+    new = dialog.get_by_label("New cards per day", exact=True).input_value()
+    reviews = dialog.get_by_label("Reviews per day", exact=True).input_value()
+    window.page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    limits(window, str(introduced + 1), reviews)
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+    tree_row(window, "Tree").click()
+    tree_row(window, "Course").click()
+    for path in ("Tree/A.md", "Tree/B.md", "Tree"):
+        expect(tree_counts(window, path)).to_have_text("New: 1 Learn: 0 Due: 0")
+    expect(tree_counts(window, "Course/Learning.md")).to_have_text(
+        "New: 0 Learn: 1 Due: 0"
+    )
+    expect(tree_counts(window, "Course/Review.md")).to_have_text(
+        "New: 0 Learn: 0 Due: 1"
+    )
+    expect(total.locator(":scope > span").first).to_have_text("New: 1 ")
+    window.screenshot(artifacts, "deck-tree-counts")
+    for scheme, colours in SCHEME_COLOURS.items():
+        window.page.evaluate(
+            "scheme => document.documentElement.setAttribute('data-mantine-color-scheme', scheme)",
+            scheme,
+        )
+        for name, expected in zip(("New", "Learn", "Due"), colours, strict=True):
+            assert colour(legend.get_by_text(name, exact=True)) == expected, (
+                scheme,
+                name,
+            )
+        shown = (
+            tree_counts(window, "Tree").locator(":scope > span").nth(0),
+            tree_counts(window, "Course/Learning.md").locator(":scope > span").nth(1),
+            tree_counts(window, "Course/Review.md").locator(":scope > span").nth(2),
+        )
+        for count, expected in zip(shown, colours, strict=True):
+            assert colour(count) == expected, (scheme, count)
+        zero = tree_counts(window, "Tree").locator(":scope > span").nth(1)
+        assert colour(zero) == dimmed(window), (scheme, colour(zero), dimmed(window))
+    window.page.evaluate(
+        "() => document.documentElement.setAttribute('data-mantine-color-scheme', 'light')"
+    )
+    tree_row(window, "Tree").click()
+    tree_row(window, "Course").click()
+    expect(tree_counts(window, "Tree/A.md")).to_have_count(0)
+    window.begin("Tree")
+    limits(window, new, reviews)
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+
+
 def context_menu_keys(window: Window) -> None:
     row = tree_row(window, "Faces.md").locator("xpath=..")
     row.focus()
@@ -915,7 +1055,9 @@ def entry_controls(window: Window, workspace: Path) -> None:
     window.page.keyboard.press("Control+K")
     for name in ("Study", "Statistics", "Compile diagrams"):
         expect(
-            window.page.locator("[data-action]").filter(has_text=re.compile(rf"^{name}$"))
+            window.page.locator("[data-action]").filter(
+                has_text=re.compile(rf"^{name}$")
+            )
         ).to_have_count(1)
     window.page.keyboard.press("Escape")
     tree_row(window, "Faces.md").click(button="right")
@@ -924,7 +1066,9 @@ def entry_controls(window: Window, workspace: Path) -> None:
 
     held = Held(window.page, "study-sync")
     source = (workspace / "Other.md").read_text()
-    (workspace / "Other.md").write_text(source.replace("Answer o1.", "Answer o1, revised."))
+    (workspace / "Other.md").write_text(
+        source.replace("Answer o1.", "Answer o1, revised.")
+    )
     held.wait()
     expect(window.page.get_by_role("status", name="Study")).to_contain_text(
         "Preparing study cards"
@@ -938,7 +1082,9 @@ def entry_controls(window: Window, workspace: Path) -> None:
     ).to_be_disabled()
     window.page.keyboard.press("Escape")
     tree_row(window, "Faces.md").click(button="right")
-    expect(window.page.get_by_role("menuitem", name="Study", exact=True)).to_be_disabled()
+    expect(
+        window.page.get_by_role("menuitem", name="Study", exact=True)
+    ).to_be_disabled()
     window.page.keyboard.press("Escape")
     held.release()
     expect(window.page.get_by_role("status", name="Study")).to_have_text(
@@ -949,7 +1095,9 @@ def entry_controls(window: Window, workspace: Path) -> None:
 def session_controls(window: Window) -> None:
     window.begin("Faces.md")
     tree_row(window, "Other.md").click(button="right")
-    expect(window.page.get_by_role("menuitem", name="Study", exact=True)).to_be_disabled()
+    expect(
+        window.page.get_by_role("menuitem", name="Study", exact=True)
+    ).to_be_disabled()
     window.page.keyboard.press("Escape")
     window.page.get_by_role("button", name="Workspace", exact=True).click()
     before = len(window.responses)
@@ -1004,7 +1152,9 @@ def unreadable_store(window: Window, artifacts: Path) -> None:
     )
     expect(study).to_be_enabled()
     study.click()
-    expect(window.page.get_by_role("alert").filter(has_text="Action failed")).to_be_visible()
+    expect(
+        window.page.get_by_role("alert").filter(has_text="Action failed")
+    ).to_be_visible()
     expect(window.study).to_have_count(0)
     expect(window.page.locator(".editor-column")).to_be_visible()
     window.screenshot(artifacts, "opening-failed")
@@ -1019,21 +1169,30 @@ def core_stops_during_edit(window: Window, workspace: Path, artifacts: Path) -> 
     back.click()
     window.page.keyboard.press("End")
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "save"
-        and "Edited after the core stopped." in response.request.post_data_json["source"]
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "save"
+            and "Edited after the core stopped."
+            in response.request.post_data_json["source"]
+        )
     ):
         window.page.keyboard.type(" Edited after the core stopped.")
     assert "Edited after the core stopped." in (workspace / "Faces.md").read_text()
     with window.page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json["action"] == "study-next"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-next"
+        )
     ):
         returning(window).click()
-    expect(window.study.get_by_text("Study could not continue", exact=True)).to_be_visible()
+    expect(
+        window.study.get_by_text("Study could not continue", exact=True)
+    ).to_be_visible()
     expect(window.study.locator(".side-editor")).to_have_count(0)
     expect(window.study.get_by_text(re.compile(r"^Learning record: "))).to_have_count(0)
-    expect(window.study.get_by_role("heading", name="Study", exact=True)).to_be_visible()
+    expect(
+        window.study.get_by_role("heading", name="Study", exact=True)
+    ).to_be_visible()
     for button in window.study.get_by_role("button").all():
         if button.inner_text().startswith("Return to editor"):
             expect(button).to_be_enabled()
@@ -1090,8 +1249,10 @@ def long_card(window: Window, artifacts: Path) -> None:
     expect(rule).to_be_visible()
     placed = poll(
         lambda: rule.evaluate(CARD_AREA_PROBE),
-        lambda observed: observed["area"] is not None
-        and abs(observed["rule"] - observed["area"]) <= 2,
+        lambda observed: (
+            observed["area"] is not None
+            and abs(observed["rule"] - observed["area"]) <= 2
+        ),
     )
     assert placed["area"] is not None and abs(placed["rule"] - placed["area"]) <= 2, (
         placed
@@ -1127,17 +1288,23 @@ def stopped_core(window: Window, api: APIRequestContext, artifacts: Path) -> Non
 def main(artifacts: Path) -> None:
     with (
         tempfile.TemporaryDirectory(prefix="flashcards-study-interface-") as directory,
-        tempfile.TemporaryDirectory(prefix="flashcards-study-interface-other-") as elsewhere,
+        tempfile.TemporaryDirectory(
+            prefix="flashcards-study-interface-other-"
+        ) as elsewhere,
     ):
         workspace = Path(directory)
         other = Path(elsewhere)
-        (other / "Elsewhere.md").write_text(card_markdown("x1", "Recall x1.", "Answer x1."))
+        (other / "Elsewhere.md").write_text(
+            card_markdown("x1", "Recall x1.", "Answer x1.")
+        )
         for path, identities in DECKS.items():
             target = workspace / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(
                 "".join(
-                    card_markdown(identity, f"Recall {identity}.", f"Answer {identity}.")
+                    card_markdown(
+                        identity, f"Recall {identity}.", f"Answer {identity}."
+                    )
                     for identity in identities
                 )
             )
@@ -1151,7 +1318,9 @@ def main(artifacts: Path) -> None:
         (workspace / "Long.md").write_text(
             card_markdown(
                 "long",
-                "\n\n".join(f"Long front line {line}." for line in range(1, LONG_LINES)),
+                "\n\n".join(
+                    f"Long front line {line}." for line in range(1, LONG_LINES)
+                ),
                 "\n\n".join(f"Long back line {line}." for line in range(1, LONG_LINES)),
             )
         )
@@ -1221,6 +1390,7 @@ def main(artifacts: Path) -> None:
 
             window = Window(playwright, workspace, opened["record"])
             try:
+                deck_tree_counts(window, Path(opened["store"]), artifacts)
                 bottom_bar_and_keys(window, artifacts)
                 top_bar_and_card_area(window, artifacts)
                 loading_diagram(window, artifacts)
