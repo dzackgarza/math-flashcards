@@ -31,8 +31,6 @@ from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-# The bundled modules import the runtime's packages, so they load inside the
-# check that names an incomplete runtime.
 try:
     from analysis import Analysis, AnalysisError, AnalysisTable, list_analyses
     from analysis import run as run_analysis
@@ -285,8 +283,6 @@ class DiagramSource(BaseModel):
 
 class CompileDiagramsInput(Input):
     action: Literal["compile-diagrams"]
-    # Diagrams that a view shows but no saved deck holds, such as the TikZ-cd
-    # that Quiver's importer gives for a legacy Quiver link.
     shown: list[DiagramSource] = Field(default_factory=list)
 
 
@@ -363,7 +359,6 @@ class RenderedDeck(BaseModel):
 class RenderedDiagram(BaseModel):
     path: str
     source: str
-    # None: the diagram job has not compiled this source yet.
     svg: str | None
 
 
@@ -379,7 +374,6 @@ class CompiledDiagram(BaseModel):
 
 
 class DiagramsCompiled(BaseModel):
-    # Every cached diagram of the workspace, so a viewer shows it at once.
     diagrams: list[CompiledDiagram]
     failures: list[DiagramFailure]
 
@@ -614,8 +608,6 @@ class Workspace(BaseModel):
     root: str
     decks: list[Summary]
     macros: dict[str, MacroDefinition]
-    # The script that defines registerStmaryrd, MathJax's TeX package for
-    # stmaryrd's \llbracket and \rrbracket.
     stmaryrd: str
 
 
@@ -661,8 +653,6 @@ def deck_path(root: Path, value: str) -> Path:
 
 def deck_paths(root: Path) -> list[Path]:
     paths: list[Path] = []
-    # Path.walk supports pruning generated output before descending into it.
-    # https://docs.python.org/3/library/pathlib.html#pathlib.Path.walk
     for directory, folders, files in root.walk():
         if directory == root:
             folders[:] = [name for name in folders if name != "apkg"]
@@ -715,10 +705,8 @@ def derived_database() -> Iterator[sqlite3.Connection]:
     directory = user_cache_path("math-flashcards")
     directory.mkdir(parents=True, exist_ok=True)
     with (
-        FileLock(directory / "derived.lock", timeout=0.1),
-        closing(
-            sqlite3.connect(directory / "derived.sqlite3", timeout=0.1)
-        ) as connection,
+        FileLock(directory / "derived.lock"),
+        closing(sqlite3.connect(directory / "derived.sqlite3")) as connection,
         connection,
     ):
         connection.execute(
@@ -1038,8 +1026,6 @@ def active_asset_version() -> AssetVersion:
 
 @cache
 def pandoc_digest() -> str:
-    # Each bridge process handles one request; its decks share the same Pandoc.
-    # https://docs.python.org/3/library/functools.html#functools.cache
     return digest(
         subprocess.run(["pandoc", "--version"], check=True, capture_output=True).stdout
     )
@@ -1099,12 +1085,8 @@ def render_tikzcd_svg(source: str, path: Path, cache_only: bool = False) -> str 
     tex_cache = user_cache_path("math-flashcards") / "texmf"
     tex_cache.mkdir(parents=True, exist_ok=True)
     env = os.environ | {
-        # Lua's version-specific module path takes precedence over LUA_PATH.
-        # https://www.lua.org/manual/5.4/manual.html#pdf-package.path
         "LUA_PATH_5_4": str(TIKZ_ASSETS / "?.lua") + ";;",
         "LUA_PATH": str(TIKZ_ASSETS / "?.lua") + ";;",
-        # TeX Live's per-user runtime data is disposable derived state.
-        # https://tug.org/texlive/doc/texlive-en/texlive-en.html
         "TEXMFVAR": str(tex_cache),
         "TEXMFCACHE": str(tex_cache),
         "FIGURE_STYLES_DIR": str(TIKZ_ASSETS / "styles"),
@@ -1115,7 +1097,6 @@ def render_tikzcd_svg(source: str, path: Path, cache_only: bool = False) -> str 
         "TIKZ_RENDER_CONTEXT_HASH": identity,
     }
     if cache_only:
-        # The filter returns a cached figure or reports a miss without a compile.
         env["TIKZ_CACHE_ONLY"] = "1"
 
     process = subprocess.run(
@@ -1153,11 +1134,7 @@ def render_diagrams(source: str, path: Path) -> tuple[str, str]:
     """Prepare the temporary Pandoc/Anki input without modifying authored text."""
     if not TIKZ_ENVIRONMENT.search(source):
         return "markdown", source
-    # Work on Pandoc's actual RawBlock nodes: a code fence illustrating
-    # TikZ-cd, or a quotation containing it, must not become a diagram.
     parsed = subprocess.run(
-        # The diagram text must stay as authored: it is the cache key.
-        # https://pandoc.org/MANUAL.html#option--preserve-tabs
         ["pandoc", "-f", "markdown", "-t", "json", "--preserve-tabs"],
         input=source,
         text=True,
@@ -1219,8 +1196,6 @@ def compile_diagrams(
         if not TIKZ_ENVIRONMENT.search(source):
             continue
         parsed = subprocess.run(
-            # The diagram text must stay as authored: it is the cache key.
-            # https://pandoc.org/MANUAL.html#option--preserve-tabs
             ["pandoc", "-f", "markdown", "-t", "json", "--preserve-tabs"],
             input=source,
             text=True,
@@ -1247,8 +1222,6 @@ def compile_diagrams(
 
 @cache
 def environment_identity() -> str:
-    # Installed distribution metadata supplies producer versions and VCS identities:
-    # https://docs.python.org/3/library/importlib.metadata.html
     from importlib.metadata import distributions
 
     packages: dict[str, tuple[str, str | None]] = {}
@@ -1278,9 +1251,6 @@ def input_hashes(path: Path, media: list[Path], assets: AssetSet) -> dict[str, s
 
 
 def has_cards(path: Path) -> bool:
-    # A card side is a `.front` or `.back` div, so a deck without either class
-    # has no cards; a lone side goes to the exporter, which rejects it. Listing
-    # runs this per deck, so it reads text instead of running Pandoc.
     source = path.read_text(encoding="utf-8")
     return ".front" in source or ".back" in source
 
@@ -1361,8 +1331,6 @@ def sync(path: Path, output: Path, assets: AssetSet) -> Verification:
 
 @contextmanager
 def render(path: Path, source: str, scratch: Path) -> Iterator[RenderedDeck]:
-    # Pandoc owns card parsing: https://pandoc.org/lua-filters.html
-    # Keeping the input beside its deck preserves the exporter's image resolution.
     format, prepared = render_diagrams(source, path)
     with tempfile.NamedTemporaryFile(
         mode="w",
@@ -1515,8 +1483,6 @@ def publish_changes(root: Path, changes: list[Change]) -> Organized:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 validate(root, path, change.source)
             originals[path] = original
-        # Stage every file before publishing; restore published files on failure.
-        # tempfile + atomic replace: https://docs.python.org/3/library/tempfile.html
         with tempfile.TemporaryDirectory(
             prefix=".flashcards-organize-", dir=root
         ) as directory:
@@ -1542,7 +1508,6 @@ def publish_changes(root: Path, changes: list[Change]) -> Organized:
                     raise ValueError("A deck changed during organization. Reload it.")
             published: list[Path] = []
             try:
-                # Destinations precede sources; a process interruption retains card content.
                 for change, path in zip(changes, paths, strict=True):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     if change.source is None:
@@ -1557,7 +1522,6 @@ def publish_changes(root: Path, changes: list[Change]) -> Organized:
                     else:
                         send2trash(path)
                 raise
-        # A removed deck's package and build record describe a deck that no longer exists.
         for change, path in zip(changes, paths, strict=True):
             if change.source is None:
                 remove_package(root, path)
@@ -1627,7 +1591,7 @@ def dispatch(
     if isinstance(request, RebuildCacheInput):
         directory = user_cache_path("math-flashcards")
         directory.mkdir(parents=True, exist_ok=True)
-        with FileLock(directory / "derived.lock", timeout=0.1):
+        with FileLock(directory / "derived.lock"):
             for name in (
                 "derived.sqlite3",
                 "derived.sqlite3-wal",
@@ -1654,8 +1618,6 @@ def dispatch(
             ],
         )
     if isinstance(request, SourcesInput | ChecksInput):
-        # Resolve the complete batch before reading anything. A path outside
-        # the workspace rejects the request, including symlink escapes.
         paths = [deck_path(root, name) for name in request.paths]
         sources: list[SourceResult | PathFailure] = []
         checks: list[PackageResult | PathFailure] = []
