@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1340, in <module>
+    ungraded_ends(artifacts)
+    ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1317, in ungraded_ends
+    ends = ended(record_path, 3)
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1253, in ended
+    rows = record.execute(
+           ~~~~~~~~~~~~~~^
+        "select presentation, back_shown, reveal_ms, unfocused_ms from presentation_end order by id"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).fetchall()
+    ^
+sqlite3.OperationalError: no such table: presentation_end
