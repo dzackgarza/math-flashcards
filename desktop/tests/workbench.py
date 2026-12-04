@@ -254,6 +254,9 @@ def main() -> None:
                 page.get_by_role("button", name="Refresh workspace", exact=True)
             ).to_be_enabled(timeout=30000)
             initial_tree_seconds = time.monotonic() - launched
+            expect(page.get_by_role("status", name="Study")).to_have_text(
+                re.compile("^(Preparing study cards|Study cards ready)"), timeout=30000
+            )
             page.screenshot(path=str(artifacts / "empty.png"))
             page.get_by_label("Workspace folder").fill(str(root))
             workspace_started = time.monotonic()
@@ -263,7 +266,13 @@ def main() -> None:
             ).to_have_text(root.name, timeout=30000)
             tree_seconds = time.monotonic() - workspace_started
             chooser = page.get_by_role("dialog", name="Choose a study store")
-            chooser.get_by_role("button", name="Start new", exact=True).click()
+            with page.expect_response(
+                lambda response: (
+                    response.url.endswith("/api/request")
+                    and response.request.post_data_json["action"] == "study-attach"
+                )
+            ):
+                chooser.get_by_role("button", name="Start new", exact=True).click()
             expect(chooser).to_have_count(0)
             page.get_by_text("Analysis", exact=True).click()
             selected = time.monotonic()
