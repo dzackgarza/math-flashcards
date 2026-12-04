@@ -144,7 +144,7 @@ export async function syncSavedStudy(
     const batch = paths.length
       ? await request(
           {
-            action: "sources",
+            action: "saved-sources",
             workspace,
             generation,
             paths: paths.slice(offset, offset + 8),

@@ -124,6 +124,7 @@ desktop-test scenario="full": desktop-browser
     environment.setdefault("UV_PYTHON_INSTALL_DIR", subprocess.check_output(["uv", "python", "dir"], text=True).strip())
     environment.setdefault("BUN_INSTALL_CACHE_DIR", subprocess.check_output(["bun", "pm", "cache"], text=True).strip())
     environment.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "ms-playwright"))
+    environment.setdefault("MESA_SHADER_CACHE_DIR", str(Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "mesa_shader_cache"))
     with evidence("browser-{{scenario}}", Path("desktop/tests/fixtures")) as artifacts, tempfile.TemporaryDirectory(prefix="flashcards-browser-cache-") as directory:
         environment["XDG_CACHE_HOME"] = str(Path(directory) / "cache")
         environment["XDG_DATA_HOME"] = str(Path(directory) / "data")

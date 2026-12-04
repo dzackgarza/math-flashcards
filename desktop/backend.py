@@ -143,7 +143,7 @@ class BatchInput(DiscoveryInput):
 
 
 class SourcesInput(BatchInput):
-    action: Literal["sources"]
+    action: Literal["sources", "saved-sources"]
 
 
 class ChecksInput(BatchInput):

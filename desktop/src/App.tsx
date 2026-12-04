@@ -9,6 +9,7 @@ import {
   type MouseEvent,
 } from "react";
 import { z } from "zod";
+import { notifications } from "@mantine/notifications";
 import {
   ActionIcon,
   Alert,
@@ -1245,6 +1246,8 @@ export default function App() {
     const updated = { ...active, next, ended, undoReason };
     studyCurrent.current = updated;
     setStudy(updated);
+    if (next.leech)
+      notifications.show({ message: "Card was a leech.", autoClose: 3000 });
     setStudyCounts(
       await request({ action: "study-counts", workspace }, deckCountsSchema),
     );
@@ -1315,7 +1318,9 @@ export default function App() {
       { action: "study-undo", workspace, session: active.session },
       studyNextSchema,
     );
-    if (studyCurrent.current === active) await updateStudy(next);
+    if (studyCurrent.current !== active) return;
+    await updateStudy(next);
+    notifications.show({ message: "Answer Card undone", autoClose: 3000 });
   }
 
   async function editStudy() {

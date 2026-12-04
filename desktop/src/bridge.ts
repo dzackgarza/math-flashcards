@@ -32,7 +32,7 @@ export const discoveryRequestSchema = z.discriminatedUnion("action", [
     workspace: z.string(),
     generation: generationSchema,
   }),
-  batchSchema.extend({ action: z.literal("sources") }),
+  batchSchema.extend({ action: z.enum(["sources", "saved-sources"]) }),
   batchSchema.extend({ action: z.literal("checks"), assets: digestSchema }),
   batchSchema.extend({
     action: z.literal("cached-checks"),
