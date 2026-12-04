@@ -51,9 +51,10 @@ authored Markdown workspace remains the source for future edits.
 Opening a store and closing the app request an Anki backup. Anki decides whether
 the collection changed and whether its backup interval has elapsed. Each package
 in `backups/backup-<local time>.colpkg` has a matching `.sqlite3` learning-record
-snapshot made through SQLite's online backup API. The snapshot includes the
-`backed-up` event. Anki controls package retention; the matching record snapshot
-stays until that package is removed.
+snapshot made through SQLite's online backup API. The snapshot uses a rollback
+journal, so it is one file and a reader leaves no write-ahead log beside it. The
+snapshot includes the `backed-up` event. Anki controls package retention; when Anki
+removes a package, the app moves its record snapshot to the system trash.
 
 These pairs are in the same data directory as the live store. Use **Save a copy**
 to retain the complete store, including media, on another disk or in a folder
