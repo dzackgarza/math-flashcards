@@ -163,7 +163,7 @@ def main(artifacts: Path) -> None:
                 page.get_by_role("button", name="Show answer", exact=False).click()
                 page.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    page.get_by_role("heading", name="Study complete for now")
+                    page.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
             finally:
                 (artifacts / "fit-window.txt").write_text(
@@ -173,8 +173,6 @@ def main(artifacts: Path) -> None:
             stop_host()
             collection = Collection(str(Path(opened["store"]) / "collection.anki2"))
             try:
-                # The legacy JSON preset prints shorter decimals for protobuf
-                # float32 fields; compare in Anki's declared numeric type.
                 stored = collection.decks.get_config(DeckConfigId(1))["fsrsParams6"]
                 assert (
                     list(ComputeFsrsParamsResponse(params=stored).params)

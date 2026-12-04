@@ -88,7 +88,7 @@ def main(artifacts: Path) -> None:
                     study.get_by_role("button", name="Show answer", exact=False).click()
                     study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 with closing(sqlite3.connect(opened["record"])) as record:
                     assert record.execute(
@@ -254,7 +254,7 @@ def main(artifacts: Path) -> None:
                     limited["new_limit_reached"],
                 ) == (0, True, True), limited
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 settings("0", "5", "0.98")
                 expect(study.get_by_label("Remaining cards")).to_have_text(
@@ -264,7 +264,7 @@ def main(artifacts: Path) -> None:
                     study.get_by_role("button", name="Show answer", exact=False).click()
                     study.get_by_role("button", name="Good", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 with closing(sqlite3.connect(opened["record"])) as record:
                     reviews = record.execute(

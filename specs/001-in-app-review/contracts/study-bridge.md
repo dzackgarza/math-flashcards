@@ -33,6 +33,7 @@ Every request has `action` and `workspace`. Unknown fields are rejected.
 | `study-sync` | `assets: Digest`, `decks: StudyDeck[]` (at most 8), `paths: DeckPath[]` (complete workspace inventory) | `SyncResult` | Scheduling identities, decks, tags | `card_change`, `content`, `media` |
 | `study-counts` | | `DeckCounts` | No | No |
 | `study-begin` | `scope: Scope` | `{ session: SessionId, next: StudyNext }` | No | `session`; `presentation` |
+| `study-finished` | `scope: Scope` | `Finished`, or `{ state: "Ready" }` when the scope has a card to offer | No | No |
 | `study-next` | `session: SessionId` | `StudyNext` | No | `presentation` |
 | `study-answer` | `session: SessionId`, `presentation: PresentationId`, `grade: Grade`, `timing: Timing` | `StudyNext` for the card after the grade | Grade | `response`; `presentation` |
 | `study-undo` | `session: SessionId` | `StudyNext` for the restored card; `StaleCard` exactly when `undoable` is false | Undo | `undo`; `presentation` |
@@ -118,6 +119,9 @@ No action updates or deletes a row of the learning record.
   `Finished`. An unknown folder or deck returns `UnknownScope`.
 - `study-next` returns the card at the top of Anki's queue for the session's scope, or
   `Finished`.
+- `study-finished` reads the finished content of a scope again, as Anki's congrats page
+  does every 60 seconds. It writes no row; when the scope has a card to offer it returns
+  `Ready`, and the window begins a new session on that scope.
 - Each returned card is one new `presentation` row, written before the response. The row
   holds every field of FR-028 that exists before a grade. A card that is fetched again is
   a new presentation; the earlier row stays with no response.

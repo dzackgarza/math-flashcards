@@ -45,9 +45,6 @@ def main(artifacts: Path) -> None:
             record_path = Path(response.json()["record"])
             browser = playwright.chromium.launch(headless=False)
             page = browser.new_page()
-            # Clock virtualizes performance.now and Event.timeStamp together.
-            # It changes browser elapsed time, not Anki's backend wall clock:
-            # https://playwright.dev/python/docs/clock
             page.clock.install(time="2030-01-01T00:00:00Z")
             try:
                 page.goto("http://127.0.0.1:1420")
@@ -101,7 +98,6 @@ def main(artifacts: Path) -> None:
                 assert editor_view[:2] == ("focus", "Timing/Checks.md"), editor_view
                 assert abs(editor_view[2] - 2000) <= 100, editor_view
                 assert abs(editor_view[3] - 1000) <= 100, editor_view
-                # Keep an actual read-only transaction open throughout the grades.
                 with closing(
                     sqlite3.connect(f"file:{record_path}?mode=ro", uri=True)
                 ) as reader:
@@ -164,7 +160,7 @@ def main(artifacts: Path) -> None:
                         page.clock.run_for(16)
                     page.clock.resume()
                     expect(
-                        study.get_by_role("heading", name="Study complete for now")
+                        study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                     ).to_be_visible()
                     assert seen == set(faces)
                     with closing(sqlite3.connect(record_path)) as record:

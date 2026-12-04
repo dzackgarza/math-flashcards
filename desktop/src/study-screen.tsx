@@ -378,6 +378,22 @@ function StudySettings({
   );
 }
 
+function nextLearning(seconds: number | null, later: number) {
+  if (seconds === null || seconds >= 86400) return "";
+  const [size, one, many] =
+    seconds < 60
+      ? [1, "second", "seconds"]
+      : seconds < 3600
+        ? [60, "minute", "minutes"]
+        : [3600, "hour", "hours"];
+  const amount = Math.round(seconds / size);
+  const remaining =
+    later === 1
+      ? "There is one remaining learning card due later today."
+      : `There are ${later} learning cards due later today.`;
+  return `The next learning card will be ready in ${amount} ${amount === 1 ? one : many}. ${remaining}`;
+}
+
 function overlayKey(event: KeyboardEvent) {
   if (!(event.target instanceof Element)) return false;
   if (event.target.closest("[role=dialog]")) return true;
@@ -928,13 +944,36 @@ export function StudyScreen({
           }
         />
       ) : (
-        <Stack align="center" py="xl" className="study-card-area">
-          <Title order={3}>Study complete for now</Title>
+        <Stack
+          align="center"
+          ta="center"
+          maw="30em"
+          mx="auto"
+          py="xl"
+          className="study-card-area"
+        >
+          <Title order={3}>
+            Congratulations! You have finished this deck for now.
+          </Title>
           <Text>{next.studied_today}</Text>
-          {next.next_learning_seconds !== null && (
+          {nextLearning(next.next_learning_seconds, next.learning_later) && (
             <Text>
-              Next learning card in {Math.ceil(next.next_learning_seconds / 60)}{" "}
-              minutes.
+              {nextLearning(next.next_learning_seconds, next.learning_later)}
+            </Text>
+          )}
+          {next.review_limit_reached && (
+            <Text>
+              Today's review limit has been reached, but there are still cards
+              waiting to be reviewed. For optimum memory, consider increasing
+              the daily limit in the options.
+            </Text>
+          )}
+          {next.new_limit_reached && (
+            <Text>
+              There are more new cards available, but the daily limit has been
+              reached. You can increase the limit in the options, but please
+              bear in mind that the more new cards you introduce, the higher
+              your short-term review workload will become.
             </Text>
           )}
         </Stack>

@@ -296,7 +296,7 @@ def main(artifacts: Path) -> None:
                     ).click()
                 wait.until(
                     conditions.visibility_of_element_located(
-                        (By.XPATH, '//*[text()="Study complete for now"]')
+                        (By.XPATH, '//*[text()="Congratulations! You have finished this deck for now."]')
                     )
                 )
                 assert "study-image" in seen and len(seen) == 12, seen

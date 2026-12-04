@@ -150,6 +150,7 @@ import {
   type SourceResult,
   type PackageCheck,
   StudyError,
+  studyRereadSchema,
 } from "./bridge";
 
 type Task = "Idle" | "Loading" | "Generating" | "Organizing";
@@ -1252,6 +1253,48 @@ export default function App() {
       await request({ action: "study-counts", workspace }, deckCountsSchema),
     );
   }
+
+  async function rereadStudy(scope: StudyScope) {
+    const active = studyCurrent.current;
+    if (!active || !active.ended || active.stopped) return;
+    const read = await request(
+      { action: "study-finished", workspace, scope },
+      studyRereadSchema,
+    );
+    if (studyCurrent.current !== active) return;
+    if (read.state === "Finished") {
+      const updated = { ...active, next: read };
+      studyCurrent.current = updated;
+      setStudy(updated);
+      return;
+    }
+    const begun = await request(
+      { action: "study-begin", workspace, scope },
+      studyBegunSchema,
+    );
+    const updated = { ...active, ...begun, ended: false };
+    studyCurrent.current = updated;
+    setStudy(updated);
+    if (begun.next.state === "Finished") await updateStudy(begun.next);
+  }
+
+  useEffect(() => {
+    if (
+      !study ||
+      !study.ended ||
+      study.stopped ||
+      study.next.state !== "Finished" ||
+      studyEditing
+    )
+      return;
+    const scope = study.scope;
+    const timer = window.setInterval(
+      () =>
+        void rereadStudy(scope).catch((failure) => setError(String(failure))),
+      60000,
+    );
+    return () => window.clearInterval(timer);
+  }, [study, studyEditing]);
 
   async function startStudy(scope: StudyScope = { kind: "workspace" }) {
     setWorkspaceMenu(false);

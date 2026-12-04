@@ -155,7 +155,7 @@ def main(artifacts: Path) -> None:
                         show.click()
                         study.get_by_role("button", name="Easy", exact=False).click()
                     expect(
-                        study.get_by_role("heading", name="Study complete for now")
+                        study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                     ).to_be_visible()
                     assert seen == expected
                     with closing(sqlite3.connect(opened["record"])) as record:

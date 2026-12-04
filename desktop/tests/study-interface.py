@@ -46,7 +46,20 @@ DECKS = {
     "Done.md": ["done"],
     "Undo.md": ["u1", "u2", "u3", "u4"],
     "Leech.md": ["leech"],
+    "Later.md": ["later1", "later2"],
+    "Limits.md": ["limnew", "limrev"],
+    "Empty.md": [],
 }
+FINISHED = "Congratulations! You have finished this deck for now."
+REVIEW_LIMIT = (
+    "Today's review limit has been reached, but there are still cards waiting to be "
+    "reviewed. For optimum memory, consider increasing the daily limit in the options."
+)
+NEW_LIMIT = (
+    "There are more new cards available, but the daily limit has been reached. You can "
+    "increase the limit in the options, but please bear in mind that the more new cards "
+    "you introduce, the higher your short-term review workload will become."
+)
 LONG_LINES = 60
 DIAGRAM = "\\begin{tikzcd}\nA \\arrow[r, \"f\"] & B\n\\end{tikzcd}"
 IMAGES = (
@@ -121,6 +134,7 @@ def open_workspace(playwright: Playwright, workspace: Path) -> tuple[Browser, Pa
     page = browser.new_page(
         viewport={"width": 1280, "height": 720}, color_scheme="light"
     )
+    page.clock.install()
     page.goto("http://127.0.0.1:1420")
     page.get_by_role("button", name="Workspace", exact=True).click()
     page.get_by_label("Workspace folder").fill(str(workspace))
@@ -177,6 +191,10 @@ class Window:
         ) as begun:
             self.page.get_by_role("menuitem", name="Study", exact=True).click()
         assert begun.value.ok, begun.value.text()
+        if begun.value.json()["next"]["state"] == "Card":
+            expect(self.button("Show Answer")).to_be_focused()
+        else:
+            expect(self.study.get_by_role("heading", level=3)).to_be_visible()
 
     def grade_by(self, press: Callable[[], None], grade: str) -> None:
         before = len(self.actions("study-answer"))
@@ -794,6 +812,88 @@ def leech_message(window: Window, artifacts: Path) -> None:
     expect(window.study).to_have_count(0)
 
 
+def finished_lines(window: Window) -> list[str]:
+    expect(window.study.get_by_role("heading", name=FINISHED, exact=True)).to_be_visible()
+    text = window.study.locator(".study-card-area").inner_text()
+    return [line.strip() for line in text.split("\n") if line.strip()]
+
+
+def studied(line: str) -> bool:
+    shown = line.replace("\u2068", "").replace("\u2069", "")
+    return re.fullmatch(
+        r"Studied \d+ cards? in [\d.]+ (seconds?|minutes?) today \([\d.]+s/card\)", shown
+    ) is not None
+
+
+def limits(window: Window, new: str, reviews: str) -> None:
+    window.button("Study settings").click()
+    dialog = window.page.get_by_role("dialog", name="Study settings")
+    dialog.get_by_label("New cards per day", exact=True).fill(new)
+    dialog.get_by_label("Reviews per day", exact=True).fill(reviews)
+    dialog.get_by_role("button", name="Save settings", exact=True).click()
+    expect(dialog).to_have_count(0)
+
+
+def finished_content(window: Window, store: Path, artifacts: Path) -> None:
+    window.begin("Empty.md")
+    lines = finished_lines(window)
+    assert lines[0] == FINISHED and studied(lines[1]) and len(lines) == 2, lines
+    window.button("Return to editor").click()
+
+    window.begin("Later.md")
+    lines = finished_lines(window)
+    assert lines[2:] == [
+        (
+            "The next learning card will be ready in 1 hour. "
+            "There are 2 learning cards due later today."
+        )
+    ], lines
+    window.screenshot(artifacts, "finished")
+    stop_host()
+    collection = Collection(str(store / "collection.anki2"))
+    (ready,) = collection.db.list(
+        "select cards.id from cards join notes on notes.id = cards.nid where notes.guid = 'later1'"
+    )
+    card = collection.get_card(ready)
+    card.due = int(time.time()) - 1
+    collection.update_card(card)
+    collection.close()
+    with window.page.expect_response(
+        lambda response: response.url.endswith("/api/request")
+        and response.request.post_data_json["action"] == "study-finished"
+    ):
+        window.page.clock.fast_forward("01:00")
+    expect(window.study.get_by_text("Recall later1.", exact=True)).to_be_visible()
+    expect(window.button("Show Answer")).to_be_focused()
+    window.page.keyboard.press("Space")
+    window.grade_by(lambda: window.page.keyboard.press("4"), "easy")
+    lines = finished_lines(window)
+    assert lines[2:] == [
+        (
+            "The next learning card will be ready in 2 hours. "
+            "There is one remaining learning card due later today."
+        )
+    ], lines
+    window.button("Return to editor").click()
+
+    window.begin("Limits.md")
+    dialog = window.page.get_by_role("dialog", name="Study settings")
+    window.button("Study settings").click()
+    new = dialog.get_by_label("New cards per day", exact=True).input_value()
+    reviews = dialog.get_by_label("Reviews per day", exact=True).input_value()
+    window.page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    limits(window, "0", "0")
+    lines = finished_lines(window)
+    assert lines[0] == FINISHED and studied(lines[1]), lines
+    assert lines[2:] == [REVIEW_LIMIT, NEW_LIMIT], lines
+    window.screenshot(artifacts, "finished-limits")
+    limits(window, new, reviews)
+    expect(window.button("Show Answer")).to_be_visible()
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+
+
 def context_menu_keys(window: Window) -> None:
     row = tree_row(window, "Faces.md").locator("xpath=..")
     row.focus()
@@ -1076,6 +1176,9 @@ def main(artifacts: Path) -> None:
                 ("Course/Learning.md", "again"),
                 ("Done.md", "easy"),
                 ("Leech.md", "easy"),
+                ("Later.md", "again"),
+                ("Later.md", "again"),
+                ("Limits.md", "easy"),
             ):
                 begun = request("study-begin", scope={"kind": "deck", "path": path})
                 request(
@@ -1101,6 +1204,19 @@ def main(artifacts: Path) -> None:
             card.lapses = 7
             collection.update_card(card)
             collection.sched.set_due_date([leech], "0")
+            for guid, seconds in (("later1", 5700), ("later2", 9300)):
+                (later,) = collection.db.list(
+                    f"select cards.id from cards join notes on notes.id = cards.nid where notes.guid = '{guid}'"
+                )
+                card = collection.get_card(later)
+                assert card.queue == 1, (guid, card.queue)
+                card.due = int(time.time()) + seconds
+                collection.update_card(card)
+            reviewed = collection.db.list(
+                "select cards.id from cards join notes on notes.id = cards.nid where notes.guid in ('limnew', 'limrev') and cards.type = 2"
+            )
+            assert len(reviewed) == 1, reviewed
+            collection.sched.set_due_date(reviewed, "0")
             collection.close()
 
             window = Window(playwright, workspace, opened["record"])
@@ -1115,6 +1231,7 @@ def main(artifacts: Path) -> None:
                 action_failed(window, artifacts)
                 undo_messages(window, artifacts)
                 leech_message(window, artifacts)
+                finished_content(window, Path(opened["store"]), artifacts)
                 context_menu_keys(window)
                 entry_controls(window, workspace)
                 session_controls(window)

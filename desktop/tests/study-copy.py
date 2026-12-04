@@ -88,7 +88,7 @@ def restore(artifacts: Path) -> None:
             study.get_by_role("button", name="Show answer", exact=False).click()
             study.get_by_role("button", name="Easy", exact=False).click()
             expect(
-                study.get_by_role("heading", name="Study complete for now")
+                study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
             ).to_be_visible()
             assert len(rows(record)["response"]) == 2
             page.screenshot(path=str(artifacts / "restored-study.png"))
@@ -230,7 +230,7 @@ def main(artifacts: Path) -> None:
                 study.get_by_role("button", name="Show answer", exact=False).click()
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 expect(
                     study.get_by_role("button", name="Undo", exact=True)

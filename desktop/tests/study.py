@@ -897,7 +897,7 @@ def main(artifacts: Path) -> None:
                     page.keyboard.press("Space")
                     page.keyboard.press("4")
                     expect(
-                        study.get_by_role("heading", name="Study complete for now")
+                        study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                     ).to_be_visible()
                     expect(study).to_contain_text(
                         re.compile("Studied ⁨13⁩ cards\\s.*today", re.S)
