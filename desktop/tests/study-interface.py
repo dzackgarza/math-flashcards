@@ -428,17 +428,21 @@ TEXT_STYLE = (
 
 
 class Held:
-    def __init__(self, page: Page, action: str) -> None:
+    def __init__(self, page: Page, action: str, passes: int = 0) -> None:
         self.page = page
         self.action = action
+        self.passes = passes
         self.routes: list[Route] = []
         page.route("**/api/request", self.handle)
 
     def handle(self, route: Route) -> None:
-        if route.request.post_data_json["action"] == self.action:
-            self.routes.append(route)
-        else:
+        if route.request.post_data_json["action"] != self.action:
             route.continue_()
+        elif self.passes:
+            self.passes -= 1
+            route.continue_()
+        else:
+            self.routes.append(route)
 
     def wait(self) -> None:
         deadline = time.monotonic() + 10
@@ -835,6 +839,7 @@ def undo_messages(window: Window, artifacts: Path) -> None:
     window.button("Study settings").click()
     dialog = window.page.get_by_role("dialog", name="Study settings")
     limit = dialog.get_by_label("New cards per day", exact=True)
+    expect(limit).not_to_have_value("")
     limit.fill(limit.input_value())
     dialog.get_by_role("button", name="Save settings", exact=True).click()
     expect(dialog).to_have_count(0)
@@ -874,6 +879,11 @@ def studied(line: str) -> bool:
         )
         is not None
     )
+
+
+def loaded(field: Locator) -> str:
+    expect(field).not_to_have_value("")
+    return field.input_value()
 
 
 def limits(window: Window, new: str, reviews: str) -> None:
@@ -932,8 +942,8 @@ def finished_content(window: Window, store: Path, artifacts: Path) -> None:
     window.begin("Limits.md")
     dialog = window.page.get_by_role("dialog", name="Study settings")
     window.button("Study settings").click()
-    new = dialog.get_by_label("New cards per day", exact=True).input_value()
-    reviews = dialog.get_by_label("Reviews per day", exact=True).input_value()
+    new = loaded(dialog.get_by_label("New cards per day", exact=True))
+    reviews = loaded(dialog.get_by_label("Reviews per day", exact=True))
     window.page.keyboard.press("Escape")
     expect(dialog).to_have_count(0)
     limits(window, "0", "0")
@@ -984,8 +994,8 @@ def deck_tree_counts(window: Window, store: Path, artifacts: Path) -> None:
     window.begin("Tree")
     window.button("Study settings").click()
     dialog = window.page.get_by_role("dialog", name="Study settings")
-    new = dialog.get_by_label("New cards per day", exact=True).input_value()
-    reviews = dialog.get_by_label("Reviews per day", exact=True).input_value()
+    new = loaded(dialog.get_by_label("New cards per day", exact=True))
+    reviews = loaded(dialog.get_by_label("Reviews per day", exact=True))
     window.page.keyboard.press("Escape")
     expect(dialog).to_have_count(0)
     limits(window, str(introduced + 1), reviews)
@@ -1121,6 +1131,133 @@ def session_controls(window: Window) -> None:
     expect(window.button("Show Answer")).to_be_focused()
 
 
+def run_command(window: Window, name: str) -> None:
+    window.page.keyboard.press("Control+K")
+    window.page.locator("[data-action]").filter(
+        has_text=re.compile(rf"^{name}$")
+    ).click()
+
+
+def study_status(window: Window) -> Locator:
+    return window.page.get_by_role("status", name="Study")
+
+
+def diagram_status(window: Window) -> Locator:
+    return window.page.get_by_role("status", name="Diagrams")
+
+
+def study_alert(window: Window) -> Locator:
+    return window.page.get_by_role("alert").filter(
+        has=window.page.get_by_text(
+            re.compile("^(Study needs attention|Study preparation failed)$")
+        )
+    )
+
+
+def alert_lines(alert: Locator) -> list[str]:
+    return [line for line in alert.inner_text().split("\n") if line.strip()]
+
+
+def sidebar_status(window: Window, prepared: Path, artifacts: Path) -> None:
+    workspace = window.workspace
+    checks = window.page.locator(".workspace-progress")
+    expect(checks).to_have_text("Workspace checks complete", timeout=30000)
+    expect(diagram_status(window)).to_have_text("Diagrams compiled")
+    lines = [
+        tree_counts(window, "workspace"),
+        study_status(window),
+        diagram_status(window),
+        checks,
+    ]
+    tops = [box(line)["y"] for line in lines]
+    assert tops == sorted(tops) and len(set(tops)) == len(tops), tops
+    assert box(window.page.get_by_text("New · Learn · Due", exact=True))["y"] < tops[0]
+
+    held = Held(window.page, "compile-diagrams")
+    run_command(window, "Compile diagrams")
+    held.wait()
+    expect(diagram_status(window)).to_have_text("Compiling diagrams")
+    held.release()
+    expect(diagram_status(window)).to_have_text("Diagrams compiled", timeout=60000)
+    (workspace / "Broken.md").write_text(
+        card_markdown(
+            "broken",
+            "Name the arrow.\n\n\\begin{tikzcd}\nA \\arrow[r, undefinedkey] & B\n\\end{tikzcd}",
+            "None.",
+        )
+    )
+    expect(tree_row(window, "Broken.md")).to_be_visible(timeout=30000)
+    run_command(window, "Compile diagrams")
+    expect(diagram_status(window)).to_have_text(
+        "Diagrams that did not compile: Broken.md", timeout=60000
+    )
+    (workspace / "Broken.md").unlink()
+    expect(tree_row(window, "Broken.md")).to_have_count(0, timeout=30000)
+    run_command(window, "Compile diagrams")
+    expect(diagram_status(window)).to_have_text("Diagrams compiled", timeout=60000)
+
+    (workspace / "Twice.md").write_text(
+        card_markdown("f1", "Recall f1 again.", "Answer f1.")
+        + card_markdown("o1", "Recall o1 again.", "Answer o1.")
+    )
+    expect(study_status(window)).to_have_text("Study needs attention", timeout=30000)
+    alert = study_alert(window)
+    expect(alert).to_be_visible()
+    assert alert_lines(alert) == [
+        "Study needs attention",
+        "Duplicate card f1: Faces.md, Twice.md",
+        "Duplicate card o1: Other.md, Twice.md",
+    ], alert_lines(alert)
+    expect(alert.get_by_role("button")).to_have_count(0)
+    window.screenshot(artifacts, "study-needs-attention")
+    window.page.get_by_role("button", name="Workspace", exact=True).click()
+    expect(
+        window.page.locator(".mantine-Popover-dropdown").get_by_role(
+            "button", name="Study", exact=True
+        )
+    ).to_be_enabled()
+    window.page.keyboard.press("Escape")
+    (workspace / "Twice.md").write_text(
+        card_markdown("o1", "Recall o1 again.", "Answer o1.")
+    )
+    expect(alert).to_contain_text("Duplicate card o1", timeout=30000)
+    expect(alert).not_to_contain_text("Duplicate card f1")
+    (workspace / "Twice.md").unlink()
+    expect(alert).to_have_count(0, timeout=30000)
+    expect(study_status(window)).to_have_text("Study cards ready")
+
+    for number in range(1, 11):
+        (prepared / f"P{number:02}.md").write_text(
+            card_markdown(f"p{number}", f"Recall p{number}.", f"Answer p{number}.")
+        )
+    window.page.get_by_role("button", name="Workspace", exact=True).click()
+    window.page.get_by_label("Workspace folder").fill(str(prepared))
+    window.page.get_by_role("button", name="Open workspace", exact=True).click()
+    stores = window.page.get_by_role("dialog", name="Choose a study store")
+    expect(stores).to_be_visible(timeout=30000)
+    window.page.keyboard.press("Escape")
+    expect(study_status(window)).to_have_text("Choose a study store")
+    syncs = Held(window.page, "study-sync", passes=1)
+    run_command(window, "Study")
+    stores.get_by_role("button", name="Start new", exact=True).click()
+    syncs.wait()
+    expect(study_status(window)).to_have_text("Preparing study cards (8 of 10 decks)")
+    expect(tree_counts(window, "P08.md")).to_have_text("New: 1 Learn: 0 Due: 0")
+    for name in ("P09", "P10"):
+        expect(
+            window.page.locator(".tree-row").filter(has_text=re.compile(rf"^{name}$"))
+        ).to_be_visible()
+        expect(tree_counts(window, f"{name}.md")).to_have_count(0)
+    window.screenshot(artifacts, "preparing")
+    syncs.release()
+    expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
+    expect(tree_counts(window, "P10.md")).to_have_text("New: 1 Learn: 0 Due: 0")
+    window.page.get_by_role("button", name="Workspace", exact=True).click()
+    window.page.get_by_label("Workspace folder").fill(str(workspace))
+    window.page.get_by_role("button", name="Open workspace", exact=True).click()
+    expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
+
+
 def another_workspace(window: Window, other: Path) -> None:
     session = window.session()
     window.page.get_by_role("button", name="Workspace", exact=True).click()
@@ -1158,6 +1295,16 @@ def unreadable_store(window: Window, artifacts: Path) -> None:
     expect(window.study).to_have_count(0)
     expect(window.page.locator(".editor-column")).to_be_visible()
     window.screenshot(artifacts, "opening-failed")
+    source = (window.workspace / "Other.md").read_text()
+    (window.workspace / "Other.md").write_text(source + "\n")
+    expect(study_status(window)).to_have_text("Study preparation failed", timeout=30000)
+    alert = study_alert(window)
+    assert alert_lines(alert) == [
+        "Study preparation failed",
+        f"Cannot open {window.record}: file is missing",
+    ], alert_lines(alert)
+    expect(alert.get_by_role("button")).to_have_count(0)
+    window.screenshot(artifacts, "preparation-failed")
 
 
 def core_stops_during_edit(window: Window, workspace: Path, artifacts: Path) -> None:
@@ -1291,6 +1438,9 @@ def main(artifacts: Path) -> None:
         tempfile.TemporaryDirectory(
             prefix="flashcards-study-interface-other-"
         ) as elsewhere,
+        tempfile.TemporaryDirectory(
+            prefix="flashcards-study-interface-prepared-"
+        ) as prepared,
     ):
         workspace = Path(directory)
         other = Path(elsewhere)
@@ -1406,6 +1556,7 @@ def main(artifacts: Path) -> None:
                 entry_controls(window, workspace)
                 session_controls(window)
                 another_workspace(window, other)
+                sidebar_status(window, Path(prepared), artifacts)
                 image_texts(window, Path(opened["store"]), artifacts)
                 core_stops_during_edit(window, workspace, artifacts)
                 long_card(window, artifacts)

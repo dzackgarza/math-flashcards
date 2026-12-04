@@ -477,7 +477,11 @@ export default function App() {
     },
     [workspace],
   );
-  const { status: studyStatus, error: studyError } = useStudySync(
+  const {
+    status: studyStatus,
+    preparing: studyPreparing,
+    error: studyError,
+  } = useStudySync(
     workspace,
     decks,
     sourceRecords,
@@ -2556,7 +2560,7 @@ export default function App() {
               {
                 id: "study",
                 label: "Study",
-                disabled: busy || studyStatus === "Preparing study cards",
+                disabled: busy || studyPreparing,
                 onClick: () => guard(startStudy, { allowInvalidDraft: true }),
               },
               {
@@ -2732,9 +2736,7 @@ export default function App() {
           <Popover.Dropdown>
             <Stack gap="sm">
               <Button
-                disabled={
-                  !workspace || busy || studyStatus === "Preparing study cards"
-                }
+                disabled={!workspace || busy || studyPreparing}
                 onClick={() => guard(startStudy, { allowInvalidDraft: true })}
               >
                 Study
@@ -2891,11 +2893,7 @@ export default function App() {
                   <Menu.Dropdown>
                     <Menu.Item
                       leftSection={<IconCards size={16} />}
-                      disabled={
-                        busy ||
-                        !!study ||
-                        studyStatus === "Preparing study cards"
-                      }
+                      disabled={busy || !!study || studyPreparing}
                       onClick={() =>
                         guard(
                           () =>
@@ -3111,8 +3109,12 @@ export default function App() {
           </Alert>
         )}
         {studyError && (
-          <Alert color="red" title="Study needs attention">
-            {studyError}
+          <Alert color="red" title={studyStatus}>
+            {studyError.split("\n").map((line) => (
+              <Text key={line} size="sm">
+                {line}
+              </Text>
+            ))}
           </Alert>
         )}
         {study && studyEditing && (
