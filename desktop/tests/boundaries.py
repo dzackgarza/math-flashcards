@@ -53,39 +53,87 @@ def main() -> None:
             assert f"{importer} -> {imported}" in report, report
     print("Import contracts reject every forbidden dependency.")
 
-    # The window writes learning data only through bridge requests (FR-057):
-    # its Tauri capabilities grant no file write, and its sources import no
-    # file-system call but the deck watcher.
-    capabilities = json.loads(
-        (DESKTOP / "src-tauri/capabilities/default.json").read_text()
-    )["permissions"]
+    capabilities = {
+        path: [
+            entry if isinstance(entry, str) else entry["identifier"]
+            for entry in json.loads(path.read_text())["permissions"]
+        ]
+        for path in sorted((DESKTOP / "src-tauri/capabilities").glob("*.json"))
+    }
     sources = {
         path: path.read_text()
         for path in (DESKTOP / "src").rglob("*")
         if path.suffix in {".ts", ".tsx"}
     }
-    assert not frontend_writes(capabilities, sources), frontend_writes(
-        capabilities, sources
+    contract = (
+        DESKTOP.parent / "specs/001-in-app-review/contracts/study-bridge.md"
+    ).read_text()
+    assert not interface_violations(capabilities, sources, contract), (
+        interface_violations(capabilities, sources, contract)
     )
-    probe = Path("src/probe.ts")
-    assert frontend_writes(
-        [*capabilities, "fs:allow-write-file"],
-        sources | {probe: 'import { writeFile } from "@tauri-apps/plugin-fs";\n'},
-    ) == ["fs:allow-write-file", f"{probe}: writeFile"]
-    print("The window has no file write outside the bridge.")
+    probe = DESKTOP / "src/probe.ts"
+    extra = DESKTOP / "src-tauri/capabilities/probe.json"
+    cases = (
+        ({extra: ["fs:allow-write-file"]}, {}, [f"{extra}: fs:allow-write-file"]),
+        ({extra: ["fs:default"]}, {}, [f"{extra}: fs:default"]),
+        ({extra: ["shell:allow-execute"]}, {}, [f"{extra}: shell:allow-execute"]),
+        ({extra: ["sql:default"]}, {}, [f"{extra}: sql:default"]),
+        (
+            {},
+            {probe: 'import { writeFile } from "@tauri-apps/plugin-fs";\n'},
+            [f"{probe}: writeFile"],
+        ),
+        (
+            {},
+            {probe: 'import Database from "@tauri-apps/plugin-sql";\n'},
+            [f"{probe}: @tauri-apps/plugin-sql"],
+        ),
+        (
+            {},
+            {probe: 'request({ action: "study-erase", workspace });\n'},
+            [f"{probe}: study-erase"],
+        ),
+        (
+            {},
+            {
+                probe: 'export const studyRequestSchema = z.union([z.literal("study-erase")]);\n'
+            },
+            [f"{probe}: study-erase"],
+        ),
+    )
+    for granted, written, expected in cases:
+        assert (
+            interface_violations(capabilities | granted, sources | written, contract)
+            == expected
+        ), (granted, written)
+    print("The window keeps to the study bridge contract.")
 
 
-# https://v2.tauri.app/reference/javascript/fs/ and its permission table.
 WINDOW_FILE_ACCESS = {"fs:allow-watch", "fs:allow-unwatch"}
 FILE_SYSTEM_IMPORT = re.compile(
     r"import\s*\{([^}]*)\}\s*from\s*\"@tauri-apps/plugin-fs\""
 )
+SQL_IMPORT = re.compile(r"from\s*\"(@tauri-apps/plugin-sql[^\"]*)\"")
+STUDY_ACTION = re.compile(r"action:\s*\"(study-[a-z-]+)\"")
+SCHEMA_ACTION = re.compile(r"\"(study-[a-z-]+)\"")
+CONTRACT_ACTION = re.compile(r"^\| `(study-[a-z-]+)` \|", re.M)
 
 
-def frontend_writes(capabilities: list[str], sources: dict[Path, str]) -> list[str]:
+def sent_actions(text: str) -> list[str]:
+    actions = STUDY_ACTION.findall(text)
+    start = text.find("export const studyRequestSchema")
+    if start >= 0:
+        actions += SCHEMA_ACTION.findall(text[start : text.index("]);", start)])
+    return list(dict.fromkeys(actions))
+
+
+def interface_violations(
+    capabilities: dict[Path, list[str]], sources: dict[Path, str], contract: str
+) -> list[str]:
     granted = [
-        permission
-        for permission in capabilities
+        f"{path}: {permission}"
+        for path, permissions in capabilities.items()
+        for permission in permissions
         if permission.split(":")[0] in {"fs", "shell", "sql"}
         and permission not in WINDOW_FILE_ACCESS
     ]
@@ -95,8 +143,19 @@ def frontend_writes(capabilities: list[str], sources: dict[Path, str]) -> list[s
         for match in FILE_SYSTEM_IMPORT.finditer(text)
         for name in match.group(1).split(",")
         if name.strip() and name.strip() != "watch"
+    ] + [
+        f"{path}: {match.group(1)}"
+        for path, text in sources.items()
+        for match in SQL_IMPORT.finditer(text)
     ]
-    return granted + imported
+    allowed = set(CONTRACT_ACTION.findall(contract))
+    actions = [
+        f"{path}: {action}"
+        for path, text in sources.items()
+        for action in sent_actions(text)
+        if action not in allowed
+    ]
+    return granted + imported + actions
 
 
 if __name__ == "__main__":
