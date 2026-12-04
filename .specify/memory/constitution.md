@@ -268,7 +268,9 @@ construction and internal setup separately and apply timing triage when they dom
   alphanumeric ID grouped by category. State the general class of contributions it
   governs and, when possible, show a concrete bad contribution and its good replacement.
 - `just test-commit` is the commit gate and `just test-push` is the push gate. The gates run
-  from the hooks; a change is complete when the gate passes.
+  from the hooks and hold only checks that take seconds and do not depend on the load of
+  the machine. `just test-acceptance` runs the browser scenarios once at a delivery
+  milestone; a change is complete when both pass.
 - Git history only moves forward. A correction is a new commit.
 - Formatter output is canonical.
 - Repository documents describe maintained behaviour, as `AGENTS.md` defines. Status
