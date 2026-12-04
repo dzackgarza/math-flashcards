@@ -396,7 +396,14 @@ def main(artifacts: Path) -> None:
                     expect(front).to_contain_text("Evaluate")
                     page.screenshot(path=str(artifacts / "study-ready.png"))
                     page.wait_for_timeout(2000)
-                    page.locator(".card-row-label").nth(1).click()
+                    with page.expect_response(
+                        lambda response: (
+                            response.url.endswith("/api/request")
+                            and response.request.post_data_json["action"]
+                            == "study-viewed"
+                        )
+                    ):
+                        page.locator(".card-row-label").nth(1).click()
                     expect(front).to_contain_text("Which shape")
                     editor_image = page.get_by_role(
                         "img", name="A triangle", exact=True
@@ -437,7 +444,14 @@ def main(artifacts: Path) -> None:
                         check=True,
                     )
                     assert page.evaluate("document.hasFocus()")
-                    page.locator(".card-row-label").nth(2).click()
+                    with page.expect_response(
+                        lambda response: (
+                            response.url.endswith("/api/request")
+                            and response.request.post_data_json["action"]
+                            == "study-viewed"
+                        )
+                    ):
+                        page.locator(".card-row-label").nth(2).click()
                     expect(
                         front.get_by_role("img", name="3 squared, math", exact=True)
                     ).to_be_visible()
@@ -455,11 +469,23 @@ def main(artifacts: Path) -> None:
                         ).fetchall()
                     assert len(views) == 2, views
                     assert views[1][:2] == ("study-image", "Basics.md"), views
+                    events = page.evaluate("window.observedFocus")
                     (artifacts / "focus-events.json").write_text(
-                        json.dumps(page.evaluate("window.observedFocus"), indent=2)
-                        + "\n"
+                        json.dumps(events, indent=2) + "\n"
                     )
-                    assert abs(views[1][3] - 1000) <= 100, views
+                    away = max(
+                        index
+                        for index, event in enumerate(events)
+                        if event["kind"] == "blur"
+                    )
+                    back = next(
+                        event for event in events[away:] if event["kind"] == "focus"
+                    )
+                    observed = back["at"] - events[away]["at"]
+                    assert observed > 0 and abs(views[1][3] - observed) <= 1, (
+                        views,
+                        observed,
+                    )
                     (artifacts / "editor-views.json").write_text(
                         json.dumps(views, indent=2) + "\n"
                     )
