@@ -102,7 +102,7 @@ desktop-diagram-test: (desktop-test "quiver")
 
 [doc("Run one browser scenario of the desktop app against the dev server, with its evidence under test-history/.")]
 desktop-test scenario="full": desktop-browser
-    #!/usr/bin/env -S uv run --no-project --script
+    #!/usr/bin/env -S uv run --no-project --with psutil --script
     import os
     import shutil
     import subprocess
@@ -110,6 +110,7 @@ desktop-test scenario="full": desktop-browser
     import tempfile
     from pathlib import Path
     sys.path.insert(0, str(Path("desktop/tests").resolve()))
+    from app_processes import wait_for_app
     from evidence import evidence
     scenarios = {"full": "uv run --upgrade tests/workbench.py", "startup": "uv run --upgrade tests/workbench.py --startup", "study": "xvfb-run -a uv run --upgrade tests/study.py", "study-changes": "xvfb-run -a uv run --upgrade tests/study-changes.py", "study-timing": "xvfb-run -a uv run --upgrade tests/study-timing.py", "study-scopes": "xvfb-run -a uv run --upgrade tests/study-scopes.py", "study-corrections": "xvfb-run -a uv run --upgrade tests/study-corrections.py", "study-draft": "xvfb-run -a uv run --upgrade tests/study-draft.py", "study-settings": "xvfb-run -a uv run --upgrade tests/study-settings.py"}
     environment = os.environ.copy()
@@ -145,6 +146,7 @@ desktop-test scenario="full": desktop-browser
                 )
         finally:
             state = Path(environment["XDG_STATE_HOME"])
+            wait_for_app(state)
             if state.is_dir():
                 shutil.copytree(state, artifacts / "application-state")
 

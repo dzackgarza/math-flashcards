@@ -14,3 +14,8 @@ def app_processes(state: Path) -> list[psutil.Process]:
         except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
             continue
     return found
+
+
+def wait_for_app(state: Path) -> None:
+    _, alive = psutil.wait_procs(app_processes(state), timeout=30)
+    assert alive == [], [process.cmdline() for process in alive]
