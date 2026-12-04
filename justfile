@@ -36,7 +36,7 @@ test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machi
 test-tier1: test-commit desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
 
 [doc("Run the browser scenarios once at a delivery milestone")]
-test-acceptance: test-tier1 desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-duplicates") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
+test-acceptance: test-tier1 desktop-corpus-test desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-duplicates") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
 
 [private]
 desktop-browser:
@@ -172,8 +172,11 @@ desktop-organization-test: desktop-browser
     uv run --no-project desktop/tests/evidence.py organization desktop/tests/fixtures -- uv run --upgrade desktop/tests/organization.py
 
 [private]
+desktop-corpus-test:
+    uv run --no-project desktop/tests/evidence.py corpus desktop/tests/fixtures -- bun test --cwd desktop tests/source-roundtrip.test.ts
+
+[private]
 desktop-source-test:
-    uv run --no-project desktop/tests/evidence.py source desktop/tests/fixtures -- bun test --cwd desktop tests/source-roundtrip.test.ts
     uv run --no-project desktop/tests/evidence.py source desktop/tests/fixtures -- bun test --cwd desktop tests/paired-cards.test.ts tests/organization.test.ts tests/workspace.test.ts tests/cache-lock.test.ts
 
 

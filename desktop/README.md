@@ -315,7 +315,8 @@ See [Anki's packaged deck documentation](https://docs.ankiweb.net/manual/importi
 | `just desktop-web` | Browser editor with the real backend on localhost |
 | `just desktop-frontend` | TypeScript check and frontend build |
 | `just desktop-editor-test` | Shared editor rendering, wrapping, and source edits in a browser |
-| `just desktop-source-test` | Side preservation, pair validation, and agreement with Pandoc |
+| `just desktop-source-test` | Side preservation and pair validation |
+| `just desktop-corpus-test` | Each card range of `decks/` preserves its source and agrees with Pandoc |
 | `just desktop-diagram-test` | Local Quiver import, diagram creation/reimport, autosave and offline SVG in an actual Anki package |
 | `just desktop-installed-test --diagrams` | Real installed WebKit offline Quiver view/edit, asserting against clipped or illegibly small previews |
 | `just desktop-test` | Managed browser scenario with real filesystem edits and real APKG generation |
