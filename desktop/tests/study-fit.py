@@ -18,6 +18,7 @@ from anki.collection import Collection
 from anki.decks import DeckConfigId
 from anki.scheduler_pb2 import ComputeFsrsParamsResponse
 from evidence import evidence
+from presentations import latest, presented_again
 from fit_history import add_history
 from playwright.sync_api import Locator, Page, Route, expect, sync_playwright
 
@@ -294,6 +295,7 @@ def main(artifacts: Path) -> None:
                 fit = fitted.value.json()
                 assert fit["parameters"] != fit["current"], fit
                 expect(result).to_be_visible()
+                shown = latest(Path(opened["record"]))
                 result.get_by_role("button", name="Apply fit", exact=True).click()
                 expect(
                     page.get_by_role("dialog", name="Study settings")
@@ -301,6 +303,7 @@ def main(artifacts: Path) -> None:
                 expect(
                     page.get_by_role("button", name="Show answer", exact=False)
                 ).to_be_visible()
+                presented_again(page, Path(opened["record"]), shown)
                 with closing(sqlite3.connect(opened["record"])) as record:
                     rows = record.execute(
                         "select id,parameters,source,reviews,log_loss,rmse_bins from parameter_set order by id"

@@ -18,6 +18,7 @@ from pathlib import Path
 
 import psutil
 from evidence import evidence
+from presentations import latest, presented_again
 from playwright.sync_api import Locator, Page, Request, Route, expect, sync_playwright
 
 type RecordCell = str | int | float | None
@@ -320,6 +321,7 @@ def main(artifacts: Path) -> None:
                 dialog.get_by_label("Copy destination", exact=True).fill(
                     str(destination)
                 )
+                shown = latest(record)
                 held_copy(page, dialog)
                 expect(dialog.get_by_role("status")).to_contain_text("Copy saved:")
                 expect(dialog.get_by_role("status")).to_be_in_viewport()
@@ -376,6 +378,7 @@ def main(artifacts: Path) -> None:
                 expect(
                     study.get_by_role("button", name="Undo", exact=True)
                 ).to_be_disabled()
+                presented_again(page, record, shown)
                 study.get_by_role("button", name="Show answer", exact=False).click()
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
