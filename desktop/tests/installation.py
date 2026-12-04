@@ -17,6 +17,72 @@ from pathlib import Path
 from evidence import evidence
 
 
+def release_files(release: Path) -> dict[str, bytes]:
+    return {
+        str(path.relative_to(release)): path.read_bytes()
+        for path in release.rglob("*")
+        if path.is_file() and not path.is_symlink()
+    }
+
+
+def running_copy(
+    command: list[str],
+    environment: dict[str, str],
+    application: Path,
+    workspace: Path,
+    artifacts: Path,
+) -> None:
+    release = (application / "active").resolve(strict=True)
+    resources = release / "lib" / "Math Flashcards"
+    files = release_files(release)
+    host = subprocess.Popen(
+        [
+            (resources / "runtime.txt").read_text().strip(),
+            "-I",
+            str(resources / "backend.py"),
+            "study-host",
+            "--release",
+            "installation-test",
+        ],
+        env=environment,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=(artifacts / "running-host.log").open("w"),
+        text=True,
+    )
+
+    def send(action: str, **values) -> dict:
+        host.stdin.write(
+            json.dumps({"action": action, "workspace": str(workspace), **values}) + "\n"
+        )
+        host.stdin.flush()
+        reply = json.loads(host.stdout.readline())
+        assert reply["ok"], reply
+        return reply["result"]
+
+    try:
+        opened = send("study-open")
+        with (artifacts / "running-update.log").open("w") as log:
+            subprocess.run(
+                command,
+                env=environment,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                check=True,
+            )
+        assert (application / "active").resolve(strict=True) != release
+        assert release_files(release) == files
+        assert send("study-counts")["counts"] == opened["counts"]["counts"]
+        begun = send("study-begin", scope={"kind": "workspace"})
+        assert begun["next"]["state"] == "Card", begun
+        send("study-end", session=begun["session"])
+    finally:
+        host.stdin.close()
+        assert host.wait(timeout=30) == 0
+        host.stdout.close()
+    assert release_files(release) == files
+
+
 def study_installation(artifacts: Path) -> None:
     """Install and update a real release while preserving isolated learning data."""
     desktop = Path(__file__).resolve().parents[1]
@@ -122,6 +188,9 @@ def study_installation(artifacts: Path) -> None:
         )
         assert result.returncode == 0, result.stderr
         assert json.loads(result.stdout)["result"]["store"] == str(store)
+        running_copy(
+            command, environment, data / "math-flashcards", workspace, artifacts
+        )
         shutil.copytree(root / "state", artifacts / "application-state")
 
 
@@ -129,7 +198,9 @@ def prepare_asset_update(build: Path, candidate: Path, resources: Path) -> None:
     """Prepare a changed renderer set with the real bridge's asset model."""
     candidate.mkdir()
     configuration = json.loads(
-        (Path(__file__).resolve().parents[1] / "src-tauri" / "tauri.conf.json").read_text()
+        (
+            Path(__file__).resolve().parents[1] / "src-tauri" / "tauri.conf.json"
+        ).read_text()
     )
     shutil.copy2(build / "desktop", candidate / "desktop")
     for name in configuration["bundle"]["resources"].values():
@@ -198,8 +269,6 @@ def main() -> None:
         source = (desktop.parent / "decks" / "Analysis" / "Precalculus.md").read_text()
         deck = workspace / "Study.md"
         deck.write_text(source)
-        # Linux network namespaces deny all remote access, including requests
-        # hidden inside dependencies: https://man7.org/linux/man-pages/man1/unshare.1.html
         offline = [
             "unshare",
             "--user",
