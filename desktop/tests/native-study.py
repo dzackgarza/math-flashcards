@@ -303,7 +303,7 @@ def main(artifacts: Path) -> None:
                     )
                     reveal = wait.until(
                         conditions.element_to_be_clickable(
-                            (By.XPATH, '//button[contains(., "Show answer")]')
+                            (By.XPATH, '//button[contains(., "Show Answer")]')
                         )
                     )
                     wait.until(
@@ -533,6 +533,10 @@ def main(artifacts: Path) -> None:
                 assert service.process is not None
                 children = psutil.Process(service.process.pid).children(recursive=True)
                 if driver is not None:
+                    (artifacts / "window.txt").write_text(
+                        driver.find_element(By.TAG_NAME, "body").text
+                    )
+                    driver.save_screenshot(str(artifacts / "window.png"))
                     driver.quit()
                 _, alive = psutil.wait_procs(children, timeout=10)
                 for child in alive:

@@ -114,7 +114,6 @@ impl StudyHost {
     }
 }
 
-// Tauri's command boundary: https://v2.tauri.app/develop/calling-rust/
 #[tauri::command]
 async fn request(
     app: tauri::AppHandle,
@@ -122,7 +121,6 @@ async fn request(
     payload: String,
 ) -> Result<String, String> {
     let started = Instant::now();
-    // Tokio bounds native backend concurrency: https://docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html
     let scope: Scope = serde_json::from_str(&payload).map_err(|error| {
         log::error!("event=request-invalid error={error}");
         log::logger().flush();
@@ -186,14 +184,12 @@ async fn request(
         }
         let queue = match scope.action.as_str() {
             "render-diagram" => &slots.diagram,
-            // The diagram job can run for minutes; it must not hold another slot.
             "compile-diagrams" => &slots.diagram_job,
             "assets" | "asset-version" | "sources" | "checks" | "cached-checks" | "review"
             | "generate" | "list" | "problems" | "store-problems" | "cache-manifest" | "search"
             | "store-search" => &slots.background,
             _ => &slots.foreground,
         };
-        // Background batches cannot take the foreground permit.
         let permit = queue
             .clone()
             .acquire_owned()
@@ -285,18 +281,26 @@ async fn request(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // https://docs.rs/dirs/latest/dirs/fn.state_dir.html
     let diagnostics = dirs::state_dir()
         .expect("The XDG state directory is unavailable.")
         .join("math-flashcards/diagnostics/native");
     tauri::Builder::default()
-        // https://v2.tauri.app/plugin/single-instance/#focusing-on-new-instance
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            let window = app.get_webview_window("main").expect("main window missing");
-            window.show().expect("could not show the main window");
-            window.set_focus().expect("could not focus the main window");
+            let handle = app.clone();
+            let (focused, shown) = std::sync::mpsc::channel();
+            app.run_on_main_thread(move || {
+                let window = handle
+                    .get_webview_window("main")
+                    .expect("main window missing");
+                window.show().expect("could not show the main window");
+                window.set_focus().expect("could not focus the main window");
+                focused.send(()).expect("the second launch stopped waiting");
+            })
+            .expect("could not reach the main thread");
+            shown
+                .recv()
+                .expect("the main thread did not focus the main window");
         }))
-        // https://v2.tauri.app/plugin/logging/#persisting-logs
         .plugin(
             tauri_plugin_log::Builder::new()
                 .clear_targets()
@@ -330,8 +334,6 @@ pub fn run() {
                 std::env::consts::ARCH
             );
             log::logger().flush();
-            // Learning data belongs to the Python store; the webview is disposable.
-            // https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html#method.data_directory
             let window = app
                 .config()
                 .app

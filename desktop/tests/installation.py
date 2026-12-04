@@ -8,6 +8,7 @@ import configparser
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -61,7 +62,38 @@ def running_copy(
         return reply["result"]
 
     try:
-        opened = send("study-open")
+        send("study-open")
+        source = (workspace / "Basics.md").read_bytes()
+        cards = sorted(
+            set(re.findall(r'card-id="([^"]+)"', source.decode())) - {"study-image"}
+        )
+        synced = send(
+            "study-sync",
+            assets=json.loads((resources / "assets.json").read_text())["identity"],
+            paths=["Basics.md"],
+            decks=[
+                {
+                    "path": "Basics.md",
+                    "source_hash": hashlib.sha256(source).hexdigest(),
+                    "title": "Basics",
+                    "tags": [],
+                    "cards": [
+                        {
+                            "id": card,
+                            "front": f"<p>{card} front</p>",
+                            "back": f"<p>{card} back</p>",
+                            "tags": [],
+                            "media": [],
+                            "references": {},
+                        }
+                        for card in cards
+                    ],
+                }
+            ],
+        )
+        assert synced["failed"] == [], synced
+        counts = send("study-counts")["counts"]
+        assert counts["new"] == len(cards), counts
         with (artifacts / "running-update.log").open("w") as log:
             subprocess.run(
                 command,
@@ -72,7 +104,7 @@ def running_copy(
             )
         assert (application / "active").resolve(strict=True) != release
         assert release_files(release) == files
-        assert send("study-counts")["counts"] == opened["counts"]["counts"]
+        assert send("study-counts")["counts"] == counts
         begun = send("study-begin", scope={"kind": "workspace"})
         assert begun["next"]["state"] == "Card", begun
         send("study-end", session=begun["session"])

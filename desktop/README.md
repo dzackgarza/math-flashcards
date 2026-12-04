@@ -134,9 +134,8 @@ Focused checks use `just desktop-test study`, `study-changes`, `study-timing`,
 `study-scopes`, `study-corrections`, `study-draft`, `study-settings`, `study-fit`,
 `study-statistics`, `study-copy`, or `study-preservation`. Each scenario retains
 logs, revision context, and timings in `test-history/`. `just desktop-analysis-test`
-checks independent analyses. At a release milestone, build once and use
-`just desktop-native-study-test` and `just desktop-install-study-test` for the
-native executable and installed runtime.
+checks independent analyses. At a release milestone, `just test-release` builds the
+native executable once and runs the native, update, and installation checks against it.
 
 ### Editing and workspace navigation
 
@@ -327,13 +326,16 @@ See [Anki's packaged deck documentation](https://docs.ankiweb.net/manual/importi
 | `just desktop-native-test --timings --profile` | Short native selection profile with actual MathJax call durations |
 | `just desktop-installed-test --timings` | The same timing case using the dispatcher from the installed desktop entry |
 | `just desktop-install-test` | Installation and update in temporary XDG directories |
+| `just test-release` | The native release build, then the native, native Study, update, installation, and installed Study checks |
 | `just desktop-update-test` | Running temporary installation, update notice, and exports before and after restart with network access disabled |
 | `just desktop-format` | Canonical Python, TypeScript, CSS, and Rust formatting |
 | `just check-math` | The Problems list for every deck in the repository; fails when it is not empty |
 
-`just test-commit` defines the deck check, math check, frontend build, source corpus check,
-browser scenarios, and installation. The browser checks install the Chromium build of the
-Playwright version they resolve.
+`just test-commit` runs the deck check, math check, boundary checks, frontend build,
+source check, and the TLC model check. `just test-tier1` adds one browser scenario for
+each user story, `just test-acceptance` adds the other browser scenarios and the corpus
+check, and `just test-release` runs the native and installation checks. The browser checks
+install the Chromium build of the Playwright version they resolve.
 Native capture requires Xvfb, xdotool, and Tesseract with its English data. The
 update case also uses a session D-Bus, `unshare`, and `strace`. Tesseract waits
 for the rendered package status before native input activates an export.
