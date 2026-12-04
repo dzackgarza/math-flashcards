@@ -128,6 +128,24 @@ function nativeDecks(sources: SourceResult[]) {
   return { decks, failed };
 }
 
+export async function endPresentation(
+  workspace: string,
+  presentation: number,
+  reveal_ms: number | null,
+  unfocused_ms: number,
+) {
+  await request(
+    {
+      action: "study-presentation-end",
+      workspace,
+      presentation,
+      reveal_ms,
+      unfocused_ms,
+    },
+    z.strictObject({}),
+  );
+}
+
 export async function syncSavedStudy(
   workspace: string,
   assets: string,

@@ -291,6 +291,14 @@ class CopyRequest(Value):
     directory: str
 
 
+class PresentationEndRequest(Value):
+    action: Literal["study-presentation-end"]
+    workspace: str
+    presentation: RowId
+    reveal_ms: Milliseconds | None
+    unfocused_ms: Milliseconds
+
+
 class ViewedRequest(Value):
     action: Literal["study-viewed"]
     workspace: str
@@ -310,6 +318,7 @@ type Request = Annotated[
     | SettingsRequest
     | ApplyFitRequest
     | CopyRequest
-    | ViewedRequest,
+    | ViewedRequest
+    | PresentationEndRequest,
     Field(discriminator="action"),
 ]

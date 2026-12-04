@@ -44,6 +44,7 @@ Every request has `action` and `workspace`. Unknown fields are rejected.
 | `study-apply-fit` | `parameters: float[]` | `Settings` | Preset parameters | `parameter_set`, `setting_change` |
 | `study-copy` | `directory: str` | `StoreCopy` | Closed, copied, opened again | `store_event` |
 | `study-viewed` | `card_id: CardId`, `deck: DeckPath`, `shown_ms: int`, `unfocused_ms: int` | `{}` | No | `editor_view` |
+| `study-presentation-end` | `presentation: PresentationId`, `reveal_ms: int \| null`, `unfocused_ms: int` | `{}` | No | `presentation_end` |
 
 No action updates or deletes a row of the learning record.
 
@@ -198,6 +199,12 @@ session's finished screen. The completed session remains in the record.
   cause. The store is open and unchanged afterward.
 - After a copy, `undoable` is false until the next grade.
 
+### `study-presentation-end`
+
+- Writes one `presentation_end` row for a presentation that ended with no grade
+  (FR-028). `reveal_ms` is `null` when the back was not shown; `back_shown` is 1
+  exactly when it is not `null`. The window measures both times.
+
 ### `study-viewed`
 
 - Writes one `editor_view` row for a card that was open in the editor and has left it
@@ -243,7 +250,7 @@ window. This table gives the rules that tie the window to the bridge.
 | --- | --- |
 | Entry points | **Study** on the workspace, on each folder, and on each deck in the tree; a **Study** command in the Ctrl-K menu. |
 | Card | The native `front` source; after reveal, the `back` source below it. Both use the shared editor renderer in read-only mode, with the active macro set and recorded media. |
-| Timing | The window measures, with its monotonic clock, the time from the card on screen to the reveal, the time from the reveal to the grade, and the time in both that the window was hidden or without focus. The time with a dialog of the app open over the card is not time without focus (`spec.md`, FR-028). It sends the three values with the grade. For a presentation that ends with no grade, it sends whether the back was shown, the time to the reveal, and the time without focus with the action that ends the presentation (T120). |
+| Timing | The window measures, with its monotonic clock, the time from the card on screen to the reveal, the time from the reveal to the grade, and the time in both that the window was hidden or without focus. The time with a dialog of the app open over the card is not time without focus (`spec.md`, FR-028). It sends the three values with the grade. When a presentation leaves the screen with no grade (the user leaves the session or edits the card, or a new presentation replaces it), the window sends `study-presentation-end` with the time to the reveal, `null` when the back was not shown, and the time without focus. |
 | Undo | Enabled when `undoable` is true. When false, its tooltip gives the reason. |
 | Session end | The window sends `study-end` when the user leaves the session and when the queue is finished. The Finished state stays on screen after that end. A card that returns, and Undo from the Finished state, start a new session on the same scope (`spec.md`, FR-032). |
 | Attach | For `Unattached`, the window lists each store with its paths, whether its current path exists, its last use, and its numbers of cards and grades. The user attaches one or starts a new one. Study is unavailable until the choice; the editor keeps working. |

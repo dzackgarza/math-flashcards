@@ -3155,6 +3155,7 @@ export default function App() {
               undoReason={study.undoReason}
               stopped={study.stopped}
               onStopped={(message) => stopStudy(message, true)}
+              onRecordFailed={setError}
               onUndo={undoStudy}
               onEdit={editStudy}
               onSettings={refreshStudyQueue}
