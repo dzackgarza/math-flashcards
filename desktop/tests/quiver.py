@@ -14,7 +14,113 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 from xml.etree import ElementTree
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Page, Request, Route, expect, sync_playwright
+
+NOT_COMPILED = "Diagram not compiled yet. The diagram job compiles it."
+
+
+class DiagramJobs:
+    def __init__(self, page: Page) -> None:
+        self.page = page
+        self.runs: list[list[float]] = []
+        self.saves: list[float] = []
+        self.open: dict[Request, list[float]] = {}
+        page.on("request", self.sent)
+        page.on("requestfinished", self.ended)
+        page.on("requestfailed", self.ended)
+
+    @staticmethod
+    def action(request: Request) -> str | None:
+        if not request.url.endswith("/api/request") or request.method != "POST":
+            return None
+        return request.post_data_json["action"]
+
+    def sent(self, request: Request) -> None:
+        if self.action(request) == "compile-diagrams":
+            run = [time.monotonic(), float("inf")]
+            self.runs.append(run)
+            self.open[request] = run
+
+    def ended(self, request: Request) -> None:
+        if request in self.open:
+            self.open.pop(request)[1] = time.monotonic()
+        elif self.action(request) == "save":
+            self.saves.append(time.monotonic())
+
+    def settle(self, count: int) -> None:
+        for _ in range(1200):
+            if len(self.runs) >= count and not self.open:
+                break
+            self.page.wait_for_timeout(100)
+        self.page.wait_for_timeout(3000)
+        assert len(self.runs) == count and not self.open, (count, self.runs)
+
+    def sequential(self) -> None:
+        for before, after in zip(self.runs, self.runs[1:]):
+            assert before[1] <= after[0], self.runs
+
+    def after_saves(self, first: int) -> None:
+        for start, _ in self.runs[first:]:
+            saves = [saved for saved in self.saves if saved < start]
+            assert saves and start - saves[-1] >= 1.95, (start, self.saves)
+
+
+def compile_command(page: Page) -> None:
+    page.keyboard.press("Control+K")
+    page.locator("[data-action]").filter(
+        has_text=re.compile(r"^Compile diagrams$")
+    ).click()
+
+
+def held_compile(page: Page, jobs: DiagramJobs) -> None:
+    held: list[Route] = []
+
+    def hold(route: Route) -> None:
+        if route.request.post_data_json["action"] == "compile-diagrams" and not held:
+            held.append(route)
+        else:
+            route.continue_()
+
+    page.route("**/api/request", hold)
+    count = len(jobs.runs)
+    compile_command(page)
+    for _ in range(100):
+        if held:
+            break
+        page.wait_for_timeout(100)
+    assert held, "Compile diagrams sent no request"
+    compile_command(page)
+    compile_command(page)
+    page.wait_for_timeout(1000)
+    assert len(jobs.runs) == count + 1, jobs.runs
+    held[0].continue_()
+    page.unroute("**/api/request", hold)
+    jobs.settle(count + 2)
+    jobs.sequential()
+
+
+def other_workspace(page: Page, jobs: DiagramJobs, other: Path) -> None:
+    (other / "Second.md").write_text(
+        '::: {.front card-id="second-diagram"}\nAn arrow:\n\n'
+        "\\begin{tikzcd}\n\tP \\arrow[r] & Q\n\\end{tikzcd}\n"
+        ":::\n\n"
+        '::: {.back card-id="second-diagram"}\nAn arrow.\n:::\n'
+    )
+    count = len(jobs.runs)
+    page.get_by_role("button", name="Workspace", exact=True).click()
+    page.get_by_label("Workspace folder").fill(str(other))
+    page.get_by_role("button", name="Open workspace").click()
+    chooser = page.get_by_role("dialog", name="Choose a study store")
+    chooser.get_by_role("button", name="Start new", exact=True).click()
+    page.get_by_text("Second", exact=True).last.click()
+    front = page.locator(".side-editor.front")
+    expect(front.get_by_text(NOT_COMPILED, exact=True)).to_be_visible(timeout=30000)
+    jobs.settle(count)
+    compile_command(page)
+    expect(front.get_by_role("img", name="Rendered commutative diagram")).to_be_visible(
+        timeout=120000
+    )
+    jobs.settle(count + 1)
 
 
 def main() -> None:
@@ -39,6 +145,7 @@ def main() -> None:
             errors: list[str] = []
             outside: list[str] = []
             page.on("pageerror", lambda error: errors.append(str(error)))
+            jobs = DiagramJobs(page)
             page.on(
                 "request",
                 lambda request: (
@@ -54,17 +161,16 @@ def main() -> None:
                 page.get_by_label("Workspace folder").fill(str(root))
                 page.get_by_role("button", name="Open workspace").click()
                 page.get_by_text("Diagrams", exact=True).last.click()
+                back = page.locator(".side-editor.back")
+                expect(back.get_by_text(NOT_COMPILED, exact=True)).to_be_visible(
+                    timeout=30000
+                )
+                jobs.settle(1)
+                held_compile(page, jobs)
 
-                # The actual legacy link is decoded by the vendored Quiver
-                # importer and presented as a diagram, never fetched remotely.
                 back = page.locator(".side-editor.back")
                 edit = back.get_by_role("button", name="Edit in Quiver")
                 expect(edit).to_be_visible(timeout=30000)
-                # The old iframe used fractional CSS transforms of Quiver's
-                # independently rasterized arrow/label layers. That made the
-                # double curved arrow jagged and left a focus-point outline.
-                # The preview must instead be the *compiled* vector SVG used
-                # for Anki, painted atomically as one image in the document.
                 preview = back.get_by_role("img", name="Rendered commutative diagram")
                 expect(preview).to_be_visible(timeout=120000)
                 page.wait_for_function(
@@ -87,9 +193,7 @@ def main() -> None:
                     back.locator('iframe[title="Rendered commutative diagram"]').count()
                     == 0
                 )
-                assert (
-                    "q.uiver.app" in deck.read_text()
-                )  # viewing never rewrites source
+                assert "q.uiver.app" in deck.read_text()
                 page.screenshot(path=str(artifacts / "quiver-card-preview.png"))
                 back.get_by_role("button", name="View larger").click()
                 enlarged = page.get_by_role("dialog", name="Commutative diagram")
@@ -105,7 +209,6 @@ def main() -> None:
                 )
                 page.keyboard.press("Escape")
                 expect(enlarged).not_to_be_visible()
-                # Normal card view shows the diagram, not the opaque link.
                 assert all(
                     "q.uiver.app" not in text
                     for text in back.locator(".cm-content").all_inner_texts()
@@ -135,12 +238,9 @@ def main() -> None:
                     raise AssertionError("The Quiver import was not saved in the deck.")
                 assert r"\arrow[" in saved and "nfold" in saved
                 assert "Remember: categorical limits." in saved
-                # One authored diagram and one *literal* TeX code example.
                 assert saved.count(r"\begin{tikzcd}") == 2
                 authored = re.search(r"\\begin\{tikzcd\}[\s\S]*?\\end\{tikzcd\}", saved)
                 assert authored is not None
-                # The diagram job compiles the saved diagram; the preview then
-                # shows exactly the job's SVG for the authored source.
                 compiled = page.request.post(
                     "http://127.0.0.1:1420/api/request",
                     headers={"x-flashcards": "1", "content-type": "application/json"},
@@ -180,8 +280,6 @@ def main() -> None:
                     1
                 )
 
-                # Reimport the canonical TikZ-cd, including its higher-cell
-                # styles, and verify cancelling leaves the authored file alone.
                 edit = back.get_by_role("button", name="Edit in Quiver")
                 edit.click()
                 expect(frame.locator(".vertex")).to_have_count(15, timeout=30000)
@@ -189,7 +287,6 @@ def main() -> None:
                 page.get_by_role("button", name="Cancel", exact=True).click()
                 assert deck.read_text() == saved
 
-                # Create a new diagram with the *actual* Quiver grid gestures.
                 page.locator(".side-editor.front").get_by_role(
                     "button", name="New diagram"
                 ).click()
@@ -208,8 +305,6 @@ def main() -> None:
                 else:
                     raise AssertionError("The new Quiver diagram was not saved.")
 
-                # Export through the real Python/Pandoc/Ankdown backend. Both
-                # diagrams must be embedded as offline SVG in the Anki note.
                 def backend(payload: dict[str, object]) -> dict[str, object]:
                     response = page.request.post(
                         "http://127.0.0.1:1420/api/request",
@@ -245,6 +340,11 @@ def main() -> None:
                 assert len(fields) == 1 and fields[0].count("<svg") == 2
                 assert "undefinedLiteralExample" in fields[0]
                 assert "q.uiver.app" not in fields[0]
+                jobs.after_saves(3)
+                with tempfile.TemporaryDirectory(
+                    prefix="flashcards-quiver-other-"
+                ) as other:
+                    other_workspace(page, jobs, Path(other))
                 assert not outside, outside
                 assert not errors, errors
             finally:
