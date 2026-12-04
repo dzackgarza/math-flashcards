@@ -100,7 +100,6 @@ def main(artifacts: Path) -> None:
                 browser.close()
                 api.dispose()
 
-        # Prepare a due review at Anki's leech threshold with the isolated host stopped.
         hosts = [
             p
             for p in psutil.process_iter(["cmdline"])
@@ -111,7 +110,6 @@ def main(artifacts: Path) -> None:
         assert len(hosts) == 1
         hosts[0].terminate()
         hosts[0].wait(timeout=10)
-        # Seed an expired pair, then let Anki's real retention policy remove it.
         expired = store / "backups/backup-2000-01-01-00.00.00.colpkg"
         shutil.copy2(first_backup, expired)
         shutil.copy2(
@@ -178,6 +176,7 @@ def main(artifacts: Path) -> None:
                 begun = send("study-begin", scope={"kind": "workspace"})
                 offered = begun["next"]
                 assert offered["card_id"] == "leech-card"
+                assert offered["leech"] is False, offered
                 following = send(
                     "study-answer",
                     session=begun["session"],
@@ -186,8 +185,8 @@ def main(artifacts: Path) -> None:
                     timing={"reveal_ms": 1000, "grade_ms": 2000, "unfocused_ms": 0},
                 )
                 assert following["card_id"] == "leech-card", following
+                assert following["leech"] is True, following
             finally:
-                # Native shutdown closes stdin. SIGTERM is not an exit-backup test.
                 host.stdin.close()
                 assert host.wait(timeout=30) == 0
                 host.stdout.close()
@@ -208,7 +207,6 @@ def main(artifacts: Path) -> None:
         finally:
             collection.close()
 
-        # The record holds the tag that Anki's scheduler added (FR-045).
         def leech_changes():
             with closing(sqlite3.connect(store / "record.sqlite3")) as record:
                 return record.execute(
@@ -241,10 +239,8 @@ def main(artifacts: Path) -> None:
                         "Study cards ready", timeout=30000
                     )
 
-                # A sync of unchanged decks adds no tag change for the leech.
                 open_workspace()
                 assert leech_changes() == changes
-                # A later card change of the leech keeps the tag.
                 (workspace / "Leech.md").write_text(
                     '::: {.front card-id="leech-card"}\nRecall this.\n:::\n\n'
                     '::: {.back card-id="leech-card"}\nA corrected answer.\n:::\n'

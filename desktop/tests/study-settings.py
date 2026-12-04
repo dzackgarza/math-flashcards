@@ -110,12 +110,15 @@ def main(artifacts: Path) -> None:
                 (artifacts / "window.txt").write_text(page.locator("body").inner_text())
                 browser.close()
 
-            # A session of one deck obeys the same daily limits (FR-023): the
-            # three new cards of today are used, and three of six are left.
             begun = request(
                 "study-begin", scope={"kind": "deck", "path": "Settings.md"}
             )
             assert begun["next"]["state"] == "Finished", begun
+            assert (
+                begun["next"]["learning_later"],
+                begun["next"]["review_limit_reached"],
+                begun["next"]["new_limit_reached"],
+            ) == (0, False, True), begun
             request("study-end", session=begun["session"])
 
             def stop_host():
@@ -136,8 +139,6 @@ def main(artifacts: Path) -> None:
                 "reviews_per_day": 200,
                 "desired_retention": 0.95,
             }
-            # A separate workspace has no new cards introduced today. Anki's
-            # review limit includes those introductions unless configured otherwise.
             source = (workspace / "Settings.md").read_text()
             workspace = workspace / "Reviews"
             workspace.mkdir()
@@ -146,8 +147,6 @@ def main(artifacts: Path) -> None:
             opened = request("study-open")
             browser.close()
             stop_host()
-            # Dated review states belong to Anki. Prepare five due cards through
-            # its library, then exercise queue order and limits through the UI.
             collection = Collection(str(Path(opened["store"]) / "collection.anki2"))
             try:
                 cards = collection.find_cards("")[:5]
@@ -200,7 +199,6 @@ def main(artifacts: Path) -> None:
                 assert lower[:-1] == higher[:-1], (lower, higher)
                 assert higher[-1] < lower[-1], (lower, higher)
                 study.get_by_role("button", name="Show answer", exact=False).click()
-                # Numeric edits must not grade the card behind the modal.
                 settings("0", "2", "0.98")
                 with closing(sqlite3.connect(opened["record"])) as record:
                     assert record.execute(
@@ -242,7 +240,19 @@ def main(artifacts: Path) -> None:
                     )
                 for _ in range(2):
                     study.get_by_role("button", name="Show answer", exact=False).click()
-                    study.get_by_role("button", name="Good", exact=False).click()
+                    with page.expect_response(
+                        lambda response: response.url.endswith("/api/request")
+                        and response.request.post_data_json["action"]
+                        == "study-answer"
+                    ) as answered:
+                        study.get_by_role("button", name="Good", exact=False).click()
+                limited = answered.value.json()
+                assert limited["state"] == "Finished", limited
+                assert (
+                    limited["learning_later"],
+                    limited["review_limit_reached"],
+                    limited["new_limit_reached"],
+                ) == (0, True, True), limited
                 expect(
                     study.get_by_role("heading", name="Study complete for now")
                 ).to_be_visible()
@@ -268,8 +278,6 @@ def main(artifacts: Path) -> None:
                     assert [row[1:] for row in reviews] == [(2, 0.98)] * 2 + [
                         (5, 0.98)
                     ] * 3, reviews
-                    # The calibration query of the record's contract: each
-                    # prediction with its result; every grade was Good.
                     calibration = record.execute(
                         "SELECT before_retrievability, grade != 'again' AS recalled "
                         "FROM review "
