@@ -1,7 +1,9 @@
 """Render a Study diagram through the real bridge with an empty home."""
 
+import hashlib
 import json
 import os
+import re
 import subprocess
 import tempfile
 from datetime import datetime
@@ -9,6 +11,84 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from evidence import evidence
+
+
+def assets_digest(assets: Path) -> str:
+    return hashlib.sha256(
+        b"".join(
+            str(file.relative_to(assets)).encode()
+            + b"\0"
+            + hashlib.sha256(file.read_bytes()).hexdigest().encode()
+            + b"\0"
+            for file in sorted(path for path in assets.rglob("*") if path.is_file())
+        )
+    ).hexdigest()
+
+
+def cache_key(
+    assets: Path, source: str, template: Path, identity: str, deck: Path, cache: Path
+) -> str:
+    result = subprocess.run(
+        [
+            "pandoc",
+            "-f",
+            "markdown",
+            "-t",
+            "html",
+            "--lua-filter",
+            str(assets / "tikzcd.lua"),
+        ],
+        input=source + "\n",
+        text=True,
+        cwd=deck.parent,
+        env=os.environ
+        | {
+            "LUA_PATH": str(assets / "?.lua") + ";;",
+            "LUA_PATH_5_4": str(assets / "?.lua") + ";;",
+            "FIGURE_STYLES_DIR": str(assets / "styles"),
+            "FIGURE_TEMPLATE_FILE": str(template),
+            "FIGURES_SOURCE_DIR": str(deck.parent),
+            "PANDOC_DOC_PATH": str(deck),
+            "SVG_DIR": str(cache),
+            "TIKZ_RENDER_CONTEXT_HASH": identity,
+            "TIKZ_CACHE_ONLY": "1",
+        },
+        capture_output=True,
+        check=False,
+    )
+    missed = re.findall(r"^\[tikzcd-cache-miss\] ([0-9a-f]{40})$", result.stderr, re.M)
+    assert len(missed) == 1, result.stderr
+    return missed[0]
+
+
+def cache_names(
+    desktop: Path, root: Path, workspace: Path, diagram: str, cache: Path
+) -> None:
+    assets = desktop / "tikz-assets"
+    template = assets / "standalone-tikz.tex"
+    identity = assets_digest(assets)
+    expected = hashlib.sha1(
+        "\0".join([diagram, template.read_text(), identity, str(workspace)]).encode()
+    ).hexdigest()
+    assert [path.name for path in cache.glob("*.svg")] == [f"dzgtikz-{expected}.svg"]
+    probes = root / "probes"
+    probes.mkdir()
+    changed_template = probes / "standalone-tikz.tex"
+    changed_template.write_text(template.read_text() + "%\n")
+    other = probes / "other"
+    other.mkdir()
+    empty = probes / "cache"
+    empty.mkdir()
+    deck = probes / "Probe.md"
+    keys = [
+        cache_key(assets, diagram, template, identity, workspace / "Probe.md", empty),
+        cache_key(assets, diagram.replace("B", "C"), template, identity, deck, empty),
+        cache_key(assets, diagram, changed_template, identity, deck, empty),
+        cache_key(assets, diagram, template, "0" * 64, deck, empty),
+        cache_key(assets, diagram, template, identity, other / "Probe.md", empty),
+    ]
+    assert keys[0] == expected, (keys[0], expected)
+    assert len(set(keys)) == len(keys), keys
 
 
 def operations(state: Path) -> list[str]:
@@ -98,6 +178,13 @@ def main(artifacts: Path) -> None:
             not in {"data", "cache", "config", "state"}
         ]
         assert not misplaced, misplaced
+        cache_names(
+            desktop,
+            root,
+            workspace,
+            diagram,
+            home / "cache" / "math-flashcards" / "tikz-images",
+        )
         assert sorted(operations(home / "state")) == [
             "compile-diagrams",
             "render-diagram",

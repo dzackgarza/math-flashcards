@@ -17,10 +17,13 @@ import sys
 import tempfile
 import time
 import zipfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from playwright.sync_api import (
     APIResponse,
+    Page,
     Request,
     Route,
     WebSocketRoute,
@@ -130,11 +133,53 @@ def startup() -> None:
                 browser.close()
 
 
-def missing_pandoc() -> None:
-    """An action that needs Pandoc fails with its cause when the bridge has no Pandoc."""
+@contextmanager
+def second_bridge(root: Path, path: str, name: str) -> Iterator[Page]:
     desktop = Path(__file__).resolve().parents[1]
     artifacts = desktop / "test-artifacts"
     artifacts.mkdir(exist_ok=True)
+    environment = os.environ | {
+        "PATH": path,
+        "XDG_DATA_HOME": str(root / "data"),
+        "XDG_STATE_HOME": str(root / "state"),
+        "XDG_CACHE_HOME": str(root / "cache"),
+        "FLASHCARDS_WORKSPACE": "",
+    }
+    with (artifacts / f"{name}-server.log").open("w") as log:
+        bridge = subprocess.Popen(
+            ["bunx", "vite", "--host", "127.0.0.1", "--port", "1421", "--strictPort"],
+            cwd=desktop,
+            env=environment,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+        )
+    try:
+        subprocess.run(
+            ["bunx", "wait-on", "-t", "60000", "http-get://127.0.0.1:1421"],
+            check=True,
+        )
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1440, "height": 1000})
+            page.goto("http://127.0.0.1:1421")
+            try:
+                yield page
+            finally:
+                page.screenshot(path=str(artifacts / f"{name}.png"))
+                browser.close()
+    finally:
+        bridge.terminate()
+        bridge.wait(timeout=10)
+
+
+def open_workspace(page: Page, workspace: Path) -> None:
+    page.get_by_role("button", name="Workspace", exact=True).click()
+    page.get_by_label("Workspace folder").fill(str(workspace))
+    page.get_by_role("button", name="Open workspace", exact=True).click()
+
+
+def missing_pandoc() -> None:
+    """An action that needs Pandoc fails with its cause when the bridge has no Pandoc."""
     with tempfile.TemporaryDirectory(prefix="flashcards-no-pandoc-") as directory:
         root = Path(directory)
         workspace = root / "workspace"
@@ -150,64 +195,52 @@ def missing_pandoc() -> None:
             for entry in os.environ["PATH"].split(os.pathsep)
             if not (Path(entry) / "pandoc").exists()
         )
-        environment = os.environ | {
-            "PATH": path,
-            "XDG_DATA_HOME": str(root / "data"),
-            "XDG_STATE_HOME": str(root / "state"),
-            "XDG_CACHE_HOME": str(root / "cache"),
-            "FLASHCARDS_WORKSPACE": "",
-        }
         assert shutil.which("pandoc", path=path) is None
-        with (artifacts / "no-pandoc-server.log").open("w") as log:
-            bridge = subprocess.Popen(
-                [
-                    "bunx",
-                    "vite",
-                    "--host",
-                    "127.0.0.1",
-                    "--port",
-                    "1421",
-                    "--strictPort",
-                ],
-                cwd=desktop,
-                env=environment,
-                stdout=log,
-                stderr=subprocess.STDOUT,
+        with second_bridge(root, path, "no-pandoc") as page:
+            open_workspace(page, workspace)
+            page.get_by_text("Plain", exact=True).click()
+            front = page.locator(".side-editor.front .cm-content")
+            expect(front).to_have_text("Plain front.")
+            banner = page.get_by_role("alert").filter(has_text="Action failed")
+            expect(banner).to_have_count(0)
+            front.click()
+            page.keyboard.press("Control+a")
+            page.keyboard.insert_text("Kept front.")
+            expect(banner).to_contain_text(
+                "[Errno 2] No such file or directory: 'pandoc'", timeout=30000
             )
+            expect(front).to_have_text("Kept front.")
+            assert deck.read_text() == source
+
+
+def missing_filter() -> None:
+    """The diagram job fails with its cause when the bridge has no TikZ filter."""
+    desktop = Path(__file__).resolve().parents[1]
+    tikz_filter = desktop / "tikz-assets" / "tikzcd.lua"
+    with tempfile.TemporaryDirectory(prefix="flashcards-no-filter-") as directory:
+        root = Path(directory)
+        workspace = root / "workspace"
+        workspace.mkdir()
+        (workspace / "Arrow.md").write_text(
+            '::: {.front card-id="arrow"}\nAn arrow:\n\n'
+            "\\begin{tikzcd}\n\tP \\arrow[r] & Q\n\\end{tikzcd}\n:::\n\n"
+            '::: {.back card-id="arrow"}\nOne arrow.\n:::\n'
+        )
+        removed = root / "tikzcd.lua"
+        shutil.move(tikz_filter, removed)
         try:
-            subprocess.run(
-                ["bunx", "wait-on", "-t", "60000", "http-get://127.0.0.1:1421"],
-                check=True,
-            )
-            with sync_playwright() as playwright:
-                browser = playwright.chromium.launch()
-                page = browser.new_page(viewport={"width": 1440, "height": 1000})
-                page.goto("http://127.0.0.1:1421")
-                try:
-                    page.get_by_role("button", name="Workspace", exact=True).click()
-                    page.get_by_label("Workspace folder").fill(str(workspace))
-                    page.get_by_role(
-                        "button", name="Open workspace", exact=True
-                    ).click()
-                    page.get_by_text("Plain", exact=True).click()
-                    front = page.locator(".side-editor.front .cm-content")
-                    expect(front).to_have_text("Plain front.")
-                    banner = page.get_by_role("alert").filter(has_text="Action failed")
-                    expect(banner).to_have_count(0)
-                    front.click()
-                    page.keyboard.press("Control+a")
-                    page.keyboard.insert_text("Kept front.")
-                    expect(banner).to_contain_text(
-                        "[Errno 2] No such file or directory: 'pandoc'", timeout=30000
-                    )
-                    expect(front).to_have_text("Kept front.")
-                    assert deck.read_text() == source
-                finally:
-                    page.screenshot(path=str(artifacts / "no-pandoc.png"))
-                    browser.close()
+            with second_bridge(root, os.environ["PATH"], "no-filter") as page:
+                open_workspace(page, workspace)
+                banner = page.get_by_role("alert").filter(has_text="Action failed")
+                expect(banner).to_contain_text(
+                    "The prepared TikZ-cd renderer is missing. Run just desktop-install.",
+                    timeout=60000,
+                )
+                expect(
+                    page.get_by_text("Diagram job failed", exact=True)
+                ).to_be_visible()
         finally:
-            bridge.terminate()
-            bridge.wait(timeout=10)
+            shutil.move(removed, tikz_filter)
 
 
 def main() -> None:
@@ -1101,6 +1134,8 @@ if __name__ == "__main__":
         startup()
     elif arguments.missing_pandoc:
         missing_pandoc()
+        missing_filter()
     else:
         main()
         missing_pandoc()
+        missing_filter()
