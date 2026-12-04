@@ -7,7 +7,7 @@ from pathlib import Path
 from diagnostics import Diagnostics
 from pydantic import TypeAdapter, ValidationError
 
-from study.session import answer, begin, end, next_card, undo, viewed
+from study.session import answer, begin, end, finished, next_card, undo, viewed
 from study.settings import apply_fit, fit, set_settings
 from study.store import Stores
 from study.sync import sync
@@ -76,6 +76,8 @@ def main(*, release: str) -> None:
                                         result = sync(store, Path(workspace), request)
                                     case WorkspaceRequest(action="study-counts"):
                                         result = store.counts()
+                                    case BeginRequest(action="study-finished"):
+                                        result = finished(store, request.scope)
                                     case BeginRequest():
                                         result = begin(store, request.scope)
                                     case SettingsRequest():

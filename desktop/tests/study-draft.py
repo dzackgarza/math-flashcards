@@ -98,7 +98,7 @@ def main(artifacts: Path) -> None:
                 expect(study).to_contain_text("Saved answer.")
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 response = api.post(
                     "/api/request",

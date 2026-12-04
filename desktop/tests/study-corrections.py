@@ -127,7 +127,7 @@ def main(artifacts: Path) -> None:
                 show.click()
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 expect(undo).to_be_enabled()
                 page.keyboard.press("Control+z")
@@ -153,8 +153,6 @@ def main(artifacts: Path) -> None:
                         "select revlog_id from review where undone_at_ms is null and revlog_id is not null"
                     ).fetchall()
                 page.screenshot(path=str(artifacts / "corrected-study.png"))
-                # Successive undos use Anki's returned operation counter, not
-                # UndoStatus.last_step, which is a sequence counter.
                 page.keyboard.press("Control+z")
                 expect(study).to_contain_text(f"Recall {first}.")
                 expect(undo).to_be_disabled()

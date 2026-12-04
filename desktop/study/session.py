@@ -23,6 +23,7 @@ from study.values import (
     StudyFailure,
     StudyFinished,
     StudyNext,
+    StudyReady,
     Value,
     ViewedRequest,
 )
@@ -131,6 +132,34 @@ def undo(store: Store, session: int) -> StudyNext:
     return next_card(store, session)
 
 
+def finished_content(store: Store, counts: Counts, leech: bool) -> StudyFinished:
+    collection = store.collection
+    info = collection.sched.congratulations_info()
+    return StudyFinished(
+        studied_today=collection.studied_today(),
+        next_learning_seconds=info.secs_until_next_learn
+        if info.learn_remaining
+        else None,
+        learning_later=info.learn_remaining,
+        review_limit_reached=info.review_remaining,
+        new_limit_reached=info.new_remaining,
+        leech=leech,
+        counts=counts,
+        undoable=undoable(store),
+    )
+
+
+def finished(store: Store, scope: Scope) -> StudyFinished | StudyReady:
+    select_scope(store, scope.kind, None if scope.kind == "workspace" else scope.path)
+    queue = store.collection.sched.get_queued_cards(fetch_limit=1)
+    if queue.cards:
+        return StudyReady()
+    counts = Counts(
+        new=queue.new_count, learning=queue.learning_count, review=queue.review_count
+    )
+    return finished_content(store, counts, False)
+
+
 def next_card(store: Store, session: int, leech: bool = False) -> StudyNext:
     select_session(store, session)
     collection: anki.collection.Collection = store.collection
@@ -139,19 +168,7 @@ def next_card(store: Store, session: int, leech: bool = False) -> StudyNext:
         new=queue.new_count, learning=queue.learning_count, review=queue.review_count
     )
     if not queue.cards:
-        info = collection.sched.congratulations_info()
-        return StudyFinished(
-            studied_today=collection.studied_today(),
-            next_learning_seconds=info.secs_until_next_learn
-            if info.learn_remaining
-            else None,
-            learning_later=info.learn_remaining,
-            review_limit_reached=info.review_remaining,
-            new_limit_reached=info.new_remaining,
-            leech=leech,
-            counts=counts,
-            undoable=undoable(store),
-        )
+        return finished_content(store, counts, leech)
     queued = queue.cards[0]
     card = collection.get_card(AnkiCardId(queued.card.id))
     card_id = card.note().guid

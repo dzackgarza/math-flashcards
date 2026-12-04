@@ -267,7 +267,7 @@ def main(artifacts: Path) -> None:
                     assert answered.value.ok, answered.value.text()
                     if answered.value.json()["state"] == "Finished":
                         expect(
-                            study.get_by_role("heading", name="Study complete for now")
+                            study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                         ).to_be_visible()
                     else:
                         expect(

@@ -132,6 +132,10 @@ class StudyFinished(Value):
 type StudyNext = Annotated[StudyCard | StudyFinished, Field(discriminator="state")]
 
 
+class StudyReady(Value):
+    state: Literal["Ready"] = "Ready"
+
+
 class Begun(Value):
     session: RowId
     next: StudyNext
@@ -248,7 +252,7 @@ class SyncRequest(Value):
 
 
 class BeginRequest(Value):
-    action: Literal["study-begin"]
+    action: Literal["study-begin", "study-finished"]
     workspace: str
     scope: Scope
 

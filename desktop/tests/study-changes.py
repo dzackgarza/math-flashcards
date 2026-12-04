@@ -116,7 +116,7 @@ def main(artifacts: Path) -> None:
                     study.get_by_role("button", name="Show answer", exact=False).click()
                     study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
             finally:
                 browser.close()
@@ -140,7 +140,7 @@ def main(artifacts: Path) -> None:
                 b.write_text(other + moving)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible(timeout=10000)
                 with closing(sqlite3.connect(record_path)) as record:
                     transfer = record.execute(
@@ -164,7 +164,7 @@ def main(artifacts: Path) -> None:
                 b.rename(c)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
@@ -173,7 +173,7 @@ def main(artifacts: Path) -> None:
                 c.write_text(changed + other)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
@@ -181,7 +181,7 @@ def main(artifacts: Path) -> None:
                 c.write_text(other)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 with closing(sqlite3.connect(record_path)) as record:
                     assert record.execute(
@@ -193,7 +193,7 @@ def main(artifacts: Path) -> None:
                 a.write_text(kept + changed)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 with closing(sqlite3.connect(record_path)) as record:
                     changes = record.execute(
@@ -252,7 +252,7 @@ def main(artifacts: Path) -> None:
                 expect(study).to_contain_text("Updated answer", timeout=10000)
                 a.write_text(kept + changed)
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible(timeout=10000)
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
@@ -261,7 +261,7 @@ def main(artifacts: Path) -> None:
                 c.rename(workspace / "C.retired")
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 expect(page.get_by_role("status", name="Study")).to_have_text(
                     "Study cards ready"
@@ -398,7 +398,7 @@ def main(artifacts: Path) -> None:
                 assert image.evaluate("image => image.naturalWidth > 0")
                 study.get_by_role("button", name="Good", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
             finally:
                 browser.close()
@@ -422,7 +422,7 @@ def main(artifacts: Path) -> None:
                 assert image.evaluate("image => image.naturalWidth > 0")
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 with closing(sqlite3.connect(record_path)) as record:
                     reviews = record.execute(
@@ -463,7 +463,7 @@ def main(artifacts: Path) -> None:
                 a.rename(workspace / "A.retired")
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 expect(study.get_by_label("Remaining cards")).to_have_count(0)
                 with closing(sqlite3.connect(record_path)) as record:

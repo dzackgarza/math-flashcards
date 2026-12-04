@@ -426,6 +426,17 @@ export const gradeLabelsSchema = z.strictObject({
   good: z.string(),
   easy: z.string(),
 });
+const studyFinishedSchema = z.strictObject({
+  state: z.literal("Finished"),
+  studied_today: z.string(),
+  next_learning_seconds: z.number().int().nullable(),
+  learning_later: z.number().int(),
+  review_limit_reached: z.boolean(),
+  new_limit_reached: z.boolean(),
+  leech: z.boolean(),
+  counts: studyCountsSchema,
+  undoable: z.boolean(),
+});
 export const studyNextSchema = z.discriminatedUnion("state", [
   z.strictObject({
     state: z.literal("Card"),
@@ -443,17 +454,11 @@ export const studyNextSchema = z.discriminatedUnion("state", [
     leech: z.boolean(),
     undoable: z.boolean(),
   }),
-  z.strictObject({
-    state: z.literal("Finished"),
-    studied_today: z.string(),
-    next_learning_seconds: z.number().int().nullable(),
-    learning_later: z.number().int(),
-    review_limit_reached: z.boolean(),
-    new_limit_reached: z.boolean(),
-    leech: z.boolean(),
-    counts: studyCountsSchema,
-    undoable: z.boolean(),
-  }),
+  studyFinishedSchema,
+]);
+export const studyRereadSchema = z.discriminatedUnion("state", [
+  studyFinishedSchema,
+  z.strictObject({ state: z.literal("Ready") }),
 ]);
 export const syncResultSchema = z.strictObject({
   changed_cards: z.array(cardIdSchema),
@@ -564,7 +569,7 @@ export const studyRequestSchema = z.discriminatedUnion("action", [
     paths: z.array(deckPathSchema),
   }),
   z.strictObject({
-    action: z.literal("study-begin"),
+    action: z.enum(["study-begin", "study-finished"]),
     workspace: z.string(),
     scope: studyScopeSchema,
   }),

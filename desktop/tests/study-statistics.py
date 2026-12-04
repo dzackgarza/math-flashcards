@@ -102,7 +102,6 @@ def main(artifacts: Path) -> None:
                         expect(
                             study.get_by_role("button", name="Undo", exact=True)
                         ).to_be_disabled()
-                # The remaining card is revealed: Statistics must own its keys.
                 study.get_by_role("button", name="Show answer", exact=False).click()
                 with closing(sqlite3.connect(opened["record"])) as record:
                     before = list(record.iterdump())
@@ -159,7 +158,7 @@ def main(artifacts: Path) -> None:
                 expect(study).to_be_visible()
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Study complete for now")
+                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
                 ).to_be_visible()
                 with closing(sqlite3.connect(opened["record"])) as record:
                     assert record.execute(
