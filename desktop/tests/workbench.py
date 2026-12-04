@@ -84,9 +84,6 @@ def startup() -> None:
                 front.fill("Startup input $x^2$")
                 expect(front).to_contain_text("Startup input")
                 input_seconds = time.monotonic() - typed
-                # Send two CodeMirror input transactions in one browser task.
-                # React can batch both state updates, so the second must not
-                # rebuild the deck from the draft captured before the first.
                 inserted = page.evaluate("""() => {
                   const front = document.querySelector('.side-editor.front .cm-content');
                   const back = document.querySelector('.side-editor.back .cm-content');
@@ -131,6 +128,86 @@ def startup() -> None:
                 context.tracing.stop(path=str(artifacts / "startup-trace.zip"))
                 (artifacts / "startup-errors.json").write_text(json.dumps(errors))
                 browser.close()
+
+
+def missing_pandoc() -> None:
+    """An action that needs Pandoc fails with its cause when the bridge has no Pandoc."""
+    desktop = Path(__file__).resolve().parents[1]
+    artifacts = desktop / "test-artifacts"
+    artifacts.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="flashcards-no-pandoc-") as directory:
+        root = Path(directory)
+        workspace = root / "workspace"
+        workspace.mkdir()
+        deck = workspace / "Plain.md"
+        source = (
+            '::: {.front card-id="plain"}\nPlain front.\n:::\n\n'
+            '::: {.back card-id="plain"}\nPlain back.\n:::\n'
+        )
+        deck.write_text(source)
+        path = os.pathsep.join(
+            entry
+            for entry in os.environ["PATH"].split(os.pathsep)
+            if not (Path(entry) / "pandoc").exists()
+        )
+        environment = os.environ | {
+            "PATH": path,
+            "XDG_DATA_HOME": str(root / "data"),
+            "XDG_STATE_HOME": str(root / "state"),
+            "XDG_CACHE_HOME": str(root / "cache"),
+            "FLASHCARDS_WORKSPACE": "",
+        }
+        assert shutil.which("pandoc", path=path) is None
+        with (artifacts / "no-pandoc-server.log").open("w") as log:
+            bridge = subprocess.Popen(
+                [
+                    "bunx",
+                    "vite",
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    "1421",
+                    "--strictPort",
+                ],
+                cwd=desktop,
+                env=environment,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+            )
+        try:
+            subprocess.run(
+                ["bunx", "wait-on", "-t", "60000", "http-get://127.0.0.1:1421"],
+                check=True,
+            )
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                page = browser.new_page(viewport={"width": 1440, "height": 1000})
+                page.goto("http://127.0.0.1:1421")
+                try:
+                    page.get_by_role("button", name="Workspace", exact=True).click()
+                    page.get_by_label("Workspace folder").fill(str(workspace))
+                    page.get_by_role(
+                        "button", name="Open workspace", exact=True
+                    ).click()
+                    page.get_by_text("Plain", exact=True).click()
+                    front = page.locator(".side-editor.front .cm-content")
+                    expect(front).to_have_text("Plain front.")
+                    banner = page.get_by_role("alert").filter(has_text="Action failed")
+                    expect(banner).to_have_count(0)
+                    front.click()
+                    page.keyboard.press("Control+a")
+                    page.keyboard.insert_text("Kept front.")
+                    expect(banner).to_contain_text(
+                        "[Errno 2] No such file or directory: 'pandoc'", timeout=30000
+                    )
+                    expect(front).to_have_text("Kept front.")
+                    assert deck.read_text() == source
+                finally:
+                    page.screenshot(path=str(artifacts / "no-pandoc.png"))
+                    browser.close()
+        finally:
+            bridge.terminate()
+            bridge.wait(timeout=10)
 
 
 def main() -> None:
@@ -179,8 +256,6 @@ def main() -> None:
                 page.get_by_role("button", name="Workspace", exact=True)
             ).to_have_text(root.name, timeout=30000)
             tree_seconds = time.monotonic() - workspace_started
-            # The default workspace already has a store, so a second workspace
-            # asks which store it uses (FR-041).
             chooser = page.get_by_role("dialog", name="Choose a study store")
             chooser.get_by_role("button", name="Start new", exact=True).click()
             expect(chooser).to_have_count(0)
@@ -193,7 +268,6 @@ def main() -> None:
             editable_seconds = time.monotonic() - selected
             front_math = page.locator(".side-editor.front .cm-content mjx-container")
             back_math = page.locator(".side-editor.back .cm-content mjx-container")
-            # MathJax 4 sets \pi as the mathematical italic letter U+1D70B.
             expect(front_math).to_contain_text("\U0001d70b/6", timeout=30000)
             expect(back_math.first).to_be_visible()
             renderer_seconds = time.monotonic() - selected
@@ -241,7 +315,6 @@ def main() -> None:
                     page.wait_for_timeout(100)
                 raise AssertionError("The deck file did not receive the edit.")
 
-            # Edits save without a command.
             page.get_by_role("button", name="Add card", exact=True).click()
             front_editor = page.locator(".side-editor.front .cm-content")
             back_editor = page.locator(".side-editor.back .cm-content")
@@ -260,7 +333,6 @@ def main() -> None:
             page.get_by_role("combobox", name="Tags", exact=True).fill("edited")
             page.get_by_role("combobox", name="Tags", exact=True).press("Enter")
             expect(front_editor).to_contain_text("Second question paragraph")
-            # \fps sets t in the stmaryrd double brackets of pandoc-config.
             expect(front_editor.locator("mjx-container")).to_have_count(2)
             expect(front_editor.locator("mjx-merror")).to_have_count(0)
             expect(back_editor).to_contain_text("Second fact")
@@ -278,13 +350,11 @@ def main() -> None:
             page.keyboard.press("Escape")
             expect(page.get_by_placeholder("Search")).not_to_be_visible()
 
-            # The status opens the review of changes that the package lacks.
             delayed: list[tuple[Route, APIResponse]] = []
 
             def delay_first_review(route: Route) -> None:
                 payload = route.request.post_data_json
                 if payload.get("action") == "review" and not delayed:
-                    # Delay delivery of the real backend response without changing it.
                     delayed.append((route, route.fetch()))
                 else:
                     route.continue_()
@@ -356,7 +426,6 @@ def main() -> None:
             deck_action("Update Anki package")
             expect(status).to_have_text("Anki package up to date", timeout=60000)
 
-            # A package changed outside the app is out of date without a refresh.
             package.write_bytes(b"changed package")
             expect(status).to_have_text(
                 "The Anki package file changed after generation.", timeout=30000
@@ -373,7 +442,6 @@ def main() -> None:
                     for row in database.execute("SELECT flds FROM notes")
                 )
 
-            # A disk change during an edit asks which version to keep.
             page.get_by_role("button", name="Add card", exact=True).click()
             external_source = (
                 deck_path.read_text()
@@ -393,7 +461,6 @@ def main() -> None:
             ).to_be_visible(timeout=30000)
             assert deck_path.read_text() == external_source
 
-            # The open deck follows its file.
             for side in ("front", "back"):
                 deck_path.write_text(
                     f'---\ntitle: "Unpaired deck"\n---\n\n::: {{.{side} card-id="unpaired"}}\nContent\n:::\n'
@@ -422,8 +489,6 @@ def main() -> None:
                 path=str(artifacts / "generation-failed.png"), full_page=True
             )
 
-            # The Problems drawer lists every equation that does not render and
-            # every card without an answer, in all decks.
             (root / "Analysis" / "Broken.md").write_text(
                 '---\ntitle: "Broken"\n---\n\n::: {.front card-id="macro"}\nUnknown $\\undefinedmacro x$\n:::\n\n::: {.back card-id="macro"}\n$$\\left{ x \\right}$$\n:::\n'
             )
@@ -931,8 +996,6 @@ def main() -> None:
                 expect(page.get_by_text("Action failed", exact=True)).to_have_count(0)
                 page.unroute("**/api/request", delay_deleted_load)
 
-                # A watcher notification that never arrives is recovered by
-                # reconciliation when the window regains focus.
                 page.close()
                 page = context.new_page()
                 page.on("pageerror", lambda error: console.append(str(error)))
@@ -952,7 +1015,6 @@ def main() -> None:
                 page.route_web_socket(re.compile(r".*"), drop_change_events)
                 page.goto("http://127.0.0.1:1420")
                 page.get_by_role("button", name="Workspace", exact=True).click()
-                # The default preference loads into the field before it accepts input.
                 expect(page.get_by_label("Workspace folder")).to_have_value(
                     str(repo.parent / "decks"), timeout=30000
                 )
@@ -982,7 +1044,6 @@ def main() -> None:
                     "Workspace checks complete", timeout=30000
                 )
 
-                # Discovery for a superseded workspace cannot publish its tree.
                 held_discovery: list[tuple[Route, APIResponse]] = []
 
                 def hold_old_discovery(route: Route) -> None:
@@ -1031,13 +1092,15 @@ def main() -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--startup", action="store_true")
+    parser.add_argument("--missing-pandoc", action="store_true")
     arguments = parser.parse_args()
-    # Install the Chromium build of the resolved Playwright version for every scenario.
-    # https://playwright.dev/python/docs/browsers#install-browsers
     subprocess.run(
         [sys.executable, "-m", "playwright", "install", "chromium"], check=True
     )
     if arguments.startup:
         startup()
+    elif arguments.missing_pandoc:
+        missing_pandoc()
     else:
         main()
+        missing_pandoc()

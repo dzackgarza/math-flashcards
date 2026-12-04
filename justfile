@@ -120,6 +120,7 @@ desktop-test scenario="full": desktop-browser
     scenarios["study-interface"] = "xvfb-run -a uv run --upgrade tests/study-interface.py"
     scenarios["editor"] = "uv run --upgrade tests/editor.py"
     scenarios["quiver"] = "uv run --upgrade tests/quiver.py"
+    scenarios["missing-pandoc"] = "uv run --upgrade tests/workbench.py --missing-pandoc"
     environment.setdefault("UV_CACHE_DIR", subprocess.check_output(["uv", "cache", "dir"], text=True).strip())
     environment.setdefault("UV_PYTHON_INSTALL_DIR", subprocess.check_output(["uv", "python", "dir"], text=True).strip())
     environment.setdefault("BUN_INSTALL_CACHE_DIR", subprocess.check_output(["bun", "pm", "cache"], text=True).strip())
