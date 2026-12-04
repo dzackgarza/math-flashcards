@@ -1,0 +1,24 @@
+bun test v1.4.4 (38afee6c8)
+killed 1 dangling process
+
+tests/workspace.test.ts:
+33 | 
+34 | const temporaryWorkspaces: string[] = [];
+35 | afterEach(() => {
+36 |   for (const directory of temporaryWorkspaces.splice(0)) {
+37 |     const cleanup = Bun.spawnSync(["trash", directory]);
+38 |     expect(cleanup.exitCode, cleanup.stderr.toString()).toBe(0);
+                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: null
+
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:38:57)
+(fail) package history remains pending until exact inputs are rechecked [21291.44ms]
+  ^ a beforeEach/afterEach hook timed out for this test.
+
+ 14 pass
+ 1 fail
+ 236 expect() calls
+Ran 15 tests across 3 files. [79.23s]

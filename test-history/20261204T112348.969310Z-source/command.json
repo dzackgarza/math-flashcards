@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bun",
+    "test",
+    "--cwd",
+    "desktop",
+    "tests/cache-lock.test.ts"
+  ],
+  "status": 1,
+  "seconds": 1.59109921498748
+}
