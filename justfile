@@ -50,6 +50,7 @@ desktop-dependencies:
     cd desktop && bun update
     cd desktop/src-tauri && cargo update --quiet
     uv run --upgrade desktop/backend.py prepare
+    "$(cat desktop/runtime.txt)" -I desktop/scripts/anki-release.py
     uv run --upgrade desktop/scripts/prepare-diagrams.py
 
 [private]
@@ -149,6 +150,7 @@ desktop-test scenario="full": desktop-browser
 
 [private]
 desktop-study-test: (desktop-test "study")
+    uv run --upgrade desktop/tests/study-core.py
 
 [private]
 desktop-analysis-test:
