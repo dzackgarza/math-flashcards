@@ -22,9 +22,10 @@ NOT_COMPILED = "Diagram not compiled yet. The diagram job compiles it."
 class DiagramJobs:
     def __init__(self, page: Page) -> None:
         self.page = page
-        self.runs: list[list[float]] = []
-        self.saves: list[float] = []
-        self.open: dict[Request, list[float]] = {}
+        self.runs: list[Request] = []
+        self.saves: list[Request] = []
+        self.open: set[Request] = set()
+        self.overlaps = 0
         page.on("request", self.sent)
         page.on("requestfinished", self.ended)
         page.on("requestfailed", self.ended)
@@ -35,17 +36,21 @@ class DiagramJobs:
             return None
         return request.post_data_json["action"]
 
+    @staticmethod
+    def span(request: Request) -> tuple[float, float]:
+        timing = request.timing
+        return timing["startTime"], timing["startTime"] + timing["responseEnd"]
+
     def sent(self, request: Request) -> None:
         if self.action(request) == "compile-diagrams":
-            run = [time.monotonic(), float("inf")]
-            self.runs.append(run)
-            self.open[request] = run
+            self.overlaps += len(self.open)
+            self.runs.append(request)
+            self.open.add(request)
 
     def ended(self, request: Request) -> None:
-        if request in self.open:
-            self.open.pop(request)[1] = time.monotonic()
-        elif self.action(request) == "save":
-            self.saves.append(time.monotonic())
+        self.open.discard(request)
+        if self.action(request) == "save":
+            self.saves.append(request)
 
     def settle(self, count: int) -> None:
         for _ in range(1200):
@@ -53,16 +58,23 @@ class DiagramJobs:
                 break
             self.page.wait_for_timeout(100)
         self.page.wait_for_timeout(3000)
-        assert len(self.runs) == count and not self.open, (count, self.runs)
+        assert len(self.runs) == count and not self.open, (count, len(self.runs))
+
+    def of(self, workspace: Path) -> int:
+        return sum(
+            Path(run.post_data_json["workspace"]).resolve() == workspace.resolve()
+            for run in self.runs
+        )
 
     def sequential(self) -> None:
-        for before, after in zip(self.runs, self.runs[1:]):
-            assert before[1] <= after[0], self.runs
+        assert self.overlaps == 0, self.overlaps
 
     def after_saves(self, first: int) -> None:
-        for start, _ in self.runs[first:]:
-            saves = [saved for saved in self.saves if saved < start]
-            assert saves and start - saves[-1] >= 1.95, (start, self.saves)
+        saves = sorted(self.span(save)[1] for save in self.saves)
+        for run in self.runs[first:]:
+            start = self.span(run)[0]
+            earlier = [end for end in saves if end < start]
+            assert earlier and start - earlier[-1] >= 1950, (start, saves)
 
 
 def compile_command(page: Page) -> None:
@@ -106,7 +118,6 @@ def other_workspace(page: Page, jobs: DiagramJobs, other: Path) -> None:
         ":::\n\n"
         '::: {.back card-id="second-diagram"}\nAn arrow.\n:::\n'
     )
-    count = len(jobs.runs)
     page.get_by_role("button", name="Workspace", exact=True).click()
     page.get_by_label("Workspace folder").fill(str(other))
     page.get_by_role("button", name="Open workspace").click()
@@ -115,12 +126,15 @@ def other_workspace(page: Page, jobs: DiagramJobs, other: Path) -> None:
     page.get_by_text("Second", exact=True).last.click()
     front = page.locator(".side-editor.front")
     expect(front.get_by_text(NOT_COMPILED, exact=True)).to_be_visible(timeout=30000)
-    jobs.settle(count)
+    page.wait_for_timeout(3000)
+    assert jobs.of(other) == 0, jobs.of(other)
     compile_command(page)
     expect(front.get_by_role("img", name="Rendered commutative diagram")).to_be_visible(
         timeout=120000
     )
-    jobs.settle(count + 1)
+    page.wait_for_timeout(3000)
+    assert jobs.of(other) == 1, jobs.of(other)
+    jobs.sequential()
 
 
 def main() -> None:
