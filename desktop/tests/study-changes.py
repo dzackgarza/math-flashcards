@@ -4,6 +4,7 @@
 # ///
 """Keep scheduling and recorded history through native deck file changes."""
 
+import argparse
 import json
 import os
 import sqlite3
@@ -576,9 +577,6 @@ def duplicate_ids(artifacts: Path) -> None:
                 page.get_by_role("button", name="Workspace", exact=True).click()
                 page.get_by_label("Workspace folder").fill(str(workspace))
                 page.get_by_role("button", name="Open workspace", exact=True).click()
-                page.get_by_role("dialog", name="Choose a study store").get_by_role(
-                    "button", name="Start new", exact=True
-                ).click()
                 expect(page.get_by_role("status", name="Study")).to_have_text(
                     "Study needs attention", timeout=30000
                 )
@@ -643,8 +641,11 @@ def duplicate_ids(artifacts: Path) -> None:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--duplicates", action="store_true")
+    duplicates = parser.parse_args().duplicates
     with evidence(
-        "study-changes", Path(__file__).parent / "fixtures" / "study"
+        "study-duplicates" if duplicates else "study-changes",
+        Path(__file__).parent / "fixtures" / "study",
     ) as artifacts:
-        main(artifacts)
-        duplicate_ids(artifacts)
+        (duplicate_ids if duplicates else main)(artifacts)
