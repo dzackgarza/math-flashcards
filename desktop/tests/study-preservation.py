@@ -46,6 +46,17 @@ def paired(store: Path) -> Path:
     return package
 
 
+def latest_attachment(request, store: Path) -> None:
+    started = request("study-attach", choice={"kind": "new"})
+    assert started["store"] != str(store), started["store"]
+    assert request("study-open")["store"] == started["store"]
+    reattached = request(
+        "study-attach", choice={"kind": "existing", "store": store.name}
+    )
+    assert reattached["store"] == str(store), reattached["store"]
+    assert request("study-open")["store"] == str(store)
+
+
 def main(artifacts: Path) -> None:
     desktop = Path(__file__).resolve().parents[1]
     runtime = subprocess.check_output(
@@ -73,6 +84,7 @@ def main(artifacts: Path) -> None:
 
             opened = request("study-open")
             store = Path(opened["store"])
+            latest_attachment(request, store)
             first_backup = paired(store)
             original = rows(store / "record.sqlite3")
             browser = playwright.chromium.launch(headless=False)
