@@ -20,6 +20,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
+import { z } from "zod";
 import { useHotkeys } from "@mantine/hooks";
 import {
   request,
@@ -129,6 +130,7 @@ function StudySettings({
         };
         form.setValues(values);
         form.resetDirty(values);
+        setFit(opened.fit);
         setReady(true);
       })
       .catch((cause) => {
@@ -210,6 +212,22 @@ function StudySettings({
     }
   }
 
+  async function closeFit() {
+    setPending(true);
+    setFailure(null);
+    try {
+      await request(
+        { action: "study-close-fit", workspace },
+        z.strictObject({}),
+      );
+      setFit(null);
+    } catch (cause) {
+      fail("apply", cause);
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function saveCopy() {
     setPending(true);
     setCopying(true);
@@ -229,6 +247,12 @@ function StudySettings({
       setCopying(false);
     }
   }
+  const retained =
+    fit !== null &&
+    fit.parameters.length === fit.current.length &&
+    fit.parameters.every(
+      (value, index) => Math.fround(value) === Math.fround(fit.current[index]),
+    );
   return (
     <Modal
       opened
@@ -315,32 +339,34 @@ function StudySettings({
                   </Table.Tr>
                 </Table.Tbody>
               </Table>
-              {fit.parameters.every(
-                (value, index) => value === Math.fround(fit.current[index]),
-              ) && <Text size="sm">Anki retained the current parameters.</Text>}
+              {retained && (
+                <Text size="sm">Anki retained the current parameters.</Text>
+              )}
               <details>
                 <summary>Current parameters</summary>
                 <Text size="xs" style={{ overflowWrap: "anywhere" }}>
-                  {fit.current.join(", ")}
+                  {fit.current.map(shortest).join(", ")}
                 </Text>
               </details>
               <details>
                 <summary>Fitted parameters</summary>
                 <Text size="xs" style={{ overflowWrap: "anywhere" }}>
-                  {fit.parameters.join(", ")}
+                  {fit.parameters.map(shortest).join(", ")}
                 </Text>
               </details>
               <Group>
-                <Button
-                  disabled={pending || form.isDirty()}
-                  onClick={() => void applyFit()}
-                >
-                  Apply fit
-                </Button>
+                {!retained && (
+                  <Button
+                    disabled={pending || form.isDirty()}
+                    onClick={() => void applyFit()}
+                  >
+                    Apply fit
+                  </Button>
+                )}
                 <Button
                   variant="default"
                   disabled={pending}
-                  onClick={() => setFit(null)}
+                  onClick={() => void closeFit()}
                 >
                   Close fit
                 </Button>

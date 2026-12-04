@@ -488,20 +488,6 @@ export const storeSummarySchema = z.strictObject({
   cards: z.number().int(),
   responses: z.number().int(),
 });
-export const studyOpenSchema = z.discriminatedUnion("state", [
-  z.strictObject({
-    state: z.literal("Open"),
-    store: z.string(),
-    media: z.string(),
-    record: z.string(),
-    settings: studySettingsSchema,
-    counts: deckCountsSchema,
-  }),
-  z.strictObject({
-    state: z.literal("Unattached"),
-    stores: z.array(storeSummarySchema),
-  }),
-]);
 export const studyFitSchema = z.strictObject({
   parameters: z.array(z.number()),
   current: z.array(z.number()),
@@ -511,6 +497,21 @@ export const studyFitSchema = z.strictObject({
   current_log_loss: z.number(),
   current_rmse_bins: z.number(),
 });
+export const studyOpenSchema = z.discriminatedUnion("state", [
+  z.strictObject({
+    state: z.literal("Open"),
+    store: z.string(),
+    media: z.string(),
+    record: z.string(),
+    settings: studySettingsSchema,
+    counts: deckCountsSchema,
+    fit: studyFitSchema.nullable(),
+  }),
+  z.strictObject({
+    state: z.literal("Unattached"),
+    stores: z.array(storeSummarySchema),
+  }),
+]);
 export const storeCopySchema = z.strictObject({ path: z.string() });
 export const analysisSchema = z.strictObject({
   name: z.string(),
@@ -550,7 +551,12 @@ export const studyErrorSchema = z.strictObject({
 });
 export const studyRequestSchema = z.discriminatedUnion("action", [
   z.strictObject({
-    action: z.enum(["study-open", "study-counts", "study-fit"]),
+    action: z.enum([
+      "study-open",
+      "study-counts",
+      "study-fit",
+      "study-close-fit",
+    ]),
     workspace: z.string(),
   }),
   z.strictObject({

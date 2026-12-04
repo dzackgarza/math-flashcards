@@ -173,23 +173,6 @@ class StoreSummary(Value):
     responses: int
 
 
-class Open(Value):
-    state: Literal["Open"] = "Open"
-    store: str
-    media: str
-    record: str
-    settings: Settings
-    counts: DeckCounts
-
-
-class Unattached(Value):
-    state: Literal["Unattached"] = "Unattached"
-    stores: list[StoreSummary]
-
-
-type StudyOpen = Annotated[Open | Unattached, Field(discriminator="state")]
-
-
 class Fit(Value):
     parameters: list[FiniteFloat]
     current: list[FiniteFloat]
@@ -198,6 +181,24 @@ class Fit(Value):
     rmse_bins: FiniteFloat
     current_log_loss: FiniteFloat
     current_rmse_bins: FiniteFloat
+
+
+class Open(Value):
+    state: Literal["Open"] = "Open"
+    store: str
+    media: str
+    record: str
+    settings: Settings
+    counts: DeckCounts
+    fit: Fit | None
+
+
+class Unattached(Value):
+    state: Literal["Unattached"] = "Unattached"
+    stores: list[StoreSummary]
+
+
+type StudyOpen = Annotated[Open | Unattached, Field(discriminator="state")]
 
 
 class StoreCopy(Value):
@@ -224,7 +225,7 @@ class StudyFailure(Exception):
 
 
 class WorkspaceRequest(Value):
-    action: Literal["study-open", "study-counts", "study-fit"]
+    action: Literal["study-open", "study-counts", "study-fit", "study-close-fit"]
     workspace: str
 
 
