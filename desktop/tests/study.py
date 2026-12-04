@@ -116,6 +116,29 @@ def synchronized_state(store: Path, snapshot: Path) -> dict[str, object]:
     return {"notes": notes, "content": content}
 
 
+def labelled(diagnostics: Path, label: str) -> list[Path]:
+    return [
+        log
+        for log in diagnostics.glob("*/events.jsonl")
+        if json.loads((log.parent / "context.json").read_text())["label"] == label
+    ]
+
+
+def bridge_operations(diagnostics: Path) -> set[str]:
+    names = set()
+    for log in labelled(diagnostics, "bridge"):
+        started, completed = [json.loads(line) for line in log.read_text().splitlines()]
+        assert (started["event"], completed["event"]) == ("started", "completed")
+        assert started["operation"] == completed["operation"]
+        assert datetime.fromisoformat(started["at"]) <= datetime.fromisoformat(
+            completed["at"]
+        )
+        assert completed["outcome"] in ("ok", "error"), completed
+        assert completed["elapsed_seconds"] >= 0, completed
+        names.add(completed["operation"])
+    return names
+
+
 def main(artifacts: Path) -> None:
     desktop = Path(__file__).resolve().parents[1]
     stores = Path(os.environ["XDG_DATA_HOME"]) / "math-flashcards" / "study"
@@ -141,8 +164,10 @@ def main(artifacts: Path) -> None:
                     / "math-flashcards"
                     / "diagnostics"
                 )
-                logs = list(diagnostics.glob("*/events.jsonl"))
-                assert logs, "Opening Study must retain its operation log in XDG state."
+                logs = labelled(diagnostics, "study-host")
+                assert len(logs) == 1, (
+                    "Opening Study must retain its operation log in XDG state."
+                )
                 events = [json.loads(line) for line in logs[0].read_text().splitlines()]
                 completed = [event for event in events if event["event"] == "completed"]
                 opened_event = next(
@@ -897,7 +922,10 @@ def main(artifacts: Path) -> None:
                     page.keyboard.press("Space")
                     page.keyboard.press("4")
                     expect(
-                        study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                        study.get_by_role(
+                            "heading",
+                            name="Congratulations! You have finished this deck for now.",
+                        )
                     ).to_be_visible()
                     expect(study).to_contain_text(
                         re.compile("Studied ⁨13⁩ cards\\s.*today", re.S)
@@ -1127,6 +1155,9 @@ def main(artifacts: Path) -> None:
                     event["error_message"] == unknown["message"] and event["traceback"]
                     for event in failures
                 ), failures
+                assert {"manifest", "checks"} <= bridge_operations(diagnostics), (
+                    bridge_operations(diagnostics)
+                )
                 home = Path(os.environ["HOME"])
                 directories = {
                     Path(os.environ[name]).relative_to(home).parts[0]
