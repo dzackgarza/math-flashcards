@@ -1,0 +1,38 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-timing.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 282 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T200501.434241Z-study-timing
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-timing.py", line 282, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-timing.py", line 150, in main
+    assert "study-sync" not in sent, sent
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['cache-manifest', 'cached-checks', 'study-open', 'study-sync', 'study-counts', 'manifest', 'asset-version', 'cache-manifest', 'cached-checks', 'study-open', 'load', 'study-sync', 'study-counts', 'sources', 'checks', 'study-open', 'search', 'study-sync', 'study-counts']
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-timing.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-timing.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-timing.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-timing.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 90 by signal 2

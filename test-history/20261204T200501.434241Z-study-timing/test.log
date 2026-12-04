@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-timing.py", line 282, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-timing.py", line 150, in main
+    assert "study-sync" not in sent, sent
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['cache-manifest', 'cached-checks', 'study-open', 'study-sync', 'study-counts', 'manifest', 'asset-version', 'cache-manifest', 'cached-checks', 'study-open', 'load', 'study-sync', 'study-counts', 'sources', 'checks', 'study-open', 'search', 'study-sync', 'study-counts']
