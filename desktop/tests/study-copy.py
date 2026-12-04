@@ -7,6 +7,7 @@
 import argparse
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import psutil
 from evidence import evidence
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Locator, Page, Request, Route, expect, sync_playwright
 
 type RecordCell = str | int | float | None
 
@@ -37,6 +38,110 @@ def rows(path: Path) -> dict[str, list[list[RecordCell]]]:
             ]
             for name in tables
         }
+
+
+INTRODUCTION = (
+    "Copy the complete study store to a chosen folder. This includes scheduling, "
+    "recorded history, and retained images."
+)
+
+
+def destination_rules(page: Page, dialog: Locator) -> None:
+    sent: list[Request] = []
+
+    def watch(request: Request) -> None:
+        if (
+            request.url.endswith("/api/request")
+            and request.post_data_json["action"] == "study-copy"
+        ):
+            sent.append(request)
+
+    page.on("request", watch)
+    expect(dialog.get_by_text(INTRODUCTION, exact=True)).to_be_visible()
+    field = dialog.get_by_label("Copy destination", exact=True)
+    save = dialog.get_by_role("button", name="Save a copy", exact=True)
+    expect(field).to_have_value("")
+    expect(save).to_be_disabled()
+    for relative in ("copies", "~/copies"):
+        field.fill(relative)
+        expect(save).to_be_enabled()
+        save.click()
+        expect(
+            dialog.get_by_text("Enter an absolute folder path.", exact=True)
+        ).to_be_visible()
+        page.wait_for_timeout(300)
+        assert sent == [], sent
+    page.remove_listener("request", watch)
+
+
+def held_copy(page: Page, dialog: Locator) -> None:
+    held: list[Route] = []
+
+    def hold(route: Route) -> None:
+        if route.request.post_data_json["action"] == "study-copy":
+            held.append(route)
+        else:
+            route.continue_()
+
+    page.route("**/api/request", hold)
+    dialog.get_by_role("button", name="Save a copy", exact=True).click()
+    expect(dialog.get_by_text("Saving the study store…", exact=True)).to_be_visible()
+    assert len(held) == 1, held
+    held[0].continue_()
+    page.unroute("**/api/request", hold)
+
+
+def choose_store(page: Page, workspace: Path, original: str, store: dict) -> None:
+    dialog = page.get_by_role("dialog", name="Choose a study store")
+    expect(
+        dialog.get_by_text(
+            "Attach the learning history for this workspace, or start a new store.",
+            exact=True,
+        )
+    ).to_be_visible()
+    entry = dialog.get_by_role("region", name=original, exact=True)
+    expect(entry.get_by_text(original, exact=True)).to_be_visible()
+    expect(entry.get_by_text("Folder exists", exact=True)).to_be_visible()
+    used = page.evaluate(
+        "value => new Date(value).toLocaleString()", store["last_used"]
+    )
+    expect(entry.get_by_text(f"Last used: {used}", exact=True)).to_be_visible()
+    expect(entry.get_by_text("Cards: 2", exact=True)).to_be_visible()
+    expect(entry.get_by_text("Grades: 1", exact=True)).to_be_visible()
+    expect(entry).not_to_contain_text("Earlier paths")
+    dialog.get_by_role("button", name="Keep editing", exact=True).click()
+    expect(dialog).to_have_count(0)
+    expect(page.get_by_role("status", name="Study")).to_have_text(
+        "Choose a study store"
+    )
+    page.get_by_role("button", name="Workspace", exact=True).click()
+    page.get_by_role("button", name="Study", exact=True).click()
+    expect(dialog).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    page.get_by_role("button", name="Workspace", exact=True).click()
+    page.get_by_role("button", name="Study", exact=True).click()
+    dialog.get_by_role("button", name=f"Attach {original}", exact=True).click()
+    expect(dialog).to_have_count(0)
+    expect(page.get_by_role("status", name="Study")).to_have_text(
+        "Study cards ready", timeout=30000
+    )
+    expect(page.get_by_role("region", name="Study session")).to_have_count(0)
+
+
+def study_hosts(data: Path) -> list[psutil.Process]:
+    hosts = []
+    for process in psutil.process_iter(["cmdline"]):
+        try:
+            if (
+                process.info["cmdline"] is not None
+                and "study-host" in process.info["cmdline"]
+                and process.environ().get("XDG_DATA_HOME") == str(data)
+            ):
+                hosts.append(process)
+        except psutil.NoSuchProcess:
+            continue
+    return hosts
 
 
 def restore(artifacts: Path) -> None:
@@ -63,12 +168,13 @@ def restore(artifacts: Path) -> None:
             dialog = page.get_by_role("dialog", name="Choose a study store")
             expect(dialog).to_contain_text("Grades: 1")
             page.screenshot(path=str(artifacts / "attach-copy.png"))
-            dialog.get_by_role(
-                "button", name=f"Attach {manifest['original_workspace']}", exact=True
-            ).click()
-            expect(page.get_by_role("status", name="Study")).to_have_text(
-                "Study cards ready", timeout=30000
+            unattached = api.post(
+                "/api/request",
+                data={"action": "study-open", "workspace": str(workspace)},
             )
+            assert unattached.ok, unattached.text()
+            (store,) = unattached.json()["stores"]
+            choose_store(page, workspace, manifest["original_workspace"], store)
             opened = api.post(
                 "/api/request",
                 data={"action": "study-open", "workspace": str(workspace)},
@@ -88,7 +194,10 @@ def restore(artifacts: Path) -> None:
             study.get_by_role("button", name="Show answer", exact=False).click()
             study.get_by_role("button", name="Easy", exact=False).click()
             expect(
-                study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                study.get_by_role(
+                    "heading",
+                    name="Congratulations! You have finished this deck for now.",
+                )
             ).to_be_visible()
             assert len(rows(record)["response"]) == 2
             page.screenshot(path=str(artifacts / "restored-study.png"))
@@ -154,6 +263,7 @@ def main(artifacts: Path) -> None:
                 ).to_be_enabled()
                 study.get_by_role("button", name="Study settings", exact=True).click()
                 dialog = page.get_by_role("dialog", name="Study settings")
+                destination_rules(page, dialog)
                 before = rows(record)
                 counts_before = request("study-counts")["counts"]
                 dialog.get_by_label("Copy destination", exact=True).fill(
@@ -177,12 +287,18 @@ def main(artifacts: Path) -> None:
                 dialog.get_by_label("Copy destination", exact=True).fill(
                     str(destination)
                 )
-                dialog.get_by_role("button", name="Save a copy", exact=True).click()
+                held_copy(page, dialog)
                 expect(dialog.get_by_role("status")).to_contain_text("Copy saved:")
                 expect(dialog.get_by_role("status")).to_be_in_viewport()
                 copied = list(destination.glob("math-flashcards-study-*/*"))
                 assert len(copied) == 1, copied
                 copied = copied[0]
+                assert re.fullmatch(
+                    r"math-flashcards-study-\d{8}T\d{6}\.\d{6}Z", copied.parent.name
+                ), copied
+                expect(dialog.get_by_role("status")).to_have_text(
+                    f"Copy saved: {copied.parent}"
+                )
                 assert copied.name == Path(opened["store"]).name
                 assert {
                     "store.json",
@@ -230,7 +346,10 @@ def main(artifacts: Path) -> None:
                 study.get_by_role("button", name="Show answer", exact=False).click()
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 expect(
                     study.get_by_role("button", name="Undo", exact=True)
@@ -291,6 +410,8 @@ def main(artifacts: Path) -> None:
                     check=True,
                 )
         finally:
+            for host in study_hosts(restored_data):
+                host.wait(timeout=10)
             if state.exists():
                 shutil.copytree(state, artifacts / "restored-application-state")
 

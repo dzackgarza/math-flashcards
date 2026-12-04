@@ -38,7 +38,7 @@ import { SideEditor } from "./editor";
 import type { MathJaxRuntime } from "./math";
 import { isTauri } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { dirname } from "pathe";
+import { dirname, isAbsolute } from "pathe";
 import { open } from "@tauri-apps/plugin-dialog";
 
 type Grade = "again" | "hard" | "good" | "easy";
@@ -87,6 +87,7 @@ function StudySettings({
   const [fit, setFit] = useState<StudyFit | null>(null);
   const [fitting, setFitting] = useState(false);
   const [destination, setDestination] = useState("");
+  const [destinationError, setDestinationError] = useState("");
   const [copying, setCopying] = useState(false);
   const [copied, setCopied] = useState("");
   const copyStatus = useRef<HTMLParagraphElement>(null);
@@ -229,13 +230,18 @@ function StudySettings({
   }
 
   async function saveCopy() {
+    if (!isAbsolute(destination.trim())) {
+      setDestinationError("Enter an absolute folder path.");
+      return;
+    }
+    setDestinationError("");
     setPending(true);
     setCopying(true);
     setCopied("");
     setFailure(null);
     try {
       const result = await request(
-        { action: "study-copy", workspace, directory: destination },
+        { action: "study-copy", workspace, directory: destination.trim() },
         storeCopySchema,
       );
       setCopied(result.path);
@@ -376,13 +382,17 @@ function StudySettings({
           )}
           <Title order={3}>Save a copy</Title>
           <Text size="sm">
-            Copy the complete learning store to a chosen folder. This includes
+            Copy the complete study store to a chosen folder. This includes
             scheduling, recorded history, and retained images.
           </Text>
           <TextInput
             label="Copy destination"
             value={destination}
-            onChange={(event) => setDestination(event.currentTarget.value)}
+            error={destinationError || undefined}
+            onChange={(event) => {
+              setDestination(event.currentTarget.value);
+              setDestinationError("");
+            }}
             disabled={pending}
           />
           {isTauri() && (
@@ -394,7 +404,7 @@ function StudySettings({
                   const directory = await open({
                     directory: true,
                     multiple: false,
-                    title: "Choose a destination for the learning store",
+                    title: "Choose a destination for the study store",
                   });
                   if (directory) setDestination(directory);
                 } catch (cause) {
@@ -413,7 +423,7 @@ function StudySettings({
             Save a copy
           </Button>
           {failed("copy")}
-          {copying && <Text role="status">Saving the learning store…</Text>}
+          {copying && <Text role="status">Saving the study store…</Text>}
           {copied && !copying && (
             <Text
               ref={copyStatus}
@@ -1047,7 +1057,7 @@ export function StudyScreen({
                 )
               }
             >
-              Open learning folder
+              Open study store folder
             </Button>
           )}
           {folderError && <Alert color="red">{folderError}</Alert>}

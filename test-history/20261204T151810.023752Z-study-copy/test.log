@@ -1,0 +1,111 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-copy.py", line 400, in <module>
+    (main if mode == "copy" else restore)(artifacts)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-copy.py", line 244, in main
+    destination_rules(page, dialog)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-copy.py", line 60, in destination_rules
+    expect(dialog.get_by_text(INTRODUCTION, exact=True)).to_be_visible()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-copy-157a728e6e085e30/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 14844, in to_be_visible
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_be_visible(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            timeout=to_milliseconds(timeout), visible=visible
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-copy-157a728e6e085e30/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-copy-157a728e6e085e30/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 869, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/study-copy-157a728e6e085e30/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-copy-157a728e6e085e30/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" get_by_role("dialog", name="Study settings").get_by_text("Copy the complete study store to a chosen folder. This includes scheduling, recorded history, and retained images.", exact=True) with timeout 5000ms
+  - waiting for get_by_role("dialog", name="Study settings").get_by_text("Copy the complete study store to a chosen folder. This includes scheduling, recorded history, and retained images.", exact=True)
+
+Aria snapshot:
+- complementary:
+  - heading "Math Flashcards" [level=1]
+  - button "Workspace":
+    - img
+    - text: workspace
+    - img
+  - button "Search Ctrl K":
+    - img
+    - text: Search Ctrl K
+  - tree:
+    - treeitem "Copy Study counts for Copy.md The Anki package is out of date":
+      - img
+      - text: "Copy New: 1 Learn: 0 Due: 0"
+  - paragraph: New · Learn · Due
+  - text: "New: 1 Learn: 0 Due: 0"
+  - status "Study": Study cards ready
+  - status "Diagrams": Diagrams compiled
+  - status: Workspace checks complete
+  - button "Show problems":
+    - img
+    - text: Problems
+  - button "Review and update Anki packages": Update Anki packages 1
+  - button "New deck":
+    - img
+    - text: New deck
+- region "Study session":
+  - heading "Study" [level=2]
+  - button "Study settings"
+  - button "Undo": Undo Ctrl Z
+  - button "Return to editor Esc"
+  - paragraph: Copy.md
+  - heading "Front" [level=3]
+  - textbox:
+    - img "Triangle"
+  - button "Edit E"
+  - paragraph: 1 + 0 + 0
+  - button "Show Answer Space"
+  - paragraph: "Study store: /home/dzack/.cache/sage-docker-tmp/flashcards-browser-cache-0xnug7oz/data/math-flashcards/study/35e15eb0-9949-4a47-b8fb-61dc0c12adf0"
+  - paragraph: "Learning record: /home/dzack/.cache/sage-docker-tmp/flashcards-browser-cache-0xnug7oz/data/math-flashcards/study/35e15eb0-9949-4a47-b8fb-61dc0c12adf0/record.sqlite3"
+- dialog "Study settings":
+  - banner:
+    - heading "Study settings" [level=2]
+    - button:
+      - img
+  - paragraph: These settings apply to the whole workspace. Initial values are Anki defaults.
+  - text: New cards per day
+  - paragraph: Whole number from 0 to 9999
+  - textbox "New cards per day": "20"
+  - text: Reviews per day
+  - paragraph: Whole number from 0 to 9999
+  - textbox "Reviews per day": "200"
+  - text: Target recall
+  - paragraph: 0.70 to 0.99. A higher target schedules reviews sooner.
+  - textbox "Target recall": "0.9"
+  - button "Save settings"
+  - button "Fit scheduler"
+  - heading "Save a copy" [level=3]
+  - paragraph: Copy the complete learning store to a chosen folder. This includes scheduling, recorded history, and retained images.
+  - text: Copy destination
+  - textbox "Copy destination"
+  - button "Save a copy" [disabled]
