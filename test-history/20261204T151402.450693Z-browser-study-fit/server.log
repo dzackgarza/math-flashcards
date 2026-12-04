@@ -1,0 +1,40 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-fit.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 217 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T151408.122644Z-study-fit
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-fit.py", line 359, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-fit.py", line 293, in main
+    assert rows[1][2:] == (
+           ^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    ), rows
+    ^
+AssertionError: [(1, '[0.21199999749660492, 1.2930999994277954, 2.30649995803833, 8.295599937438965, 6.413300037384033, 0.8334000110626221, 3.019399881362915, 0.0010000000474974513, 1.8722000122070312, 0.16660000383853912, 0.7960000038146973, 1.4835000038146973, 0.061400000005960464, 0.2628999948501587, 1.648300051689148, 0.6014000177383423, 1.8729000091552734, 0.5425000190734863, 0.09120000153779984, 0.0658000037074089, 0.1542000025510788]', 'anki-default', None, None, None), (2, '[0.03463928773999214, 0.21128332614898682, 0.3768656551837921, 1.355441927909851, 6.577783107757568, 0.6588054299354553, 3.1963953971862793, 0.0010000000474974513, 1.6944738626480103, 0.33284199237823486, 0.6167711615562439, 1.4738467931747437, 0.0721736028790474, 0.2718053460121155, 1.629257321357727, 0.6014000177383423, 1.6939642429351807, 0.5425000190734863, 0.09120000153779984, 0.0658000037074089, 0.10000000149011612]', 'fit', 181, 0.8249598145484924, 0.24608908593654633)]
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-fit.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-fit.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-fit.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-fit.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 83 by signal 2

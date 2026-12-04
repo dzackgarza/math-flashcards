@@ -44,8 +44,6 @@ class Metadata(Value):
 
 
 def deck_name(path: str) -> str:
-    # Encode complete UTF-8 components with Python's reversible bytes.hex().
-    # Anki normalizes names and splits "::": research.md R5.
     return "::".join(
         ["Workspace", *(part.encode().hex() for part in path.split("/") if part)]
     )
@@ -137,8 +135,6 @@ class Store:
             ):
                 if row[0] in recorded:
                     continue
-                # A later card state is not evidence for the state after an old
-                # review. Recover only the facts in Anki's durable review row.
                 self.record.response(
                     Response(
                         presentation=None,
@@ -188,6 +184,7 @@ class Store:
                 desired_retention=preset["desiredRetention"],
             ),
             counts=self.counts(),
+            fit=self.pending_fit,
         )
 
     def counts(self) -> DeckCounts:
@@ -271,8 +268,6 @@ class Store:
                 StudyError(kind="CopyFailed", message=str(error))
             ) from error
         copied = parent / self.metadata.id
-        # Closing both SQLite owners checkpoints their WALs. Reopen the same
-        # objects to preserve the active session and writer (research.md R18).
         self.collection.close()
         self.record.close()
         try:
@@ -296,8 +291,6 @@ class Store:
         if self.collection.create_backup(
             backup_folder=str(directory), force=False, wait_for_completion=True
         ):
-            # Anki owns filenames and may replace a same-second backup. Compare
-            # file metadata rather than reconstructing its local timestamp (R4).
             changed = [
                 path
                 for path in directory.glob("backup-*.colpkg")
@@ -313,8 +306,6 @@ class Store:
             with closing(sqlite3.connect(temporary)) as snapshot:
                 self.record.connection.backup(snapshot)
             temporary.replace(package.with_suffix(".sqlite3"))
-        # Anki's retention policy removes collection backups. Keep each record
-        # snapshot for exactly as long as its matching collection backup remains.
         for snapshot in directory.glob("backup-*.sqlite3"):
             if not snapshot.with_suffix(".colpkg").exists():
                 send2trash(str(snapshot))

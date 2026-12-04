@@ -40,6 +40,7 @@ Every request has `action` and `workspace`. Unknown fields are rejected.
 | `study-end` | `session: SessionId` | `{}` | No | `session_end` |
 | `study-set-settings` | `settings: Settings` | `Settings` | Preset | `setting_change` |
 | `study-fit` | | `Fit` | No | No |
+| `study-close-fit` | | `{}` | No | No |
 | `study-apply-fit` | `parameters: float[]` | `Settings` | Preset parameters | `parameter_set`, `setting_change` |
 | `study-copy` | `directory: str` | `StoreCopy` | Closed, copied, opened again | `store_event` |
 | `study-viewed` | `card_id: CardId`, `deck: DeckPath`, `shown_ms: int`, `unfocused_ms: int` | `{}` | No | `editor_view` |

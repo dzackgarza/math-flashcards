@@ -23,11 +23,11 @@ def set_settings(store: Store, settings: Settings) -> Settings:
     preset["new"]["perDay"] = settings.new_per_day
     preset["rev"]["perDay"] = settings.reviews_per_day
     preset["desiredRetention"] = settings.desired_retention
-    # Anki invalidates the queue when deck configuration changes; R9.
     store.collection.decks.update_config(preset)
     for key, value in changes.items():
         store.record.setting_change(key, json.dumps(previous[key]), json.dumps(value))
     store.grade_responses.clear()
+    store.pending_fit = None
     return store.opened().settings
 
 
@@ -63,8 +63,6 @@ def fit(store: Store) -> Fit:
             ignore_revlogs_before_ms=0,
         )
     except BackendError as error:
-        # Anki's Python layer has no distinct insufficient-data exception.
-        # rslib/src/error/mod.rs translates it through this same fluent key (R14).
         if str(error) == collection.tr.deck_config_not_enough_history():
             raise StudyFailure(
                 StudyError(kind="NotEnoughHistory", message=str(error))

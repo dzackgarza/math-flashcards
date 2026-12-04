@@ -25,6 +25,7 @@ from study.values import (
     StudyError,
     StudyFailure,
     SyncRequest,
+    Value,
     ViewedRequest,
     WorkspaceRequest,
 )
@@ -62,6 +63,7 @@ def main(*, release: str) -> None:
                                 | CopyRequest()
                                 | WorkspaceRequest(action="study-counts")
                                 | WorkspaceRequest(action="study-fit")
+                                | WorkspaceRequest(action="study-close-fit")
                             ):
                                 store = stores.attached(workspace)
                                 if store is None:
@@ -84,6 +86,9 @@ def main(*, release: str) -> None:
                                         result = set_settings(store, request.settings)
                                     case WorkspaceRequest(action="study-fit"):
                                         result = fit(store)
+                                    case WorkspaceRequest(action="study-close-fit"):
+                                        store.pending_fit = None
+                                        result = Value()
                                     case ApplyFitRequest():
                                         result = apply_fit(store, request.parameters)
                                     case CopyRequest():
