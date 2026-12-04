@@ -116,7 +116,10 @@ def main(artifacts: Path) -> None:
                     study.get_by_role("button", name="Show answer", exact=False).click()
                     study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
             finally:
                 browser.close()
@@ -140,7 +143,10 @@ def main(artifacts: Path) -> None:
                 b.write_text(other + moving)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible(timeout=10000)
                 with closing(sqlite3.connect(record_path)) as record:
                     transfer = record.execute(
@@ -164,7 +170,10 @@ def main(artifacts: Path) -> None:
                 b.rename(c)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
@@ -173,7 +182,10 @@ def main(artifacts: Path) -> None:
                 c.write_text(changed + other)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
@@ -181,7 +193,10 @@ def main(artifacts: Path) -> None:
                 c.write_text(other)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 with closing(sqlite3.connect(record_path)) as record:
                     assert record.execute(
@@ -193,7 +208,10 @@ def main(artifacts: Path) -> None:
                 a.write_text(kept + changed)
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 with closing(sqlite3.connect(record_path)) as record:
                     changes = record.execute(
@@ -252,7 +270,10 @@ def main(artifacts: Path) -> None:
                 expect(study).to_contain_text("Updated answer", timeout=10000)
                 a.write_text(kept + changed)
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible(timeout=10000)
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
@@ -261,7 +282,10 @@ def main(artifacts: Path) -> None:
                 c.rename(workspace / "C.retired")
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 expect(page.get_by_role("status", name="Study")).to_have_text(
                     "Study cards ready"
@@ -398,7 +422,10 @@ def main(artifacts: Path) -> None:
                 assert image.evaluate("image => image.naturalWidth > 0")
                 study.get_by_role("button", name="Good", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
             finally:
                 browser.close()
@@ -422,7 +449,10 @@ def main(artifacts: Path) -> None:
                 assert image.evaluate("image => image.naturalWidth > 0")
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 with closing(sqlite3.connect(record_path)) as record:
                     reviews = record.execute(
@@ -463,7 +493,10 @@ def main(artifacts: Path) -> None:
                 a.rename(workspace / "A.retired")
                 study = start_study(page)
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 expect(study.get_by_label("Remaining cards")).to_have_count(0)
                 with closing(sqlite3.connect(record_path)) as record:
@@ -528,8 +561,90 @@ def main(artifacts: Path) -> None:
             api.dispose()
 
 
+def duplicate_ids(artifacts: Path) -> None:
+    with tempfile.TemporaryDirectory(prefix="flashcards-duplicates-") as directory:
+        workspace = Path(directory) / "workspace"
+        workspace.mkdir()
+        first, second = workspace / "Z.md", workspace / "a.md"
+        first.write_text(card("shared", "From Z"))
+        second.write_text(card("shared", "From a") + card("solo", "S"))
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=False)
+            page = browser.new_page()
+            try:
+                page.goto("http://127.0.0.1:1420")
+                page.get_by_role("button", name="Workspace", exact=True).click()
+                page.get_by_label("Workspace folder").fill(str(workspace))
+                page.get_by_role("button", name="Open workspace", exact=True).click()
+                page.get_by_role("dialog", name="Choose a study store").get_by_role(
+                    "button", name="Start new", exact=True
+                ).click()
+                expect(page.get_by_role("status", name="Study")).to_have_text(
+                    "Study needs attention", timeout=30000
+                )
+                api = page.request
+                opened = api.post(
+                    "http://127.0.0.1:1420/api/request",
+                    headers={"x-flashcards": "1"},
+                    data={"action": "study-open", "workspace": str(workspace)},
+                )
+                assert opened.ok, opened.text()
+                record_path = Path(opened.json()["record"])
+
+                def changes():
+                    with closing(sqlite3.connect(record_path)) as record:
+                        return record.execute(
+                            "select a.card_id, a.kind, a.to_deck, c.back from card_change a join content c on a.content=c.id order by a.id"
+                        ).fetchall()
+
+                def synced(path: Path, text: str) -> None:
+                    with page.expect_response(
+                        lambda response: (
+                            '"study-sync"' in (response.request.post_data or "")
+                        ),
+                        timeout=30000,
+                    ):
+                        path.write_text(text)
+
+                def problems(text: str) -> None:
+                    page.get_by_role("button", name="Show problems", exact=True).click()
+                    dialog = page.get_by_role("dialog")
+                    expect(dialog).to_contain_text(text, timeout=10000)
+                    page.screenshot(path=str(artifacts / "duplicate-ids.png"))
+                    page.keyboard.press("Escape")
+                    expect(dialog).to_have_count(0)
+
+                problems("Card shared occurs in Z.md, a.md.")
+                assert changes() == [("shared", "added", "Z.md", "From Z")]
+                synced(second, card("shared", "From a") + card("solo", "S2"))
+                problems("Card shared occurs in Z.md, a.md.")
+                assert changes() == [("shared", "added", "Z.md", "From Z")]
+                synced(second, card("solo", "S3"))
+                page.get_by_role("button", name="Show problems", exact=True).click()
+                expect(page.get_by_role("dialog")).not_to_contain_text(
+                    "Duplicate card", timeout=10000
+                )
+                page.keyboard.press("Escape")
+                expected = [
+                    ("shared", "added", "Z.md", "From Z"),
+                    ("solo", "added", "a.md", "S3"),
+                ]
+                assert changes() == expected, changes()
+                synced(
+                    first,
+                    card("shared", "Z again")
+                    + card("shared", "Z twice")
+                    + card("late", "L"),
+                )
+                problems("Card shared has a duplicate front.")
+                assert changes() == expected, changes()
+            finally:
+                browser.close()
+
+
 if __name__ == "__main__":
     with evidence(
         "study-changes", Path(__file__).parent / "fixtures" / "study"
     ) as artifacts:
         main(artifacts)
+        duplicate_ids(artifacts)

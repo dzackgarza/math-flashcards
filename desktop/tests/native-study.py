@@ -26,6 +26,50 @@ from send2trash import send2trash
 from Xlib import X, display, protocol
 
 
+def data_home_defaults(artifacts: Path) -> None:
+    desktop = Path(__file__).resolve().parents[1]
+    release = json.loads((desktop / "package.json").read_text())["version"]
+    for name, value in (("unset", None), ("empty", ""), ("relative", "data")):
+        with tempfile.TemporaryDirectory(prefix="flashcards-data-home-") as temporary:
+            root = Path(temporary) / "home"
+            root.mkdir()
+            workspace = Path(temporary) / "workspace"
+            workspace.mkdir()
+            environment = {
+                key: entry
+                for key, entry in os.environ.items()
+                if not key.startswith("XDG_")
+            } | {"HOME": str(root)}
+            if value is not None:
+                environment["XDG_DATA_HOME"] = value
+            result = subprocess.run(
+                [
+                    (desktop / "runtime.txt").read_text().strip(),
+                    "-I",
+                    str(desktop / "backend.py"),
+                    "study-host",
+                    "--release",
+                    release,
+                ],
+                input=json.dumps({"action": "study-open", "workspace": str(workspace)})
+                + "\n",
+                env=environment,
+                cwd=temporary,
+                text=True,
+                capture_output=True,
+            )
+            (artifacts / f"data-home-{name}.log").write_text(result.stderr)
+            assert result.returncode == 0, result.stderr
+            reply = json.loads(result.stdout)
+            assert reply["ok"], reply
+            store = Path(reply["result"]["store"])
+            assert store.parent == root / ".local/share/math-flashcards/study", (
+                name,
+                store,
+            )
+            assert not (Path(temporary) / "data").exists(), name
+
+
 def main(artifacts: Path) -> None:
     desktop = Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory(prefix="flashcards-native-study-") as temporary:
@@ -506,4 +550,5 @@ if __name__ == "__main__":
     with evidence(
         "native-study", Path(__file__).parent / "fixtures" / "study"
     ) as artifacts:
+        data_home_defaults(artifacts)
         main(artifacts)
