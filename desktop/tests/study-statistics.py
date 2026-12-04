@@ -7,10 +7,13 @@
 import os
 import re
 import sqlite3
+import subprocess
 import tempfile
 import time
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from pathlib import Path
+from uuid import uuid4
 
 import psutil
 from anki.cards_pb2 import FsrsMemoryState
@@ -134,6 +137,36 @@ def dialog_rows(page: Page, dialog: Locator, record: str) -> None:
         ).to_be_enabled()
     finally:
         Path(record + ".moved").rename(record)
+
+
+ADDED = """import sqlite3
+
+from analysis import Analysis, AnalysisTable, Column
+
+title = "Added analysis"
+summary = "Count of self-graded presentations, added while the app runs."
+
+
+def run(connection: sqlite3.Connection) -> AnalysisTable:
+    (count,) = connection.execute("select count(*) from review").fetchone()
+    return AnalysisTable(
+        analysis=Analysis(name=__name__.rpartition(".")[2], title=title, summary=summary),
+        columns=[Column(name="Presentations")],
+        rows=[[count]],
+    )
+"""
+
+
+@contextmanager
+def added_analysis() -> Iterator[None]:
+    catalog = Path(__file__).resolve().parents[1] / "analysis" / "catalog"
+    module = catalog / f"added_{uuid4().hex}.py"
+    module.write_text(ADDED)
+    try:
+        yield
+    finally:
+        compiled = list((catalog / "__pycache__").glob(f"{module.stem}.*.pyc"))
+        subprocess.run(["trash", str(module), *map(str, compiled)], check=True)
 
 
 def main(artifacts: Path) -> None:
@@ -280,12 +313,19 @@ def main(artifacts: Path) -> None:
                     assert record.execute(
                         "select count(*) from response"
                     ).fetchone() == (4,)
-                page.keyboard.press("Control+k")
-                page.get_by_placeholder("Search decks, cards, and commands").fill(
-                    "Statistics"
-                )
-                page.get_by_role("button", name="Statistics", exact=True).click()
-                expect(page.get_by_role("dialog", name="Statistics")).to_be_visible()
+                with added_analysis():
+                    page.keyboard.press("Control+k")
+                    page.get_by_placeholder("Search decks, cards, and commands").fill(
+                        "Statistics"
+                    )
+                    page.get_by_role("button", name="Statistics", exact=True).click()
+                    expect(dialog).to_be_visible()
+                    expect(
+                        dialog.get_by_role("button", name="Added analysis", exact=True)
+                    ).to_be_visible()
+                    expect(dialog).to_contain_text(
+                        "Count of self-graded presentations, added while the app runs."
+                    )
             finally:
                 (artifacts / "window.txt").write_text(page.locator("body").inner_text())
                 browser.close()
