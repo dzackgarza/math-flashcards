@@ -1,0 +1,2 @@
+{"id": "8dbd74f0-e895-417b-8040-502fdb4b3fd8", "operation": "manifest", "input_sha256": "e8666970b2096e4ece2724ed6a1960e920f05d9a81f232414553a586cc0e68ae", "event": "started", "at": "2026-12-04T16:56:31.724123+00:00"}
+{"id": "8dbd74f0-e895-417b-8040-502fdb4b3fd8", "operation": "manifest", "input_sha256": "e8666970b2096e4ece2724ed6a1960e920f05d9a81f232414553a586cc0e68ae", "event": "completed", "at": "2026-12-04T16:56:31.725841+00:00", "outcome": "ok", "elapsed_seconds": 0.0009299310040660203, "profile": "8dbd74f0-e895-417b-8040-502fdb4b3fd8.pstats"}
