@@ -44,6 +44,8 @@ DECKS = {
     "Other.md": ["o1"],
     "Edit.md": ["e1", "e2", "e3"],
     "Done.md": ["done"],
+    "Undo.md": ["u1", "u2", "u3", "u4"],
+    "Leech.md": ["leech"],
 }
 LONG_LINES = 60
 DIAGRAM = "\\begin{tikzcd}\nA \\arrow[r, \"f\"] & B\n\\end{tikzcd}"
@@ -698,6 +700,100 @@ def action_failed(window: Window, artifacts: Path) -> None:
     expect(window.study).to_have_count(0)
 
 
+def notification(window: Window, text: str) -> Locator:
+    return window.page.locator(".mantine-Notification-root").filter(has_text=text)
+
+
+def closes_after_three_seconds(
+    window: Window, shown: Locator, artifacts: Path, name: str
+) -> None:
+    expect(shown).to_be_visible()
+    window.page.wait_for_timeout(2000)
+    expect(shown).to_be_visible()
+    window.screenshot(artifacts, name)
+    expect(shown).to_have_count(0, timeout=3000)
+
+
+def undo_messages(window: Window, artifacts: Path) -> None:
+    undo = window.button("Undo")
+    window.begin("Undo.md")
+    expect(undo).to_be_disabled()
+    expect(undo).to_have_attribute("title", "Grade a card to enable Undo.")
+    window.page.keyboard.press("Space")
+    graded = window.latest()["card_id"]
+    window.grade_by(lambda: window.page.keyboard.press("3"), "good")
+    expect(undo).to_be_enabled()
+    expect(undo).to_have_attribute("title", "Undo the last grade")
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+
+    window.begin("Undo.md")
+    expect(undo).to_be_enabled()
+    with window.page.expect_response(
+        lambda response: response.url.endswith("/api/request")
+        and response.request.post_data_json["action"] == "study-undo"
+    ) as undone:
+        window.page.keyboard.press("u")
+    assert undone.value.ok, undone.value.text()
+    returned = time.monotonic()
+    expect(window.button("Show Answer")).to_be_visible()
+    assert time.monotonic() - returned <= 0.5, time.monotonic() - returned
+    assert window.latest()["card_id"] == graded, window.latest()
+    expect(window.study.get_by_text(f"Recall {graded}.", exact=True)).to_be_visible()
+    closes_after_three_seconds(
+        window, notification(window, "Answer Card undone"), artifacts, "undone"
+    )
+    expect(undo).to_be_disabled()
+    expect(undo).to_have_attribute("title", "Grade a card to enable Undo.")
+
+    window.page.keyboard.press("Space")
+    window.grade_by(lambda: window.page.keyboard.press("3"), "good")
+    expect(undo).to_be_enabled()
+    window.button("Return to editor").click()
+    window.begin("Other.md")
+    expect(undo).to_be_disabled()
+    expect(undo).to_have_attribute("title", "Grade a card to enable Undo.")
+    window.button("Return to editor").click()
+
+    window.begin("Undo.md")
+    window.page.keyboard.press("Space")
+    window.grade_by(lambda: window.page.keyboard.press("3"), "good")
+    expect(undo).to_be_enabled()
+    deck = window.workspace / "Undo.md"
+    with window.page.expect_response(
+        lambda response: response.url.endswith("/api/request")
+        and response.request.post_data_json["action"] == "study-sync",
+        timeout=10000,
+    ):
+        deck.write_text(deck.read_text().replace("Answer u4.", "Answer u4, revised."))
+    expect(undo).to_have_attribute(
+        "title", "A card changed. Grade a card to enable Undo."
+    )
+    window.button("Study settings").click()
+    dialog = window.page.get_by_role("dialog", name="Study settings")
+    limit = dialog.get_by_label("New cards per day", exact=True)
+    limit.fill(limit.input_value())
+    dialog.get_by_role("button", name="Save settings", exact=True).click()
+    expect(dialog).to_have_count(0)
+    expect(undo).to_be_disabled()
+    expect(undo).to_have_attribute(
+        "title", "Settings changed. Grade a card to enable Undo."
+    )
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+
+
+def leech_message(window: Window, artifacts: Path) -> None:
+    window.begin("Leech.md")
+    window.page.keyboard.press("Space")
+    window.grade_by(lambda: window.page.keyboard.press("1"), "again")
+    closes_after_three_seconds(
+        window, notification(window, "Card was a leech."), artifacts, "leech"
+    )
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+
+
 def context_menu_keys(window: Window) -> None:
     row = tree_row(window, "Faces.md").locator("xpath=..")
     row.focus()
@@ -979,6 +1075,7 @@ def main(artifacts: Path) -> None:
                 ("Course/Review.md", "easy"),
                 ("Course/Learning.md", "again"),
                 ("Done.md", "easy"),
+                ("Leech.md", "easy"),
             ):
                 begun = request("study-begin", scope={"kind": "deck", "path": path})
                 request(
@@ -997,6 +1094,13 @@ def main(artifacts: Path) -> None:
             )
             assert len(reviews) == 1, reviews
             collection.sched.set_due_date(reviews, "0")
+            (leech,) = collection.db.list(
+                "select cards.id from cards join notes on notes.id = cards.nid where notes.guid = 'leech'"
+            )
+            card = collection.get_card(leech)
+            card.lapses = 7
+            collection.update_card(card)
+            collection.sched.set_due_date([leech], "0")
             collection.close()
 
             window = Window(playwright, workspace, opened["record"])
@@ -1009,6 +1113,8 @@ def main(artifacts: Path) -> None:
                 selection_leaves(window)
                 grade_in_flight(window)
                 action_failed(window, artifacts)
+                undo_messages(window, artifacts)
+                leech_message(window, artifacts)
                 context_menu_keys(window)
                 entry_controls(window, workspace)
                 session_controls(window)

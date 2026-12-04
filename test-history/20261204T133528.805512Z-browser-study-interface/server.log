@@ -1,0 +1,14 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+9:35:29 PM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  VITE v8.3.8  ready in 633 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+9:35:30 PM [vite] (client) [optimizer] bundling dependencies...
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T133547.936754Z-study-interface
+error: recipe `desktop-web` was terminated on line 83 by signal 2

@@ -378,11 +378,10 @@ function StudySettings({
   );
 }
 
-function inMenuOrDialog(event: KeyboardEvent) {
-  return (
-    event.target instanceof Element &&
-    event.target.closest("[role=menu], [role=dialog]") !== null
-  );
+function overlayKey(event: KeyboardEvent) {
+  if (!(event.target instanceof Element)) return false;
+  if (event.target.closest("[role=dialog]")) return true;
+  return event.key === "Escape" && event.target.closest("[role=menu]") !== null;
 }
 
 export function StudyStoreChoice({
@@ -668,7 +667,7 @@ function Presentation({
         event.metaKey ||
         sending.current ||
         stopped ||
-        inMenuOrDialog(event)
+        overlayKey(event)
       )
         return;
       if (event.key === " " || event.key === "Enter") {
@@ -839,7 +838,7 @@ export function StudyScreen({
         event.altKey ||
         event.metaKey ||
         gradingNow.current ||
-        inMenuOrDialog(event)
+        overlayKey(event)
       )
         return;
       if (stopped !== null) {
