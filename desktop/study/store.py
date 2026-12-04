@@ -367,20 +367,26 @@ class Stores:
         self.opened[metadata.id] = store
         return store
 
+    @staticmethod
+    def current(metadata: list[Metadata], workspace: str) -> Metadata | None:
+        return max(
+            (item for item in metadata if item.paths[-1].path == workspace),
+            key=lambda item: datetime.fromisoformat(item.paths[-1].at),
+            default=None,
+        )
+
     def open(self, workspace: str) -> Open | Unattached:
         metadata = self.metadata()
         if not metadata:
             return self.create(workspace).opened()
-        for item in metadata:
-            if item.paths[-1].path == workspace:
-                return self.load(item).opened()
+        current = self.current(metadata, workspace)
+        if current is not None:
+            return self.load(current).opened()
         return Unattached(stores=[self.summary(item) for item in metadata])
 
     def attached(self, workspace: str) -> Store | None:
-        for item in self.metadata():
-            if item.paths[-1].path == workspace:
-                return self.load(item)
-        return None
+        current = self.current(self.metadata(), workspace)
+        return None if current is None else self.load(current)
 
     def summary(self, metadata: Metadata) -> StoreSummary:
         if metadata.id in self.opened:
