@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1576, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1557, in main
+    sidebar_status(window, Path(prepared), artifacts)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1200, in sidebar_status
+    assert alert_lines(alert) == [
+           ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    ], alert_lines(alert)
+    ^
+AssertionError: ['Study needs attention', 'Duplicate card f1: Faces.md, Twice.md Duplicate card o1: Other.md, Twice.md']

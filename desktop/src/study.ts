@@ -170,6 +170,15 @@ export async function syncSavedStudy(
   return [...changed];
 }
 
+function sourceKey(result: SourceResult | undefined) {
+  if (result === undefined) return undefined;
+  return result.state === "ready" ? result.revision : result.message;
+}
+
+function preparingText(applied: number, total: number) {
+  return `Preparing study cards (${applied} of ${total} decks)`;
+}
+
 export function useStudySync(
   workspace: string,
   entries: Entry[],
@@ -179,21 +188,31 @@ export function useStudySync(
   attachmentEpoch: number,
   onChanged: (cards: string[]) => Promise<void>,
 ) {
-  const [status, setStatus] = useState("Preparing study cards");
+  const [status, setStatus] = useState("");
+  const [preparing, setPreparing] = useState(true);
   const [error, setError] = useState("");
   const inputs = useRef({ entries, sources });
   inputs.current = { entries, sources };
+  const applied = useRef(new Map<string, string>());
   const content = JSON.stringify([
     entries.map((entry) => entry.path),
-    [...sources].map(([path, result]) => [
-      path,
-      result.state === "ready" ? result.revision : result.message,
-    ]),
+    [...sources].map(([path, result]) => [path, sourceKey(result)]),
   ]);
   useEffect(() => {
     if (!workspace || !assets) return;
     let cancelled = false;
-    setStatus("Preparing study cards");
+    const started = inputs.current;
+    setPreparing(true);
+    setStatus(
+      preparingText(
+        started.entries.filter(
+          (entry) =>
+            applied.current.get(entry.path) ===
+            sourceKey(started.sources.get(entry.path)),
+        ).length,
+        started.entries.length,
+      ),
+    );
     setError("");
     async function prepare() {
       const opened = await request(
@@ -203,6 +222,7 @@ export function useStudySync(
       if (cancelled) return;
       if (opened.state === "Unattached") {
         setStatus("Choose a study store");
+        setPreparing(false);
         onUnattached(opened);
         return;
       }
@@ -216,6 +236,7 @@ export function useStudySync(
         }),
       );
       const issues = failed.map((item) => `${item.path}: ${item.message}`);
+      const rejected = new Set(failed.map((item) => item.path));
       let pending = paths.length;
       for (let offset = 0; offset < Math.max(decks.length, 1); offset += 8) {
         if (cancelled) return;
@@ -236,25 +257,40 @@ export function useStudySync(
               `Duplicate card ${item.card_id}: ${item.paths.join(", ")}`,
           ),
         );
+        for (const item of result.failed) rejected.add(item.path);
+        for (const item of result.duplicates)
+          for (const path of item.paths) rejected.add(path);
         await onChanged(result.changed_cards);
         pending = result.pending;
+        if (!cancelled)
+          setStatus(preparingText(paths.length - pending, paths.length));
       }
       if (cancelled) return;
+      for (const path of paths) {
+        const key = sourceKey(sources.get(path));
+        if (key !== undefined && !rejected.has(path))
+          applied.current.set(path, key);
+      }
       if (issues.length) {
         setStatus("Study needs attention");
         setError(issues.join("\n"));
-      } else if (pending === 0) setStatus("Study cards ready");
+        setPreparing(false);
+      } else if (pending === 0) {
+        setStatus("Study cards ready");
+        setPreparing(false);
+      }
     }
     void prepare().catch((failure) => {
       if (cancelled) return;
       setStatus("Study preparation failed");
-      setError(String(failure));
+      setError(failure instanceof Error ? failure.message : String(failure));
+      setPreparing(false);
     });
     return () => {
       cancelled = true;
     };
   }, [workspace, content, assets, onUnattached, attachmentEpoch, onChanged]);
-  return { status, error };
+  return { status, preparing, error };
 }
 
 export function useEditorViews(
