@@ -36,6 +36,11 @@ def main(artifacts: Path) -> None:
         preferences = root / "config" / "dev.math.flashcards" / "preferences.json"
         preferences.parent.mkdir(parents=True)
         preferences.write_text(json.dumps({"workspace": str(workspace)}))
+        native = root / "state" / "math-flashcards" / "diagnostics" / "native"
+        native.mkdir(parents=True)
+        earlier = "".join(f"[earlier] line={index}\n" for index in range(3000))
+        assert len(earlier.encode()) > 40000
+        (native / "native.log").write_text(earlier)
         environment = os.environ | {
             "HOME": str(root),
             "TAURI_WEBVIEW_AUTOMATION": "true",
@@ -407,6 +412,16 @@ def main(artifacts: Path) -> None:
                     alive
                 )
                 assert "event=app-exit" in native_log.read_text()
+                assert "[earlier]" not in native_log.read_text()
+                kept = [
+                    log
+                    for log in native.glob("native_*.log")
+                    if log.read_text() == earlier
+                ]
+                assert len(kept) == 1, sorted(native.iterdir())
+                assert json.loads(preferences.read_text()) == {
+                    "workspace": str(workspace)
+                }
                 with closing(sqlite3.connect(opened["record"])) as record:
                     tables = record.execute(
                         "select name from sqlite_master where type='table'"
