@@ -46,15 +46,16 @@ def paired(store: Path) -> Path:
     return package
 
 
-def latest_attachment(request, store: Path) -> None:
-    started = request("study-attach", choice={"kind": "new"})
-    assert started["store"] != str(store), started["store"]
-    assert request("study-open")["store"] == started["store"]
-    reattached = request(
-        "study-attach", choice={"kind": "existing", "store": store.name}
-    )
-    assert reattached["store"] == str(store), reattached["store"]
-    assert request("study-open")["store"] == str(store)
+def latest_attachment(request, other: Path) -> None:
+    def attach(choice: dict[str, str]) -> str:
+        return request("study-attach", workspace=str(other), choice=choice)["store"]
+
+    first = attach({"kind": "new"})
+    second = attach({"kind": "new"})
+    assert first != second
+    assert request("study-open", workspace=str(other))["store"] == second
+    assert attach({"kind": "existing", "store": Path(first).name}) == first
+    assert request("study-open", workspace=str(other))["store"] == first
 
 
 def main(artifacts: Path) -> None:
@@ -84,7 +85,10 @@ def main(artifacts: Path) -> None:
 
             opened = request("study-open")
             store = Path(opened["store"])
-            latest_attachment(request, store)
+            with tempfile.TemporaryDirectory(
+                prefix="flashcards-preservation-other-"
+            ) as other:
+                latest_attachment(request, Path(other))
             first_backup = paired(store)
             original = rows(store / "record.sqlite3")
             browser = playwright.chromium.launch(headless=False)
