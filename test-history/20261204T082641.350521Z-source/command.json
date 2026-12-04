@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bun",
+    "test",
+    "--cwd",
+    "desktop",
+    "tests/source-roundtrip.test.ts"
+  ],
+  "status": 0,
+  "seconds": 47.00795080500393
+}

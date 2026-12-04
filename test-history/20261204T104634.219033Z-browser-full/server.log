@@ -1,0 +1,6 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "uv run --upgrade tests/workbench.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+error: recipe `desktop-web` was terminated on line 80 by signal 15

@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1031, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1011, in main
+    session_controls(window)
+    ~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 767, in session_controls
+    assert [
+           ^
+    ...<3 lines>...
+    ] == [], window.responses[before:]
+    ^^^^^^^
+AssertionError: [<Response url='http://127.0.0.1:1420/api/request' request=<Request url='http://127.0.0.1:1420/api/request' method='POST'>>, <Response url='http://127.0.0.1:1420/api/request' request=<Request url='http://127.0.0.1:1420/api/request' method='POST'>>]

@@ -1,0 +1,38 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 381 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+DEBUGBOX {'x': 132, 'y': 160, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 160, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 340, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 340, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 280, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 280, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 340, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 340, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 310, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 310, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 370, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 310, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 310, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 280, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 280, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 340, 'width': 210, 'height': 35}
+DEBUGBOX {'x': 132, 'y': 340, 'width': 210, 'height': 35}
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T095238.978806Z-study-interface
+error: recipe `desktop-web` was terminated on line 80 by signal 2

@@ -1,0 +1,146 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 358 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T090341.465669Z-study-interface
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1021, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 997, in main
+    grade_in_flight(window)
+    ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 656, in grade_in_flight
+    expect(settings).to_be_visible()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 14844, in to_be_visible
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_be_visible(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            timeout=to_milliseconds(timeout), visible=visible
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 869, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" get_by_role("dialog", name="Study settings") with timeout 5000ms
+  - waiting for get_by_role("dialog", name="Study settings")
+
+Aria snapshot:
+- complementary:
+  - heading "Math Flashcards" [level=1]
+  - button "Workspace":
+    - img
+    - text: flashcards-study-interface-qjyrknc0
+    - img
+  - button "Search Ctrl K":
+    - img
+    - text: Search Ctrl K
+  - tree:
+    - treeitem "Course Study counts for Course" [expanded]:
+      - img
+      - text: "Course New: 1 Learning: 2 Review: 0"
+      - group:
+        - treeitem "Learning Study counts for Course/Learning.md The Anki package is out of date":
+          - img
+          - text: "Learning New: 0 Learning: 1 Review: 0"
+        - treeitem "New Study counts for Course/New.md The Anki package is out of date":
+          - img
+          - text: "New New: 1 Learning: 1 Review: 0"
+        - treeitem "Review Study counts for Course/Review.md The Anki package is out of date":
+          - img
+          - text: "Review New: 0 Learning: 0 Review: 0"
+    - treeitem "Diagram Study counts for Diagram.md The Anki package is out of date":
+      - img
+      - text: "Diagram New: 1 Learning: 0 Review: 0"
+    - treeitem "Done Study counts for Done.md The Anki package is out of date":
+      - img
+      - text: "Done New: 0 Learning: 0 Review: 0"
+    - treeitem "Edit Study counts for Edit.md The Anki package is out of date":
+      - img
+      - text: "Edit New: 2 Learning: 0 Review: 0"
+    - treeitem "Faces Study counts for Faces.md The Anki package is out of date":
+      - img
+      - text: "Faces New: 1 Learning: 2 Review: 0"
+    - treeitem "Images Study counts for Images.md The Anki package is out of date":
+      - img
+      - text: "Images New: 1 Learning: 0 Review: 0"
+    - treeitem "Long Study counts for Long.md The Anki package is out of date":
+      - img
+      - text: "Long New: 1 Learning: 0 Review: 0"
+    - treeitem "Other Study counts for Other.md The Anki package is out of date":
+      - img
+      - text: "Other New: 1 Learning: 0 Review: 0"
+  - paragraph: New · Learning · Review
+  - text: "New: 8 Learning: 4 Review: 0"
+  - status "Study": Study cards ready
+  - status "Diagrams": Diagrams compiled
+  - status: Workspace checks complete
+  - button "Show problems":
+    - img
+    - text: Problems
+  - button "Review and update Anki packages": Update Anki packages 10
+  - button "New deck":
+    - img
+    - text: New deck
+- region "Study session":
+  - heading "Study" [level=2]
+  - button "Study settings"
+  - button "Undo": Undo Ctrl Z
+  - button "Return to editor Esc"
+  - paragraph: Faces.md
+  - heading "Front" [level=3]
+  - textbox
+  - button "Edit E"
+  - paragraph: 1 + 2 + 0
+  - button "Show Answer Space"
+  - paragraph: "Study store: /home/dzack/.cache/sage-docker-tmp/flashcards-browser-cache-chzn639r/data/math-flashcards/study/59841518-54c3-4d3b-a3a3-05a9cb3dc852"
+  - paragraph: "Learning record: /home/dzack/.cache/sage-docker-tmp/flashcards-browser-cache-chzn639r/data/math-flashcards/study/59841518-54c3-4d3b-a3a3-05a9cb3dc852/record.sqlite3"
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-interface.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-interface.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 80 by signal 2

@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1009, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 981, in main
+    loading_diagram(window, artifacts)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 478, in loading_diagram
+    held.wait()
+    ~~~~~~~~~^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 408, in wait
+    assert self.routes, f"The window sent no {self.action}"
+           ^^^^^^^^^^^
+AssertionError: The window sent no render-diagram

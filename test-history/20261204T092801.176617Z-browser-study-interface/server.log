@@ -1,0 +1,154 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 339 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+DEBUGCLICKS ['pointerdown:treeitem:Course:2199', 'contextmenu:treeitem:Course:2199', 'pointerdown:menuitem:Study:2249', 'click:menuitem:Study:2250'] 2
+DEBUGCLICKS ['pointerdown:treeitem:Faces:8882', 'pointerdown:treeitem:Faces:8882', 'contextmenu:treeitem:Faces:8882', 'contextmenu:treeitem:Faces:8882', 'pointerdown:menuitem:Study:8932', 'pointerdown:menuitem:Study:8932', 'click:menuitem:Study:8932', 'click:menuitem:Study:8932'] 5
+DEBUGCLICKS ['pointerdown:treeitem:Diagram:12665', 'pointerdown:treeitem:Diagram:12665', 'pointerdown:treeitem:Diagram:12665', 'contextmenu:treeitem:Diagram:12665', 'contextmenu:treeitem:Diagram:12665', 'contextmenu:treeitem:Diagram:12665', 'pointerdown:menuitem:Study:12715', 'pointerdown:menuitem:Study:12715', 'pointerdown:menuitem:Study:12715', 'click:menuitem:Study:12716', 'click:menuitem:Study:12716', 'click:menuitem:Study:12716'] 5
+DEBUGCLICKS ['pointerdown:treeitem:Edit:17404', 'pointerdown:treeitem:Edit:17404', 'pointerdown:treeitem:Edit:17404', 'pointerdown:treeitem:Edit:17404', 'contextmenu:treeitem:Edit:17405', 'contextmenu:treeitem:Edit:17405', 'contextmenu:treeitem:Edit:17405', 'contextmenu:treeitem:Edit:17405', 'pointerdown:menuitem:Study:17464', 'pointerdown:menuitem:Study:17464', 'pointerdown:menuitem:Study:17464', 'pointerdown:menuitem:Study:17464', 'click:menuitem:Study:17465', 'click:menuitem:Study:17465', 'click:menuitem:Study:17465', 'click:menuitem:Study:17465'] 5
+DEBUGCLICKS ['pointerdown:treeitem:Faces:30348', 'pointerdown:treeitem:Faces:30348', 'pointerdown:treeitem:Faces:30348', 'pointerdown:treeitem:Faces:30348', 'pointerdown:treeitem:Faces:30348', 'contextmenu:treeitem:Faces:30348', 'contextmenu:treeitem:Faces:30348', 'contextmenu:treeitem:Faces:30348', 'contextmenu:treeitem:Faces:30348', 'contextmenu:treeitem:Faces:30348', 'pointerdown:menuitem:Study:30415', 'pointerdown:menuitem:Study:30415', 'pointerdown:menuitem:Study:30415', 'pointerdown:menuitem:Study:30415', 'pointerdown:menuitem:Study:30415', 'click:menuitem:Study:30415', 'click:menuitem:Study:30415', 'click:menuitem:Study:30415', 'click:menuitem:Study:30415', 'click:menuitem:Study:30415'] 5
+DEBUGCLICKS ['pointerdown:treeitem:Faces:31781', 'pointerdown:treeitem:Faces:31781', 'pointerdown:treeitem:Faces:31781', 'pointerdown:treeitem:Faces:31781', 'pointerdown:treeitem:Faces:31781', 'pointerdown:treeitem:Faces:31781', 'contextmenu:treeitem:Faces:31782', 'contextmenu:treeitem:Faces:31782', 'contextmenu:treeitem:Faces:31782', 'contextmenu:treeitem:Faces:31782', 'contextmenu:treeitem:Faces:31782', 'contextmenu:treeitem:Faces:31782', 'pointerdown:menuitem:Study:31982', 'pointerdown:menuitem:Study:31982', 'pointerdown:menuitem:Study:31982', 'pointerdown:menuitem:Study:31982', 'pointerdown:menuitem:Study:31982', 'pointerdown:menuitem:Study:31982', 'click:menuitem:Study:31982', 'click:menuitem:Study:31982', 'click:menuitem:Study:31982', 'click:menuitem:Study:31982', 'click:menuitem:Study:31982', 'click:menuitem:Study:31982'] 5
+DEBUGCLICKS ['pointerdown:treeitem:Done:33582', 'pointerdown:treeitem:Done:33582', 'pointerdown:treeitem:Done:33582', 'pointerdown:treeitem:Done:33582', 'pointerdown:treeitem:Done:33582', 'pointerdown:treeitem:Done:33582', 'pointerdown:treeitem:Done:33582', 'contextmenu:treeitem:Done:33582', 'contextmenu:treeitem:Done:33582', 'contextmenu:treeitem:Done:33582', 'contextmenu:treeitem:Done:33582', 'contextmenu:treeitem:Done:33582', 'contextmenu:treeitem:Done:33582', 'contextmenu:treeitem:Done:33582', 'pointerdown:menuitem:Study:33768', 'pointerdown:menuitem:Study:33768', 'pointerdown:menuitem:Study:33768', 'pointerdown:menuitem:Study:33768', 'pointerdown:menuitem:Study:33768', 'pointerdown:menuitem:Study:33768', 'pointerdown:menuitem:Study:33768', 'click:menuitem:Study:33768', 'click:menuitem:Study:33768', 'click:menuitem:Study:33768', 'click:menuitem:Study:33768', 'click:menuitem:Study:33768', 'click:menuitem:Study:33768', 'click:menuitem:Study:33768'] 5
+DEBUGCLICKS ['pointerdown:treeitem:Faces:34929', 'pointerdown:treeitem:Faces:34929', 'pointerdown:treeitem:Faces:34929', 'pointerdown:treeitem:Faces:34929', 'pointerdown:treeitem:Faces:34929', 'pointerdown:treeitem:Faces:34929', 'pointerdown:treeitem:Faces:34929', 'pointerdown:treeitem:Faces:34929', 'contextmenu:treeitem:Faces:34929', 'contextmenu:treeitem:Faces:34929', 'contextmenu:treeitem:Faces:34929', 'contextmenu:treeitem:Faces:34929', 'contextmenu:treeitem:Faces:34929', 'contextmenu:treeitem:Faces:34929', 'contextmenu:treeitem:Faces:34929', 'contextmenu:treeitem:Faces:34929', 'pointerdown:menuitem:Study:35180', 'pointerdown:menuitem:Study:35180', 'pointerdown:menuitem:Study:35180', 'pointerdown:menuitem:Study:35180', 'pointerdown:menuitem:Study:35180', 'pointerdown:menuitem:Study:35180', 'pointerdown:menuitem:Study:35180', 'pointerdown:menuitem:Study:35180', 'click:menuitem:Study:35180', 'click:menuitem:Study:35180', 'click:menuitem:Study:35180', 'click:menuitem:Study:35180', 'click:menuitem:Study:35180', 'click:menuitem:Study:35180', 'click:menuitem:Study:35180', 'click:menuitem:Study:35180'] 5
+DEBUGCLICKS ['pointerdown:treeitem:Faces:37079', 'pointerdown:treeitem:Faces:37079', 'pointerdown:treeitem:Faces:37079', 'pointerdown:treeitem:Faces:37079', 'pointerdown:treeitem:Faces:37079', 'pointerdown:treeitem:Faces:37079', 'pointerdown:treeitem:Faces:37079', 'pointerdown:treeitem:Faces:37079', 'pointerdown:treeitem:Faces:37079', 'contextmenu:treeitem:Faces:37079', 'contextmenu:treeitem:Faces:37079', 'contextmenu:treeitem:Faces:37079', 'contextmenu:treeitem:Faces:37079', 'contextmenu:treeitem:Faces:37079', 'contextmenu:treeitem:Faces:37079', 'contextmenu:treeitem:Faces:37079', 'contextmenu:treeitem:Faces:37079', 'contextmenu:treeitem:Faces:37079', 'pointerdown:menuitem:Study:37130', 'pointerdown:menuitem:Study:37130', 'pointerdown:menuitem:Study:37130', 'pointerdown:menuitem:Study:37130', 'pointerdown:menuitem:Study:37130', 'pointerdown:menuitem:Study:37130', 'pointerdown:menuitem:Study:37130', 'pointerdown:menuitem:Study:37130', 'pointerdown:menuitem:Study:37130', 'click:menuitem:Study:37130', 'click:menuitem:Study:37130', 'click:menuitem:Study:37130', 'click:menuitem:Study:37130', 'click:menuitem:Study:37130', 'click:menuitem:Study:37130', 'click:menuitem:Study:37130', 'click:menuitem:Study:37130', 'click:menuitem:Study:37130'] 5
+CONSOLE error Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+DEBUGCLICKS ['pointerdown:treeitem:Faces:40813', 'pointerdown:treeitem:Faces:40813', 'pointerdown:treeitem:Faces:40813', 'pointerdown:treeitem:Faces:40813', 'pointerdown:treeitem:Faces:40813', 'pointerdown:treeitem:Faces:40813', 'pointerdown:treeitem:Faces:40813', 'pointerdown:treeitem:Faces:40813', 'pointerdown:treeitem:Faces:40813', 'pointerdown:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'contextmenu:treeitem:Faces:40813', 'pointerdown:menuitem:Study:40863', 'pointerdown:menuitem:Study:40863', 'pointerdown:menuitem:Study:40863', 'pointerdown:menuitem:Study:40863', 'pointerdown:menuitem:Study:40863', 'pointerdown:menuitem:Study:40863', 'pointerdown:menuitem:Study:40863', 'pointerdown:menuitem:Study:40863', 'pointerdown:menuitem:Study:40863', 'pointerdown:menuitem:Study:40863', 'click:menuitem:Study:40863', 'click:menuitem:Study:40863', 'click:menuitem:Study:40863', 'click:menuitem:Study:40863', 'click:menuitem:Study:40863', 'click:menuitem:Study:40863', 'click:menuitem:Study:40863', 'click:menuitem:Study:40863', 'click:menuitem:Study:40863', 'click:menuitem:Study:40863'] 5
+DEBUGCLICKS ['pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'pointerdown:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'contextmenu:treeitem:Images:47779', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'pointerdown:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831', 'click:menuitem:Study:47831'] 5
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+DEBUGCLICKS ['pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'pointerdown:treeitem:Faces:49129', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'contextmenu:treeitem:Faces:49130', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'pointerdown:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181', 'click:menuitem:Study:49181'] 5
+CONSOLE error Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+DEBUGCLICKS ['pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'pointerdown:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'contextmenu:treeitem:Long:55462', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'pointerdown:menuitem:Study:55531', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532', 'click:menuitem:Study:55532'] 5
+CONSOLE error Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+CONSOLE error Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T092807.358706Z-study-interface
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1035, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1021, in main
+    unreadable_store(window, artifacts)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 815, in unreadable_store
+    expect(window.page.get_by_role("alert").filter(has_text="Action failed")).to_be_visible()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 14844, in to_be_visible
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_be_visible(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            timeout=to_milliseconds(timeout), visible=visible
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 869, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" get_by_role("alert").filter(has_text="Action failed") with timeout 5000ms
+  - waiting for get_by_role("alert").filter(has_text="Action failed")
+
+Aria snapshot:
+- complementary:
+  - heading "Math Flashcards" [level=1]
+  - button "Workspace":
+    - img
+    - text: flashcards-study-interface-u5zd1ewg
+    - img
+  - button "Search Ctrl K":
+    - img
+    - text: Search Ctrl K
+  - tree:
+    - treeitem "Course Study counts for Course":
+      - img
+      - text: "Course New: 1 Learning: 2 Review: 0"
+    - treeitem "Diagram Study counts for Diagram.md The Anki package is out of date":
+      - img
+      - text: "Diagram New: 1 Learning: 0 Review: 0"
+    - treeitem "Done Study counts for Done.md The Anki package is out of date":
+      - img
+      - text: "Done New: 0 Learning: 0 Review: 0"
+    - treeitem "Edit Study counts for Edit.md The Anki package is out of date":
+      - img
+      - text: "Edit New: 2 Learning: 0 Review: 0"
+    - treeitem "Faces Study counts for Faces.md The Anki package is out of date":
+      - img
+      - text: "Faces New: 0 Learning: 3 Review: 0"
+    - treeitem "Images Study counts for Images.md The Anki package is out of date":
+      - img
+      - text: "Images New: 1 Learning: 0 Review: 0"
+    - treeitem "Long Study counts for Long.md The Anki package is out of date":
+      - img
+      - text: "Long New: 1 Learning: 0 Review: 0"
+    - treeitem "Other Study counts for Other.md The Anki package is out of date":
+      - img
+      - text: "Other New: 1 Learning: 0 Review: 0"
+  - paragraph: New · Learning · Review
+  - text: "New: 7 Learning: 5 Review: 0"
+  - status "Study": Study cards ready
+  - status "Diagrams": Diagrams compiled
+  - status: Workspace checks complete
+  - button "Show problems":
+    - img
+    - text: Problems
+  - button "Review and update Anki packages": Update Anki packages 10
+  - button "New deck":
+    - img
+    - text: New deck
+- region "Study session":
+  - heading "Study" [level=2]
+  - button "Study settings"
+  - button "Undo" [disabled]: Undo Ctrl Z
+  - button "Return to editor Esc"
+  - paragraph: Course/New.md
+  - heading "Front" [level=3]
+  - textbox
+  - button "Edit E"
+  - paragraph: 7 + 5 + 0
+  - button "Show Answer Space"
+  - paragraph: "Study store: /home/dzack/.cache/sage-docker-tmp/flashcards-browser-cache-3o60pl7c/data/math-flashcards/study/aaa442fb-d11a-4677-977f-17b56e613f7c"
+  - paragraph: "Learning record: /home/dzack/.cache/sage-docker-tmp/flashcards-browser-cache-3o60pl7c/data/math-flashcards/study/aaa442fb-d11a-4677-977f-17b56e613f7c/record.sqlite3"
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-interface.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-interface.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 80 by signal 2
