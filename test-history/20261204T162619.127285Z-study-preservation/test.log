@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-preservation.py", line 343, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-preservation.py", line 256, in main
+    backups_recorded(store)
+    ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-preservation.py", line 71, in backups_recorded
+    assert names and all(BACKUP_NAME.fullmatch(name) for name in names), names
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['backup-2026-12-05-00.26.20.colpkg', 'backup-2026-12-05-00.26.20.sqlite3', 'backup-2026-12-05-00.26.20.sqlite3-shm', 'backup-2026-12-05-00.26.20.sqlite3-wal', 'backup-2026-12-05-00.26.28.colpkg', 'backup-2026-12-05-00.26.28.sqlite3', 'backup-2026-12-05-00.26.28.sqlite3-shm', 'backup-2026-12-05-00.26.28.sqlite3-wal']

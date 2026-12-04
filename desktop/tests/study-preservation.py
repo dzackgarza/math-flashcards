@@ -4,8 +4,10 @@
 # ///
 """Preserve learning through backups, cache rebuilds, and a leech review."""
 
+import configparser
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -13,13 +15,14 @@ import tempfile
 import time
 from contextlib import closing
 from pathlib import Path
+from urllib.parse import unquote
 
 import psutil
 from anki.cards_pb2 import FsrsMemoryState
 from anki.collection import Collection
 from anki.decks import DeckConfigId
 from evidence import evidence
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Page, expect, sync_playwright
 
 
 def rows(path: Path):
@@ -44,6 +47,64 @@ def paired(store: Path) -> Path:
     snapshot = package.with_suffix(".sqlite3")
     assert rows(snapshot) == rows(store / "record.sqlite3")
     return package
+
+
+BACKUP_NAME = re.compile(
+    r"backup-\d{4}-\d{2}-\d{2}-\d{2}\.\d{2}\.\d{2}\.(colpkg|sqlite3)"
+)
+
+
+def trashed(path: Path) -> None:
+    trash = Path(os.environ["XDG_DATA_HOME"]) / "Trash"
+    entries = []
+    for info in (trash / "info").glob("*.trashinfo"):
+        entry = configparser.ConfigParser(interpolation=None)
+        entry.read(info)
+        entries.append((str(trash.parent / unquote(entry["Trash Info"]["Path"])), info))
+    matches = [info for original, info in entries if original == str(path)]
+    assert len(matches) == 1, entries
+    assert (trash / "files" / matches[0].stem).read_bytes()
+
+
+def backups_recorded(store: Path) -> None:
+    names = sorted(path.name for path in (store / "backups").iterdir())
+    assert names and all(BACKUP_NAME.fullmatch(name) for name in names), names
+    packages = sorted((store / "backups").glob("*.colpkg"))
+    assert all(package.with_suffix(".sqlite3").is_file() for package in packages)
+    with closing(sqlite3.connect(store / "record.sqlite3")) as record:
+        recorded = {
+            row[0]
+            for row in record.execute(
+                "select path from store_event where kind='backed-up'"
+            )
+        }
+    assert {str(package) for package in packages} <= recorded, (packages, recorded)
+
+
+def escape_chooser(page: Page, other: Path) -> None:
+    stores = Path(os.environ["XDG_DATA_HOME"]) / "math-flashcards" / "study"
+    before = sorted(stores.iterdir())
+    (other / "Other.md").write_text(
+        '::: {.front card-id="other-card"}\nOther.\n:::\n\n'
+        '::: {.back card-id="other-card"}\nOther answer.\n:::\n'
+    )
+    page.get_by_role("button", name="Workspace", exact=True).click()
+    page.get_by_label("Workspace folder").fill(str(other))
+    page.get_by_role("button", name="Open workspace", exact=True).click()
+    chooser = page.get_by_role("dialog", name="Choose a study store")
+    status = page.get_by_role("status", name="Study")
+    expect(chooser).to_be_visible()
+    chooser.get_by_role("button", name="Keep editing", exact=True).click()
+    expect(chooser).to_have_count(0)
+    expect(status).to_have_text("Choose a study store")
+    page.get_by_role("button", name="Workspace", exact=True).click()
+    page.get_by_role("button", name="Study", exact=True).click()
+    expect(chooser).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(chooser).to_have_count(0)
+    expect(status).to_have_text("Choose a study store")
+    expect(page.get_by_role("region", name="Study session")).to_have_count(0)
+    assert sorted(stores.iterdir()) == before
 
 
 def latest_attachment(request, other: Path) -> None:
@@ -112,6 +173,10 @@ def main(artifacts: Path) -> None:
                 )
                 assert first_backup.is_file()
                 assert first_backup.with_suffix(".sqlite3").is_file()
+                with tempfile.TemporaryDirectory(
+                    prefix="flashcards-preservation-chooser-"
+                ) as other:
+                    escape_chooser(page, Path(other))
             finally:
                 browser.close()
                 api.dispose()
@@ -187,6 +252,8 @@ def main(artifacts: Path) -> None:
                 paired(store)
                 assert not expired.exists()
                 assert not expired.with_suffix(".sqlite3").exists()
+                trashed(expired.with_suffix(".sqlite3"))
+                backups_recorded(store)
                 assert first_backup.is_file()
                 assert first_backup.with_suffix(".sqlite3").is_file()
                 begun = send("study-begin", scope={"kind": "workspace"})
