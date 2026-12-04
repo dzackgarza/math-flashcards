@@ -95,7 +95,7 @@ desktop-editor-test: (desktop-test "editor")
 [private]
 desktop-diagram-test: (desktop-test "quiver")
 
-[private]
+[doc("Run one browser scenario of the desktop app against the dev server, with its evidence under test-history/.")]
 desktop-test scenario="full": desktop-browser
     #!/usr/bin/env -S uv run --no-project --script
     import os
@@ -114,6 +114,7 @@ desktop-test scenario="full": desktop-browser
     scenarios["study-copy"] = "xvfb-run -a uv run --upgrade tests/study-copy.py"
     scenarios["study-preservation"] = "xvfb-run -a uv run --upgrade tests/study-preservation.py"
     scenarios["study-keys"] = "xvfb-run -a uv run --upgrade tests/study-keys.py"
+    scenarios["study-interface"] = "xvfb-run -a uv run --upgrade tests/study-interface.py"
     scenarios["editor"] = "uv run --upgrade tests/editor.py"
     scenarios["quiver"] = "uv run --upgrade tests/quiver.py"
     environment.setdefault("UV_CACHE_DIR", subprocess.check_output(["uv", "cache", "dir"], text=True).strip())
