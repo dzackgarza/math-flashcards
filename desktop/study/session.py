@@ -267,11 +267,17 @@ def answer(store: Store, request: AnswerRequest) -> StudyNext:
     select_session(store, request.session)
     collection = store.collection
     latest = store.record.connection.execute(
-        "select id, card_id from presentation where session=? order by id desc limit 1",
+        "select id, card_id, content from presentation where session=? order by id desc limit 1",
         (request.session,),
     ).fetchone()
     queue = collection.sched.get_queued_cards(fetch_limit=1)
     if latest is None or latest[0] != request.presentation or not queue.cards:
+        raise stale()
+    (content,) = store.record.connection.execute(
+        "select content from card_change where card_id=? order by id desc limit 1",
+        (latest[1],),
+    ).fetchone()
+    if content != latest[2]:
         raise stale()
     queued = queue.cards[0]
     card = collection.get_card(AnkiCardId(queued.card.id))

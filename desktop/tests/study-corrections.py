@@ -12,7 +12,93 @@ from pathlib import Path
 
 import psutil
 from evidence import evidence
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import (
+    APIResponse,
+    Locator,
+    Page,
+    Route,
+    expect,
+    sync_playwright,
+)
+
+
+class UnreadSync:
+    def __init__(self, page: Page) -> None:
+        self.page = page
+        self.held: list[tuple[Route, APIResponse]] = []
+        page.route("**/api/request", self.handle)
+
+    def handle(self, route: Route) -> None:
+        if route.request.post_data_json["action"] == "study-sync":
+            self.held.append((route, route.fetch()))
+        else:
+            route.continue_()
+
+    def wait(self) -> None:
+        for _ in range(200):
+            if self.held:
+                return
+            self.page.wait_for_timeout(50)
+        raise AssertionError("The window sent no study-sync")
+
+    def release(self) -> None:
+        for route, response in self.held:
+            route.fulfill(response=response)
+        self.page.unroute("**/api/request", self.handle)
+
+
+def presentations(record: str, identity: str) -> list[tuple[int, int | None]]:
+    with closing(sqlite3.connect(f"file:{record}?mode=ro", uri=True)) as connection:
+        return connection.execute(
+            "select p.id, r.id from presentation p left join response r on r.presentation = p.id where p.card_id=? order by p.id",
+            (identity,),
+        ).fetchall()
+
+
+def unread_change(page: Page, study: Locator, deck: Path, record: str) -> None:
+    show = study.get_by_role("button", name="Show answer", exact=False)
+    expect(study).to_contain_text("Recall first.")
+    before = presentations(record, "first")
+    unread = UnreadSync(page)
+    deck.write_text(deck.read_text().replace("Corrected first.", "Changed first."))
+    unread.wait()
+    show.click()
+    with page.expect_response(
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-answer"
+        )
+    ) as answered:
+        study.get_by_role("button", name="Easy", exact=False).click()
+    assert answered.value.status == 422, answered.value.text()
+    assert answered.value.json()["kind"] == "StaleCard", answered.value.text()
+    expect(show).to_be_visible()
+    expect(study).to_contain_text("Recall first.")
+    after = presentations(record, "first")
+    assert after[: len(before)] == before and len(after) == len(before) + 1, after
+    assert after[-1][1] is None, after
+    show.click()
+    expect(study).to_contain_text("Changed first.")
+    unread.release()
+
+    expect(show).to_be_visible()
+    unread = UnreadSync(page)
+    source = deck.read_text()
+    deck.write_text(source[source.index('::: {.front card-id="second"}') :])
+    unread.wait()
+    show.click()
+    with page.expect_response(
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json["action"] == "study-answer"
+        )
+    ) as answered:
+        study.get_by_role("button", name="Easy", exact=False).click()
+    assert answered.value.json()["kind"] == "StaleCard", answered.value.text()
+    expect(show).to_be_visible()
+    expect(study).to_contain_text("Recall second.")
+    assert presentations(record, "first")[-1][1] is None
+    unread.release()
 
 
 def main(artifacts: Path) -> None:
@@ -127,7 +213,10 @@ def main(artifacts: Path) -> None:
                 show.click()
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 expect(undo).to_be_enabled()
                 page.keyboard.press("Control+z")
@@ -165,6 +254,9 @@ def main(artifacts: Path) -> None:
                         "select revlog_id from review where undone_at_ms is null and revlog_id is not null"
                     ).fetchall()
                     assert kept == []
+                unread_change(
+                    page, study, workspace / "Corrections.md", store["record"]
+                )
                 expect(page.get_by_role("alert")).to_have_count(0)
                 assert not errors, errors
             finally:
