@@ -37,9 +37,10 @@ Zettlr's shared Pandoc editor, and adding and deleting cards. Edits save automat
 the open deck follows changes that other programs make to its file.
 
 **Study** in the workspace menu reviews the saved native cards with Anki's
-scheduler. Space reveals the answer; keys 1–4 select Again, Hard, Good, and Easy.
-Right-click a deck or folder to study that scope. The tree shows new, learning, and
-review counts. Ctrl-Z undoes the last grade while keeping it in the learning record.
+scheduler. Space or Enter reveals the answer; keys 1–4 select Again, Hard, Good, and
+Easy. Right-click a deck or folder to study that scope. The tree shows the **New**,
+**Learn**, and **Due** counts of Anki's deck list. U or Ctrl+Z undoes the last grade
+while keeping it in the learning record.
 E opens the current card for editing; **Return to Study** saves it and resumes the
 session. A source change disables Undo until the next grade. Escape leaves Study.
 If card structure is invalid, Study uses the last saved content and keeps the draft
