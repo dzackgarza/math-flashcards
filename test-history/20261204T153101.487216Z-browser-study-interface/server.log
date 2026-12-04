@@ -1,0 +1,80 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 511 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T153107.619857Z-study-interface
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1579, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1553, in main
+    undo_messages(window, artifacts)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 809, in undo_messages
+    closes_after_three_seconds(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        window, notification(window, "Answer Card undone"), artifacts, "undone"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 778, in closes_after_three_seconds
+    expect(shown).to_have_count(0, timeout=3000)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15249, in to_have_count
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_have_count(count=count, timeout=to_milliseconds(timeout))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 474, in to_have_count
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have count '0'
+Actual value: 1 
+Call log:
+  - Expect "to_have_count" locator(".mantine-Notification-root").filter(has_text="Answer Card undone") with timeout 3000ms
+  - waiting for locator(".mantine-Notification-root").filter(has_text="Answer Card undone")
+    10 × locator resolved to 1 element
+       - unexpected value "1"
+
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-interface.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-interface.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 83 by signal 2
