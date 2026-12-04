@@ -3,9 +3,9 @@
 import json
 from pathlib import PurePosixPath
 
-import anki.collection  # noqa: F401 -- initialize Anki before its cyclic card imports
+import anki.collection
 from anki.cards import CardId as AnkiCardId
-from anki.scheduler.v3 import CardAnswer, SchedulingState
+from anki.scheduler.v3 import CardAnswer, QueuedCards, SchedulingState
 from pydantic import TypeAdapter
 
 from study.record import Presentation, Response
@@ -16,6 +16,7 @@ from study.values import (
     Begun,
     Counts,
     GradeLabels,
+    Queue,
     Scope,
     StudyCard,
     StudyError,
@@ -25,6 +26,12 @@ from study.values import (
     Value,
     ViewedRequest,
 )
+
+QUEUES: dict[int, Queue] = {
+    QueuedCards.NEW: "new",
+    QueuedCards.LEARNING: "learning",
+    QueuedCards.REVIEW: "review",
+}
 
 
 def stale() -> StudyFailure:
@@ -66,8 +73,6 @@ def select_session(store: Store, session: int) -> None:
 
 
 def interval(state: SchedulingState) -> int:
-    # Anki's scheduling_states.proto owns the units and the state variants.
-    # https://github.com/ankitects/anki/blob/main/proto/anki/scheduler.proto
     normal = state.normal
     match normal.WhichOneof("kind"):
         case "learning":
@@ -126,9 +131,9 @@ def undo(store: Store, session: int) -> StudyNext:
     return next_card(store, session)
 
 
-def next_card(store: Store, session: int) -> StudyNext:
+def next_card(store: Store, session: int, leech: bool = False) -> StudyNext:
     select_session(store, session)
-    collection = store.collection
+    collection: anki.collection.Collection = store.collection
     queue = collection.sched.get_queued_cards(fetch_limit=1)
     counts = Counts(
         new=queue.new_count, learning=queue.learning_count, review=queue.review_count
@@ -136,11 +141,14 @@ def next_card(store: Store, session: int) -> StudyNext:
     if not queue.cards:
         info = collection.sched.congratulations_info()
         return StudyFinished(
-            # Anki's deck overview shows this statement (FR-006).
             studied_today=collection.studied_today(),
             next_learning_seconds=info.secs_until_next_learn
             if info.learn_remaining
             else None,
+            learning_later=info.learn_remaining,
+            review_limit_reached=info.review_remaining,
+            new_limit_reached=info.new_remaining,
+            leech=leech,
             counts=counts,
             undoable=undoable(store),
         )
@@ -232,6 +240,8 @@ def next_card(store: Store, session: int) -> StudyNext:
         ),
         labels=labels,
         counts=counts,
+        queue=QUEUES[queued.queue],
+        leech=leech,
         undoable=undoable(store),
     )
 
@@ -269,6 +279,7 @@ def answer(store: Store, request: AnswerRequest) -> StudyNext:
         request.timing.reveal_ms + request.timing.grade_ms, card.time_limit()
     )
     collection.sched.answer_card(answer)
+    leech = collection.sched.state_is_leech(answer.new_state)
     after = collection.get_card(card.id)
     row = collection.db.first(
         "select id,cid,usn,ease,ivl,lastIvl,factor,time,type from revlog where cid=? order by id desc limit 1",
@@ -302,7 +313,7 @@ def answer(store: Store, request: AnswerRequest) -> StudyNext:
     )
     store.grade_responses[collection.undo_status().last_step] = response
     record_scheduler_tags(store, latest[1], after.note().tags)
-    return next_card(store, request.session)
+    return next_card(store, request.session, leech)
 
 
 def end(store: Store, session: int) -> Value:

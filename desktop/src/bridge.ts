@@ -353,7 +353,6 @@ export const generatedSchema = z.object({
 export const renderedDiagramSchema = z.object({
   path: deckPathSchema,
   source: z.string(),
-  // null: the diagram job has not compiled this source yet.
   svg: z.string().startsWith("<svg").nullable(),
 });
 export const diagramsCompiledSchema = z.object({
@@ -440,12 +439,18 @@ export const studyNextSchema = z.discriminatedUnion("state", [
     references: z.record(z.string(), z.string()),
     labels: gradeLabelsSchema,
     counts: studyCountsSchema,
+    queue: z.enum(["new", "learning", "review"]),
+    leech: z.boolean(),
     undoable: z.boolean(),
   }),
   z.strictObject({
     state: z.literal("Finished"),
     studied_today: z.string(),
     next_learning_seconds: z.number().int().nullable(),
+    learning_later: z.number().int(),
+    review_limit_reached: z.boolean(),
+    new_limit_reached: z.boolean(),
+    leech: z.boolean(),
     counts: studyCountsSchema,
     undoable: z.boolean(),
   }),
@@ -655,9 +660,6 @@ export async function request<Schema extends z.ZodType>(
   return schema.parse(await response.json());
 }
 
-// Calls `changed` after files in the workspace change. The native app uses the
-// Tauri file watcher; the development server forwards its chokidar events over
-// Vite's HMR socket: https://vite.dev/guide/api-plugin.html#client-server-communication
 export async function watchWorkspace(
   root: string,
   changed: (paths: string[]) => void,
@@ -666,7 +668,6 @@ export async function watchWorkspace(
     return watch(
       root,
       (event) => {
-        // Access events describe reads: https://v2.tauri.app/reference/javascript/fs/#watcheventkind
         if (
           event.type !== "any" &&
           event.type !== "other" &&

@@ -29,6 +29,7 @@ type Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 type RowId = Annotated[int, Field(gt=0)]
 type Milliseconds = Annotated[int, Field(ge=0)]
 type Grade = Literal["again", "hard", "good", "easy"]
+type Queue = Literal["new", "learning", "review"]
 
 
 class Card(Value):
@@ -111,6 +112,8 @@ class StudyCard(Value):
     references: dict[str, str]
     labels: GradeLabels
     counts: Counts
+    queue: Queue
+    leech: bool
     undoable: bool
 
 
@@ -118,6 +121,10 @@ class StudyFinished(Value):
     state: Literal["Finished"] = "Finished"
     studied_today: str
     next_learning_seconds: int | None
+    learning_later: int
+    review_limit_reached: bool
+    new_limit_reached: bool
+    leech: bool
     counts: Counts
     undoable: bool
 
