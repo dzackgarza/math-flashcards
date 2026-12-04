@@ -1,0 +1,147 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 554 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T144531.015766Z-study-interface
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1346, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1312, in main
+    deck_tree_counts(window, Path(opened["store"]), artifacts)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 926, in deck_tree_counts
+    expect(legend).to_be_visible()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 14844, in to_be_visible
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_be_visible(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            timeout=to_milliseconds(timeout), visible=visible
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 869, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" get_by_text("New · Learn · Due", exact=True) with timeout 5000ms
+  - waiting for get_by_text("New · Learn · Due", exact=True)
+
+Aria snapshot:
+- complementary:
+  - heading "Math Flashcards" [level=1]
+  - button "Workspace":
+    - img
+    - text: flashcards-study-interface-7ukinb0b
+    - img
+  - button "Search Ctrl K":
+    - img
+    - text: Search Ctrl K
+  - tree:
+    - treeitem "Course Study counts for Course":
+      - img
+      - text: "Course New: 2 Learning: 1 Review: 1"
+    - treeitem "Done Study counts for Done.md The Anki package is out of date":
+      - img
+      - text: "Done New: 0 Learning: 0 Review: 0"
+    - treeitem "Edit Study counts for Edit.md The Anki package is out of date":
+      - img
+      - text: "Edit New: 3 Learning: 0 Review: 0"
+    - treeitem "Empty Study counts for Empty.md":
+      - img
+      - text: "Empty New: 0 Learning: 0 Review: 0"
+    - treeitem "Faces Study counts for Faces.md The Anki package is out of date":
+      - img
+      - text: "Faces New: 3 Learning: 0 Review: 0"
+    - treeitem "Images Study counts for Images.md The Anki package is out of date":
+      - img
+      - text: "Images New: 1 Learning: 0 Review: 0"
+    - 'treeitem "Later Study counts for Later.md Previous package status: Unsynced. Checking current inputs."':
+      - img
+      - text: "Later New: 0 Learning: 0 Review: 0"
+      - 'img "Previous package status: Unsynced. Checking current inputs."'
+    - 'treeitem "Leech Study counts for Leech.md Previous package status: Unsynced. Checking current inputs."':
+      - img
+      - text: "Leech New: 0 Learning: 0 Review: 1"
+      - 'img "Previous package status: Unsynced. Checking current inputs."'
+    - 'treeitem "Limits Study counts for Limits.md Previous package status: Unsynced. Checking current inputs."':
+      - img
+      - text: "Limits New: 1 Learning: 0 Review: 1"
+      - 'img "Previous package status: Unsynced. Checking current inputs."'
+    - 'treeitem "Long Study counts for Long.md Previous package status: Unsynced. Checking current inputs."':
+      - img
+      - text: "Long New: 1 Learning: 0 Review: 0"
+      - 'img "Previous package status: Unsynced. Checking current inputs."'
+    - 'treeitem "Other Study counts for Other.md Previous package status: Unsynced. Checking current inputs."':
+      - img
+      - text: "Other New: 1 Learning: 0 Review: 0"
+      - 'img "Previous package status: Unsynced. Checking current inputs."'
+    - treeitem "Tree Study counts for Tree":
+      - img
+      - text: "Tree New: 2 Learning: 0 Review: 0"
+    - 'treeitem "Undo Study counts for Undo.md Previous package status: Unsynced. Checking current inputs."':
+      - img
+      - text: "Undo New: 4 Learning: 0 Review: 0"
+      - 'img "Previous package status: Unsynced. Checking current inputs."'
+  - paragraph: New · Learning · Review
+  - text: "New: 13 Learning: 1 Review: 3"
+  - status "Study": Study cards ready
+  - status "Diagrams": Diagrams compiled
+  - status: Checking 8 of 16 decks…
+  - button "Show problems":
+    - img
+    - text: Problems (2/16 checked)
+  - button "Review and update Anki packages": Update Anki packages
+  - button "New deck":
+    - img
+    - text: New deck
+- img
+- heading "Your decks, in one place" [level=2]
+- paragraph: Select a deck in the sidebar to edit its cards.
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-interface.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-interface.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 83 by signal 2

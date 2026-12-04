@@ -1,0 +1,32 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 746 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+error: Request failed after 3 retries in 59.6s
+  Caused by: Failed to fetch: `https://pypi.org/simple/psutil/`
+  Caused by: error sending request for url (https://pypi.org/simple/psutil/)
+  Caused by: operation timed out
+Error: Command failed with exit code 2: xvfb-run -a uv run --upgrade tests/study-interface.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 2: xvfb-run -a uv run --upgrade tests/study-interface.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-interface.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-interface.py"',
+  exitCode: 2,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 83 by signal 2

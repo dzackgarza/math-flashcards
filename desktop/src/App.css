@@ -746,15 +746,6 @@ button.change-row:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.study-count-new {
-  color: var(--mantine-color-blue-7);
-}
-.study-count-learning {
-  color: var(--mantine-color-orange-8);
-}
-.study-count-review {
-  color: var(--mantine-color-teal-8);
-}
 .statistics td,
 .statistics th {
   vertical-align: top;

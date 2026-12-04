@@ -125,12 +125,12 @@ def main(artifacts: Path) -> None:
                 tree_row("Algebra").click()
                 tree_row("Analysis").click()
                 for path, text in {
-                    "workspace": "New: 4 Learning: 1 Review: 1",
-                    "Algebra": "New: 2 Learning: 1 Review: 1",
-                    "Algebra/Groups.md": "New: 1 Learning: 1 Review: 1",
-                    "Algebra/Rings.md": "New: 1 Learning: 0 Review: 0",
-                    "Algebra.md": "New: 1 Learning: 0 Review: 0",
-                    "Analysis": "New: 1 Learning: 0 Review: 0",
+                    "workspace": "New: 4 Learn: 1 Due: 1",
+                    "Algebra": "New: 2 Learn: 1 Due: 1",
+                    "Algebra/Groups.md": "New: 1 Learn: 1 Due: 1",
+                    "Algebra/Rings.md": "New: 1 Learn: 0 Due: 0",
+                    "Algebra.md": "New: 1 Learn: 0 Due: 0",
+                    "Analysis": "New: 1 Learn: 0 Due: 0",
                 }.items():
                     expect(
                         page.get_by_label(f"Study counts for {path}", exact=True)
@@ -155,7 +155,10 @@ def main(artifacts: Path) -> None:
                         show.click()
                         study.get_by_role("button", name="Easy", exact=False).click()
                     expect(
-                        study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                        study.get_by_role(
+                            "heading",
+                            name="Congratulations! You have finished this deck for now.",
+                        )
                     ).to_be_visible()
                     assert seen == expected
                     with closing(sqlite3.connect(opened["record"])) as record:
@@ -169,21 +172,21 @@ def main(artifacts: Path) -> None:
                 study_scope("deck", "Algebra.md", {"standalone"})
                 expect(
                     page.get_by_label("Study counts for workspace", exact=True)
-                ).to_have_text("New: 3 Learning: 1 Review: 1")
+                ).to_have_text("New: 3 Learn: 1 Due: 1")
                 study_scope("deck", "Algebra/Rings.md", {"r1"})
                 expect(
                     page.get_by_label("Study counts for Algebra", exact=True)
-                ).to_have_text("New: 1 Learning: 1 Review: 1")
+                ).to_have_text("New: 1 Learn: 1 Due: 1")
                 study_scope("folder", "Algebra", set(decks["Algebra/Groups.md"]))
                 expect(
                     page.get_by_label("Study counts for Algebra", exact=True)
-                ).to_have_text("New: 0 Learning: 0 Review: 0")
+                ).to_have_text("New: 0 Learn: 0 Due: 0")
                 expect(
                     page.get_by_label("Study counts for workspace", exact=True)
-                ).to_have_text("New: 1 Learning: 0 Review: 0")
+                ).to_have_text("New: 1 Learn: 0 Due: 0")
                 expect(
                     page.get_by_label("Study counts for Analysis", exact=True)
-                ).to_have_text("New: 1 Learning: 0 Review: 0")
+                ).to_have_text("New: 1 Learn: 0 Due: 0")
                 page.screenshot(path=str(artifacts / "scoped-counts.png"))
                 response = api.post(
                     "/api/request",
