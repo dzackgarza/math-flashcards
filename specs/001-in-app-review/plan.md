@@ -48,7 +48,7 @@ inside the app.
 
 **Storage**: One store for each workspace under `user_data_path("math-flashcards")/study/<store ID>/`: an Anki collection (SQLite) with its media folder, the learning record `record.sqlite3` (SQLite, schema owned by the app, rows only inserted) with `record-media/` and `record-assets/`, `store.json`, and `backups/` with Anki `.colpkg` files and record copies
 
-**Testing**: Tier 1 covers real user stories and meaningful branches through Playwright and the prepared bridge, plus type and boundary checks; `just test-commit` runs it at each commit. Tier 2 covers the built Linux app under Xvfb and broader combinations at milestones; `just test-acceptance` runs it with tier 1, and the native recipes run with the release build. The table Test tiers assigns each scenario. Tests follow `test-guidelines`; internal assertions do not replace real-path evidence.
+**Testing**: Tier 1 covers real user stories and meaningful branches through Playwright and the prepared bridge, plus type and boundary checks; `just test-tier1` runs it. The commit hook runs only the commit checks (`test-commit`), because a commit hook is bounded to its changed-file checks and test suites belong to explicit recipes. Tier 2 covers the built Linux app under Xvfb and broader combinations at milestones; `just test-acceptance` runs it with tier 1, and the native recipes run with the release build. The table Test tiers assigns each scenario. Tests follow `test-guidelines`; internal assertions do not replace real-path evidence.
 
 **Target Platform**: Linux desktop (Tauri/WebKitGTK), one user, one machine, one running copy
 
@@ -279,8 +279,7 @@ run (2026-12-04, master between dbdcabbb and 4e781477b).
 | `installation` | `desktop-install-study-test` | 1 | 2, release build | Not measured | |
 
 The tier 1 scenarios sum to 248.8 s; the commit checks took 65 to 137 s at load
-averages of 4 to 13 on the same day. T059 measures the whole loop through the commit
-hook.
+averages of 4 to 13 on the same day. T059 measures the whole loop with `just test-tier1`.
 
 ### Timing triage
 
@@ -294,7 +293,11 @@ starts it (T095); a card shows the SVG the job returned. A test-driver timeout i
 | Empty-home diagram request, including initial LuaTeX font discovery | 33.42 s in `20261117T042647.108160Z-diagram-runtime` | One cold font cache per isolated environment; later requests reuse that cache | 33.42 s for the cold request | Milestone setup; within the local minutes limit | Keep generated TeX state in XDG cache; the diagram job compiles, never a shown card (T095) | 33.42 s |
 | Cache-only diagram request (`render-diagram`, `TIKZ_CACHE_ONLY=1`) | 0.80 to 0.87 s, of which 0.66 s is the backend's Python start (measured 2026-11-20) | Each diagram a card or editor shows | Above SC-002's 0.5 s for one card | High: a shown card | The diagram job returns each SVG; the viewer shows it from memory and requests only a source that the last job did not compile | 0 s for a diagram of the last job; 0.80 to 0.87 s for a diagram that the last job did not return (the measurement of this row) |
 | Native release build | 121.19 s in `20261117T042842.781308Z-native-study-backups-build` | One build per integration milestone | 121.19 s per milestone | Deferred from ordinary edit loops | Browser checks use the prepared backend; native checks share the milestone executable | 121.19 s |
-| Tier 1 loop, `just test-commit` at 9b4d4456 | 352 s wall (2026-11-20, runs `20261120T1400*` to `T1405*`) | Once per commit | 352 s; the limit is 300 s (constitution V) | High: over the limit | The rows below price its parts | 352 s |
+| Tier 1 loop, `just test-tier1` after 0011b3a35 | 315.0 s wall at a load average of 6.6 to 7.0 (2026-12-05, runs `20261204T175157*` to `T175637*`) | Once at each tier 1 check | 315.0 s; the limit is 300 s (constitution V) | High: over the limit | The rows below price its parts | 315.0 s |
+| In tier 1: start of each browser scenario (the evidence run outside the scenario's own run) | 4.3 to 5.1 s; 6.2 to 7.6 s before `WAIT_ON_INTERVAL=100` | 7 scenarios | 33 s | Medium: a test cost | start-server-and-test polled every 2 s (`twoSeconds` in its `src/index.js`) for a server ready in 0.3 s; the recipe now polls every 100 ms | 33 s |
+| In tier 1: `study-changes` body | 58.3 s | Once | 58.3 s | High: the largest scenario | No trace yet; record one, then price its parts | 58.3 s |
+| In tier 1: `study` body | 50.7 s | Once | 50.7 s | High | 5.5 s of it are fixed waits that the timing steps measure; no trace yet | 50.7 s |
+| In tier 1: `source` (`bun test`, two runs) | 19.8 and 21.4 s | Once | 41.2 s | Medium | Each Pandoc call goes through the Sage container's shim; not yet priced per call | 41.2 s |
 | `browser-full` (`workbench.py`) | 110 s | Once per loop | 110 s | High: largest part | Rows below, from its trace | 110 s |
 | In `browser-full`: waits for an Anki package build (`.toolbar .status`) | 1.9 s | 11 waits | 20.9 s | Medium: an app cost, not a test cost | Measure the backend's `generate` in the bridge diagnostics before any change | 20.9 s |
 | In `browser-full`: fixed sleeps (`wait_for_timeout`) | 0.2 s | 48 calls | 9.7 s | High: a pure test cost | Wait for the observable condition that each sleep stands for | 9.7 s |
@@ -335,7 +338,7 @@ before dependent work is accepted (constitution XI).
 | Principle | State | Reason | Closed by |
 | --- | --- | --- | --- |
 | X | Open. The research register records reading depth and limits for each cited source. | A learning decision needs its relevant full texts and a supported conclusion or explicit default. | T079 before implementing the learning decision that consumes it |
-| V | Open. Test tiers assigns the scenarios; the parts of tier 1 sum to 314 to 386 s, over the limit of 300 s. | The loop grew with the Study scenarios; Timing triage prices its parts. | T059 |
+| V | Open. `just test-tier1` took 315.0 s, over the limit of 300 s. | The loop grew with the Study scenarios; Timing triage prices its parts. | T059 |
 | IX | Open. No check covers the boundary of the interface. | The import contracts cover the core and the analyses only. | T083 |
 | XII | Kept. `study.py` and `diagram-runtime.py` assert the operation logs (T114); Test tiers classifies the scenarios. | | T081, T114 |
 | VIII | Kept. The app writes under two directory names. A copy of the store goes to the directory that the user chose (FR-050), and a removed file goes to the system trash (FR-018, FR-050); both are outside the four directories by their purpose. | The shell library places the web view's data and the preferences file by the identifier of the app, `dev.math.flashcards`, and offers no other name (spec.md, FR-048). | Not closed |
