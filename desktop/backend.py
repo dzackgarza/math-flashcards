@@ -1190,6 +1190,7 @@ def compile_diagrams(
     reads the cache only (`render-diagram`), so a card never waits for lualatex.
     `shown` adds diagrams that a view shows but no saved deck holds.
     """
+    tikz_renderer_identity()
     diagrams: list[tuple[Path, str]] = []
     for path in deck_paths(root):
         source = path.read_text()
