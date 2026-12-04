@@ -120,7 +120,7 @@ Open `http://127.0.0.1:1420` and the repository's `decks/` folder.
 
 | Check | Expected result | Criterion |
 | --- | --- | --- |
-| First preparation of all 68 decks | Progress shows; the editor stays usable. Record the time. | SC-006 |
+| First preparation of all decks | Progress shows; the editor stays usable. Record the time. | SC-006 |
 | Reload after preparation | Counts show within 2 seconds. | SC-006 |
 | Grade 20 cards | The next card is readable within 0.5 seconds after each grade. | SC-002 |
 | Total of the tree's new counts | Equal to the number of cards in the decks, limited by the daily setting. | SC-006 |

@@ -450,7 +450,7 @@ record changes, and the earlier analyses give the same results.
   content, or the next reading of the counts).
 - The first use on a workspace: the app shows how many of the deck files it has
   prepared (Interface, Sidebar status), and the editor remains usable. The full
-  collection has about 3,300 cards in 68 decks.
+  collection has 3,537 cards in 79 decks (2026-12-05).
 - The store is damaged or missing: the app reports the error and does not create
   an empty history over an existing one.
 - A new release is installed while the app runs (the installer writes each release to
@@ -1335,7 +1335,7 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **SC-004**: Across edits of text, moves between decks, deck renames, deck merges, and
   reorders, 100% of cards keep their due date and history.
 - **SC-005**: When the app is terminated during a session, zero selected grades are lost.
-- **SC-006**: On the full collection of about 3,300 cards in 68 decks, every card of
+- **SC-006**: On the full collection (3,537 cards in 79 decks on 2026-12-05), every card of
   every saved deck is available for study, and the deck tree shows counts within
   2 seconds of opening the workspace after the first preparation. The time starts when
   the user selects the workspace, or at the start of the app for the last workspace, and
@@ -1430,8 +1430,9 @@ no time limit, and each shows that it runs:
   app is not given to another person, so the licence puts no duty on this feature. A
   distribution of the app would bring the combined work under that licence.
 - The learning record grows by one entry for each presentation. With the initial limits
-  that is about 300 presentations a day at most, and about 100 MB a year at an estimate
-  of 1 kB for each presentation. The estimate is not measured, and no analysis has a
-  time limit at that size (Time limits).
+  that is about 300 presentations a day at most. A graded presentation adds 330 bytes
+  of row content (measured by T058, research.md), about 36 MB a year at that rate,
+  before page and index overhead. No analysis has a time limit at that size (Time
+  limits).
 - The card editor, package export, Problems list, and deck organization keep their
   current behaviour.

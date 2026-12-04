@@ -58,7 +58,7 @@ inside the app.
 
 **Constraints**: No network at run time; the learning record never leaves the machine; no row of the record is updated or deleted; the record's schema only grows; installed releases are immutable; dependency changes retain package-manager lockfiles; the complete tier 1 loop under five minutes; Anki is AGPL-3.0-or-later; an analysis has a read-only connection and imports no core code; every file outside the workspace is under its XDG base directory
 
-**Scale/Scope**: About 3,300 cards in 68 decks; a record that grows for decades (an estimate of 1 kB for each presentation and about 100 MB a year; T058 measures it); a catalog of analyses that grows for decades; one new screen (Study) and three new dialogs (Study settings, Choose a study store, Statistics); fourteen study actions and two analysis actions; one new process type
+**Scale/Scope**: 3,537 cards in 79 decks (2026-12-05); a record that grows for decades (330 bytes of row content for each graded presentation, about 36 MB a year at the initial limits; research.md, Measured on the full workspace); a catalog of analyses that grows for decades; one new screen (Study) and three new dialogs (Study settings, Choose a study store, Statistics); fourteen study actions and two analysis actions; one new process type
 
 ## Constitution Check
 
@@ -318,7 +318,7 @@ before dependent work is accepted (constitution XI).
 
 | Risk | Evidence | Handling |
 | --- | --- | --- |
-| First sync time for 68 decks is unknown | Not measured | Batched sync with progress; measure in the Finish phase; SC-006 exempts first preparation |
+| First sync time of the full workspace | 69.8 s for 79 decks (research.md, Measured on the full workspace) | Batched sync with progress; SC-006 exempts first preparation |
 | A long-lived process is new to the shell | `lib.rs` starts one process for each request | The route owns start, restart after exit, and stop at app exit; the native scenario proves it |
 | A newer `anki` changes the collection format | Inferred | `StoreUnreadable` names the cause; Anki backups allow recovery; the learning record is a separate database in the app's format |
 | The record and the collection have no common transaction | Two SQLite files | The `response` row is written after Anki stores the grade; rows that the record lacks are recovered at each open and marked |
