@@ -902,7 +902,7 @@ and this section.
 
 The distance from the studies to this person's case is the same for most rows. The
 experiments use word pairs, facts, text passages, definitions of key terms, and
-precalculus problems, with final tests after days to months. The person's cards hold
+procedures of first-year university mathematics, with final tests after days to months. The person's cards hold
 definitions, statements, and proofs of research-level mathematics, and the retention
 interval is years. A status of Supported means that the direction of the effect has
 evidence for adults. It does not mean that the size of the effect is known for this
@@ -910,16 +910,16 @@ material.
 
 | Learning decision | Requirement | Sources | Status |
 | --- | --- | --- | --- |
-| The person recalls the answer before the app shows it | FR-002 | `roediger2006`, `karpicke2008`, `rowland2014`, `adesope2017`, `dunlosky2013`. Qualification: `soderstrom2015` finds that restudy also improves learning when spacing is controlled. | Supported |
-| Reviews of a card are spread over increasing intervals | FR-005 | `cepeda2006`, `cepeda2008`, `bahrick1993`; for mathematics with college students, `rohrer2006`, `hopkins2016`, `lyle2020` | Spacing: supported up to 1 year (`cepeda2008`, read in full). Beyond that: `bahrick1993` (4 people) and `bahrick1991` (not read). Increasing intervals: open. `cepeda2006` finds no reliable difference between expanding and fixed intervals (p = .61) and states that the data cannot show a benefit of expansion. The increase comes from the scheduler's memory model (`ye2022`), not from an experiment on learning outcomes. |
+| The person recalls the answer before the app shows it | FR-002 | `roediger2006`, `karpicke2008`, `rowland2014`, `adesope2017`, `dunlosky2013`. Qualifications: `soderstrom2015` finds that restudy also improves learning when spacing is controlled. In `rowland2014` the benefit depends on the answer shown after the attempt: without feedback and with initial recall of 50% or less, g = 0.03. | Supported |
+| Reviews of a card are spread over increasing intervals | FR-005 | `cepeda2006`, `cepeda2008`, `bahrick1993`, `latimier2021`, `storm2010`; for mathematics with university students, `rohrer2006`, `hopkins2016`, `lyle2020`, `lyle2022`, and the contrary `ebersbach2020` | Spacing: supported up to 1 year (`cepeda2008`). Beyond that, only `bahrick1993`: 4 people who were the authors, fixed intervals, no statistical test. `bahrick1991` does not test spacing; its design confounds the amount of practice with its spacing. For first-year mathematics, spacing helped procedures over 1 to 4.5 months (`hopkins2016`, `lyle2020`, `lyle2022`, g_av = 0.32), and `ebersbach2020` found no effect for one procedure at 1 and 5 weeks. Increasing intervals: no advantage found. `latimier2021` finds no difference between expanding and uniform schedules (g = 0.032 [−0.10, 0.17], 16 studies, mostly adults), and `cepeda2006` agrees (p = .61). `storm2010` finds an advantage only when similar material comes between tests without feedback, at 1 week. The increase comes from the scheduler's memory model (`ye2022`), not from an experiment on learning outcomes (#7). |
 | The schedule adapts to each card and to this person, and the person can fit it to their own history | FR-005, FR-046 | `mettler2016` shows the gain of adaptation to item and learner, with a different algorithm. `ye2022` and `su2023` evaluate their scheduler on logs and in simulation, with vocabulary. | Inference. No experiment on learning outcomes with FSRS is in the register |
-| A card graded Again comes back in the same session and at short intervals | FR-005, User Story 1 scenario 7 | `rawson2011`, `rawson2013`: relearning to a correct recall in later sessions gives durable retention at small cost. Their first-session criterion (3 correct recalls) is not Anki's default steps. | Supported in direction. The steps are Anki's defaults |
-| A new card has the learning steps 1 minute and 10 minutes | Scheduler settings (spec.md) | None in the register. The source is the default of Anki. | Default, the value of Anki |
+| A card graded Again comes back in the same session and at short intervals | FR-005, User Story 1 scenario 7 | `rawson2011`, `rawson2013`: relearning to a correct recall in later sessions gives better retention, up to about 4 months in `rawson2011` and 1 month in `rawson2013`, for 2.7 to 7.5 minutes of practice per item. A failed item returns at the end of the list in the same session. Their first-session criterion is 1 to 4 correct recalls, with no interval in minutes; Anki's steps are not tested. | Supported in direction. The steps are Anki's defaults |
+| A new card has the learning steps 1 minute and 10 minutes | Scheduler settings (spec.md) | No source tests steps of minutes with feedback. `storm2010` tests minutes without feedback and finds a gain only when similar material intervenes. In `lyle2022`, three repetitions in one sitting did worse than three repetitions two weeks apart. The source of the values is the default of Anki. | Default, the value of Anki |
 | The app has no action that sets a card aside for the rest of a session | Assumptions | `kornell2008` | Inference from vocabulary experiments with short delays. Effects were not significant in every comparison; the paper does not establish a general prohibition on postponing mathematics cards. |
 | The answer is recalled in thought, and the person grades the recall | FR-003, Assumptions | `smith2013` finds no difference between retrieval in thought and a produced response. `tauber2017` finds a produced response better for definitions (d = 0.43), which is the material of many cards. `dunlosky2010` finds that students grade their own recalled definitions too high. | Contrary evidence for definition cards. See the consequences below |
-| Target probability of recall of 0.9 | R9 | `ye2022` uses 90% as a comparison policy taken from SuperMemo; its model-based simulation does not establish an optimal target for adult mathematical learning. No learning-outcome evidence for this value is in the register. | Default of Anki |
-| Reviews in order of ascending retrievability | FR-044, R9 | None in the register. The source is the Anki manual. | Default, chosen in R9 from the manual |
-| A session mixes the cards of all subjects in its scope | FR-005 | `rohrer2007`, `brunmair2019` (g = 0.34 for mathematical tasks). The studies mix types of problem during practice. A review of cards that were learned separately is a different task. | Inference |
+| Target probability of recall of 0.9 | R9 | `ye2022` uses 90% as a comparison policy taken from SuperMemo; its model-based simulation does not establish an optimal target for adult mathematical learning. The search of 2026-12-05 found no learning-outcome study of a target value (`docs/learning-research.md`, Topics with no entry). | Default of Anki |
+| Reviews in order of ascending retrievability | FR-044, R9 | None in the register; the search of 2026-12-05 found no study. The source is the Anki manual. | Default, chosen in R9 from the manual |
+| A session mixes the cards of all subjects in its scope | FR-005 | `rohrer2007`, `brunmair2019`. Both test the learning of similar categories in immediate succession: `rohrer2007` taught four solid types in one session, and `brunmair2019` excludes spaced review of the same items. The interleaving effect grows with similarity between categories and was not significant with items 10–30 s apart. For mathematical tasks g = 0.34, I² = 76.9%, and the authors are "reluctant to recommend interleaving". A review of cards of unrelated subjects is a different task. | Default, the behaviour of Anki. The cited studies do not test it (#8) |
 | The record holds the time from the front to the reveal | FR-028 | `mettler2016`: response time with accuracy carries enough information about learning strength to set a schedule | Supported |
 
 **Consequences for this feature**
@@ -931,10 +931,13 @@ material.
   establish the magnitude of this person's grading error. Checking separate ideas
   reduced overconfidence but also lowered scores for correct answers.
 - Recall of a card is not competence with its content. `pan2018` finds the weakest
-  transfer to material that was studied and not tested and to problems with worked
-  examples, and `vangog2015` and `karpicke2015` dispute the size of the testing effect
-  for complex material. An analysis that calls a subject fluent states that it means
-  recall of the cards of that subject.
+  transfer to material that was studied and not tested, to rearranged items such as a
+  definition asked in the other direction (d = 0.063), and to problems with worked
+  examples. Retrieval of premises gave no transfer to deductions from them (`pan2018`,
+  `vangog2015`). `vangog2015` reports that the testing effect decreases or is absent
+  for material of high element interactivity, and `karpicke2015` disputes that
+  reading. An analysis that calls a subject fluent states that it means recall of the
+  cards of that subject.
 
 **Consequences for later forms of study** (outside this feature)
 
@@ -947,7 +950,9 @@ material.
   learning gains. Checking one's own answer against separate ideas is still
   self-grading; an independently scored answer is needed to estimate grading error.
 - Questions about a proof have a published model of what to ask (`mejiaramos2012`) and
-  a tested method of study (`hodds2014`).
+  a tested method of reading a proof (`hodds2014`: short elementary proofs, the proof
+  visible during the test, 20 days at most). Neither tests recall of a proof from
+  memory.
 - `iannone2014` holds students' views of oral assessment and no measured learning. The
   register has no source on measured learning from oral examination or from generated
   questions; a plan for either feature starts with that search.
