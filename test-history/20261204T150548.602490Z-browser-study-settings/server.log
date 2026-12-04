@@ -1,0 +1,78 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "xvfb-run -a uv run --upgrade tests/study-settings.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 190 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261204T150554.340611Z-study-settings
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-settings.py", line 419, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-settings.py", line 184, in main
+    dialog_rows(page, study, opened["record"], artifacts)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-settings.py", line 101, in dialog_rows
+    ).to_have_accessible_error_message(message)
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/dzack/.cache/uv/environments-v2/study-settings-b0f2b10df62bfa06/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15073, in to_have_accessible_error_message
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_have_accessible_error_message(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        )
+        ^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-settings-b0f2b10df62bfa06/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-settings-b0f2b10df62bfa06/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 1006, in to_have_accessible_error_message
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/study-settings-b0f2b10df62bfa06/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-settings-b0f2b10df62bfa06/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have accessible error message
+Actual value:  
+Call log:
+  - Expect "to_have_accessible_error_message" get_by_role("dialog", name="Study settings").get_by_label("New cards per day", exact=True) with timeout 5000ms
+  - waiting for get_by_role("dialog", name="Study settings").get_by_label("New cards per day", exact=True)
+    14 × locator resolved to <input value="10000" data-error="true" inputmode="numeric" aria-invalid="true" data-variant="default" id="mantine-cw5sc3uow" data-path="new_per_day" class="m_8fb7ebe7 mantine-Input-input mantine-TextInput-input" aria-describedby="mantine-cw5sc3uow-error  mantine-cw5sc3uow-description"/>
+       - unexpected value ""
+
+Aria snapshot:
+- textbox "New cards per day" [invalid]: "10000"
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-settings.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-settings.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-settings.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-settings.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 83 by signal 2
