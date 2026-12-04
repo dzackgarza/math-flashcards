@@ -17,6 +17,7 @@ import psutil
 from anki.cards_pb2 import FsrsMemoryState
 from anki.collection import Collection
 from evidence import evidence
+from presentations import latest, presented_again
 from playwright.sync_api import Locator, Page, expect, sync_playwright
 
 FIELDS = (
@@ -216,8 +217,10 @@ def main(artifacts: Path) -> None:
                 page.screenshot(path=str(artifacts / "settings-form.png"))
                 assert request("study-open")["settings"] == opened["settings"]
                 dialog.get_by_label("Target recall", exact=True).fill("0.95")
+                shown = latest(Path(opened["record"]))
                 dialog.get_by_role("button", name="Save settings", exact=True).click()
                 expect(dialog).not_to_be_visible()
+                presented_again(page, Path(opened["record"]), shown)
                 expect(study.get_by_label("Remaining cards")).to_have_text("3 + 0 + 0")
                 assert request("study-counts")["counts"]["new"] == 3
                 page.screenshot(path=str(artifacts / "settings-counts.png"))
