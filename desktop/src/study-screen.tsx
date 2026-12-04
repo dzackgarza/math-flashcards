@@ -49,6 +49,21 @@ const gradeNames: Record<Grade, string> = {
   easy: "Easy",
 };
 
+type DialogAction = "load" | "save" | "fit" | "apply" | "copy";
+
+function failureText(failure: unknown) {
+  return failure instanceof Error ? failure.message : String(failure);
+}
+
+function shortest(value: number) {
+  for (let digits = 1; digits < 17; digits += 1) {
+    const text = value.toPrecision(digits);
+    if (Math.fround(Number(text)) === Math.fround(value))
+      return String(Number(text));
+  }
+  return String(value);
+}
+
 function StudySettings({
   workspace,
   onSaved,
@@ -79,7 +94,14 @@ function StudySettings({
       copyStatus.current?.scrollIntoView({ block: "nearest" });
   }, [copied, copying]);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [failure, setFailure] = useState<{
+    action: DialogAction;
+    text: string;
+  } | null>(null);
+  const fail = (action: DialogAction, cause: unknown) =>
+    setFailure({ action, text: failureText(cause) });
+  const failed = (action: DialogAction) =>
+    failure?.action === action && <Alert color="red">{failure.text}</Alert>;
   useHotkeys(
     [
       [
@@ -101,16 +123,16 @@ function StudySettings({
         if (opened.state !== "Open")
           throw new Error("Attach a study store before changing settings.");
         const values = {
-          new_per_day: String(opened.settings.new_per_day),
-          reviews_per_day: String(opened.settings.reviews_per_day),
-          desired_retention: String(opened.settings.desired_retention),
+          new_per_day: shortest(opened.settings.new_per_day),
+          reviews_per_day: shortest(opened.settings.reviews_per_day),
+          desired_retention: shortest(opened.settings.desired_retention),
         };
         form.setValues(values);
         form.resetDirty(values);
         setReady(true);
       })
-      .catch((failure) => {
-        if (active) setError(String(failure));
+      .catch((cause) => {
+        if (active) fail("load", cause);
       });
     return () => {
       active = false;
@@ -140,7 +162,7 @@ function StudySettings({
       return;
     }
     setPending(true);
-    setError("");
+    setFailure(null);
     try {
       await request(
         { action: "study-set-settings", workspace, settings: parsed.data },
@@ -148,8 +170,8 @@ function StudySettings({
       );
       await onSaved();
       onClose();
-    } catch (failure) {
-      setError(String(failure));
+    } catch (cause) {
+      fail("save", cause);
     } finally {
       setPending(false);
     }
@@ -159,11 +181,11 @@ function StudySettings({
     setPending(true);
     setFitting(true);
     setFit(null);
-    setError("");
+    setFailure(null);
     try {
       setFit(await request({ action: "study-fit", workspace }, studyFitSchema));
-    } catch (failure) {
-      setError(String(failure));
+    } catch (cause) {
+      fail("fit", cause);
     } finally {
       setPending(false);
       setFitting(false);
@@ -173,7 +195,7 @@ function StudySettings({
   async function applyFit() {
     if (!fit) return;
     setPending(true);
-    setError("");
+    setFailure(null);
     try {
       await request(
         { action: "study-apply-fit", workspace, parameters: fit.parameters },
@@ -181,8 +203,8 @@ function StudySettings({
       );
       await onSaved();
       onClose();
-    } catch (failure) {
-      setError(String(failure));
+    } catch (cause) {
+      fail("apply", cause);
     } finally {
       setPending(false);
     }
@@ -192,7 +214,7 @@ function StudySettings({
     setPending(true);
     setCopying(true);
     setCopied("");
-    setError("");
+    setFailure(null);
     try {
       const result = await request(
         { action: "study-copy", workspace, directory: destination },
@@ -200,8 +222,8 @@ function StudySettings({
       );
       setCopied(result.path);
       await onCopied();
-    } catch (failure) {
-      setError(String(failure));
+    } catch (cause) {
+      fail("copy", cause);
     } finally {
       setPending(false);
       setCopying(false);
@@ -222,7 +244,7 @@ function StudySettings({
             These settings apply to the whole workspace. Initial values are Anki
             defaults.
           </Text>
-          {error && <Alert color="red">{error}</Alert>}
+          {failed("load")}
           <TextInput
             label="New cards per day"
             description="Whole number from 0 to 9999"
@@ -247,6 +269,7 @@ function StudySettings({
           <Button type="submit" disabled={!ready || pending}>
             Save settings
           </Button>
+          {failed("save")}
           {form.isDirty() && (
             <Text size="sm">Save changed settings before fitting.</Text>
           )}
@@ -258,6 +281,7 @@ function StudySettings({
           >
             Fit scheduler
           </Button>
+          {failed("fit")}
           {fitting && (
             <Text role="status">Fitting scheduler to stored reviews…</Text>
           )}
@@ -321,6 +345,7 @@ function StudySettings({
                   Close fit
                 </Button>
               </Group>
+              {failed("apply")}
             </Stack>
           )}
           <Title order={3}>Save a copy</Title>
@@ -346,8 +371,8 @@ function StudySettings({
                     title: "Choose a destination for the learning store",
                   });
                   if (directory) setDestination(directory);
-                } catch (failure) {
-                  setError(String(failure));
+                } catch (cause) {
+                  fail("copy", cause);
                 }
               }}
             >
@@ -361,6 +386,7 @@ function StudySettings({
           >
             Save a copy
           </Button>
+          {failed("copy")}
           {copying && <Text role="status">Saving the learning store…</Text>}
           {copied && !copying && (
             <Text

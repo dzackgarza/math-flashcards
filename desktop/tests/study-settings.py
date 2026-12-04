@@ -6,6 +6,7 @@
 
 import json
 import os
+import re
 import sqlite3
 import tempfile
 import time
@@ -16,7 +17,129 @@ import psutil
 from anki.cards_pb2 import FsrsMemoryState
 from anki.collection import Collection
 from evidence import evidence
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Locator, Page, expect, sync_playwright
+
+FIELDS = (
+    (
+        "New cards per day",
+        "Whole number from 0 to 9999",
+        "Enter a whole number from 0 to 9999.",
+    ),
+    (
+        "Reviews per day",
+        "Whole number from 0 to 9999",
+        "Enter a whole number from 0 to 9999.",
+    ),
+    (
+        "Target recall",
+        "0.70 to 0.99. A higher target schedules reviews sooner.",
+        "Enter a target from 0.70 to 0.99.",
+    ),
+)
+
+
+def stop_host() -> None:
+    hosts = [
+        p
+        for p in psutil.process_iter(["cmdline"])
+        if p.info["cmdline"] is not None
+        and "study-host" in p.info["cmdline"]
+        and p.environ().get("XDG_DATA_HOME") == os.environ["XDG_DATA_HOME"]
+    ]
+    assert len(hosts) == 1
+    hosts[0].terminate()
+    hosts[0].wait(timeout=10)
+
+
+def top(locator: Locator) -> float:
+    rectangle = locator.bounding_box()
+    assert rectangle is not None
+    return rectangle["y"]
+
+
+def bottom(locator: Locator) -> float:
+    rectangle = locator.bounding_box()
+    assert rectangle is not None
+    return rectangle["y"] + rectangle["height"]
+
+
+def setting_changes(record: str) -> int:
+    with closing(sqlite3.connect(record)) as connection:
+        return connection.execute("select count(*) from setting_change").fetchone()[0]
+
+
+def dialog_rows(page: Page, study: Locator, record: str, artifacts: Path) -> None:
+    study.get_by_role("button", name="Study settings", exact=True).click()
+    dialog = page.get_by_role("dialog", name="Study settings")
+    expect(dialog.get_by_label("Target recall", exact=True)).to_have_value("0.9")
+    expect(dialog.get_by_label("New cards per day", exact=True)).to_have_value("20")
+    expect(dialog.get_by_label("Reviews per day", exact=True)).to_have_value("200")
+    rows = [
+        dialog.get_by_text(
+            "These settings apply to the whole workspace. Initial values are Anki defaults.",
+            exact=True,
+        ),
+        *(dialog.get_by_label(label, exact=True) for label, _, _ in FIELDS),
+        dialog.get_by_role("button", name="Save settings", exact=True),
+        dialog.get_by_role("button", name="Fit scheduler", exact=True),
+        dialog.get_by_role("heading", name="Save a copy", exact=True),
+    ]
+    tops = [top(row) for row in rows]
+    assert tops == sorted(tops), tops
+    for label, below, _ in FIELDS:
+        field = dialog.get_by_label(label, exact=True)
+        assert field.evaluate("element => element.type") == "text", label
+        assert field.get_attribute("step") is None, label
+        expect(field).to_have_accessible_description(below)
+        assert top(dialog.get_by_text(below, exact=True).first) < top(field), label
+    before = setting_changes(record)
+    for (label, _, _), value in zip(FIELDS, ("10000", "-1", "0.5"), strict=True):
+        dialog.get_by_label(label, exact=True).fill(value)
+    dialog.get_by_role("button", name="Save settings", exact=True).click()
+    for label, _, message in FIELDS:
+        expect(dialog.get_by_label(label, exact=True)).to_have_accessible_description(
+            re.compile(re.escape(message))
+        )
+    expect(dialog).to_be_visible()
+    dialog.get_by_label("Target recall", exact=True).fill("0.905")
+    dialog.get_by_role("button", name="Save settings", exact=True).click()
+    expect(
+        dialog.get_by_label("Target recall", exact=True)
+    ).not_to_have_accessible_description(re.compile("Enter a target"))
+    expect(dialog.get_by_text("Enter a whole number from 0 to 9999.")).to_have_count(2)
+    assert setting_changes(record) == before
+    page.screenshot(path=str(artifacts / "settings-messages.png"))
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    study.get_by_role("button", name="Study settings", exact=True).click()
+    expect(dialog.get_by_label("New cards per day", exact=True)).to_have_value("20")
+    expect(dialog.get_by_label("Target recall", exact=True)).to_have_value("0.9")
+    dialog.get_by_role("button", name="Save settings", exact=True).click()
+    expect(dialog).to_have_count(0)
+    assert setting_changes(record) == before
+
+
+def failed_save(page: Page, study: Locator, record: str, artifacts: Path) -> None:
+    study.get_by_role("button", name="Study settings", exact=True).click()
+    dialog = page.get_by_role("dialog", name="Study settings")
+    dialog.get_by_label("New cards per day", exact=True).fill("7")
+    stop_host()
+    Path(record).rename(record + ".moved")
+    save = dialog.get_by_role("button", name="Save settings", exact=True)
+    save.click()
+    alert = dialog.get_by_role("alert")
+    expect(alert).to_contain_text("Cannot open ")
+    expect(alert).not_to_contain_text("StudyError")
+    assert (
+        bottom(save)
+        <= top(alert)
+        < top(dialog.get_by_role("button", name="Fit scheduler", exact=True))
+    ), (bottom(save), top(alert))
+    expect(dialog).to_be_visible()
+    page.screenshot(path=str(artifacts / "settings-failed.png"))
+    Path(record + ".moved").rename(record)
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
 
 
 def main(artifacts: Path) -> None:
@@ -64,6 +187,7 @@ def main(artifacts: Path) -> None:
             try:
                 opened = request("study-open")
                 study = page.get_by_role("region", name="Study session")
+                dialog_rows(page, study, opened["record"], artifacts)
                 study.get_by_role("button", name="Study settings", exact=True).click()
                 dialog = page.get_by_role("dialog", name="Study settings")
                 page.keyboard.press("Escape")
@@ -88,7 +212,10 @@ def main(artifacts: Path) -> None:
                     study.get_by_role("button", name="Show answer", exact=False).click()
                     study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 with closing(sqlite3.connect(opened["record"])) as record:
                     assert record.execute(
@@ -120,18 +247,6 @@ def main(artifacts: Path) -> None:
                 begun["next"]["new_limit_reached"],
             ) == (0, False, True), begun
             request("study-end", session=begun["session"])
-
-            def stop_host():
-                hosts = [
-                    p
-                    for p in psutil.process_iter(["cmdline"])
-                    if p.info["cmdline"] is not None
-                    and "study-host" in p.info["cmdline"]
-                    and p.environ().get("XDG_DATA_HOME") == os.environ["XDG_DATA_HOME"]
-                ]
-                assert len(hosts) == 1
-                hosts[0].terminate()
-                hosts[0].wait(timeout=10)
 
             stop_host()
             assert request("study-open")["settings"] == {
@@ -190,9 +305,7 @@ def main(artifacts: Path) -> None:
                         ).fetchone()
 
                 settings("0", "2", "0.80")
-                expect(study.get_by_label("Remaining cards")).to_have_text(
-                    "0 + 0 + 2"
-                )
+                expect(study.get_by_label("Remaining cards")).to_have_text("0 + 0 + 2")
                 lower = current()
                 settings("0", "2", "0.98")
                 higher = current()
@@ -241,9 +354,11 @@ def main(artifacts: Path) -> None:
                 for _ in range(2):
                     study.get_by_role("button", name="Show answer", exact=False).click()
                     with page.expect_response(
-                        lambda response: response.url.endswith("/api/request")
-                        and response.request.post_data_json["action"]
-                        == "study-answer"
+                        lambda response: (
+                            response.url.endswith("/api/request")
+                            and response.request.post_data_json["action"]
+                            == "study-answer"
+                        )
                     ) as answered:
                         study.get_by_role("button", name="Good", exact=False).click()
                 limited = answered.value.json()
@@ -254,17 +369,21 @@ def main(artifacts: Path) -> None:
                     limited["new_limit_reached"],
                 ) == (0, True, True), limited
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 settings("0", "5", "0.98")
-                expect(study.get_by_label("Remaining cards")).to_have_text(
-                    "0 + 0 + 3"
-                )
+                expect(study.get_by_label("Remaining cards")).to_have_text("0 + 0 + 3")
                 for _ in range(3):
                     study.get_by_role("button", name="Show answer", exact=False).click()
                     study.get_by_role("button", name="Good", exact=False).click()
                 expect(
-                    study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                    study.get_by_role(
+                        "heading",
+                        name="Congratulations! You have finished this deck for now.",
+                    )
                 ).to_be_visible()
                 with closing(sqlite3.connect(opened["record"])) as record:
                     reviews = record.execute(
@@ -291,6 +410,14 @@ def main(artifacts: Path) -> None:
                         json.dumps(reviews, indent=2)
                     )
                 page.screenshot(path=str(artifacts / "review-limit.png"))
+                settings("0", "5", "0.905")
+                study.get_by_role("button", name="Study settings", exact=True).click()
+                dialog = page.get_by_role("dialog", name="Study settings")
+                expect(dialog.get_by_label("Target recall", exact=True)).to_have_value(
+                    "0.905"
+                )
+                page.keyboard.press("Escape")
+                failed_save(page, study, opened["record"], artifacts)
             finally:
                 (artifacts / "review-window.txt").write_text(
                     page.locator("body").inner_text()
