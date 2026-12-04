@@ -1,0 +1,42 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "uv run --upgrade tests/quiver.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 435 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/quiver.py", line 364, in <module>
+    main()
+    ~~~~^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/quiver.py", line 353, in main
+    other_workspace(page, jobs, Path(other))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/quiver.py", line 124, in other_workspace
+    jobs.settle(count)
+    ~~~~~~~~~~~^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/quiver.py", line 61, in settle
+    assert len(self.runs) == count and not self.open, (count, len(self.runs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (5, 6)
+Error: Command failed with exit code 1: uv run --upgrade tests/quiver.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: uv run --upgrade tests/quiver.py',
+  command: 'uv run --upgrade tests/quiver.py',
+  escapedCommand: '"uv run --upgrade tests/quiver.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 83 by signal 2

@@ -1,0 +1,39 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+running tests using command "uv run --upgrade tests/quiver.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 322 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/quiver.py", line 364, in <module>
+    main()
+    ~~~~^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/quiver.py", line 349, in main
+    jobs.after_saves(3)
+    ~~~~~~~~~~~~~~~~^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/quiver.py", line 68, in after_saves
+    assert saves and start - saves[-1] >= 1.95, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (92345.059816564, [(92316.149898446, 'sent', 'assets'), (92316.150278464, 'sent', 'cached-manifest'), (92316.329807342, 'ended', 'assets'), (92316.486292965, 'ended', 'cached-manifest'), (92316.486768914, 'sent', 'manifest'), (92316.724161553, 'ended', 'manifest'), (92316.727303425, 'sent', 'compile-diagrams'), (92316.728040589, 'sent', 'cache-manifest'), (92316.728397572, 'sent', 'cached-checks'), (92316.777130007, 'sent', 'study-open'), (92316.777557125, 'sent', 'study-open'), (92317.036641862, 'sent', 'load'), (92317.162173434, 'ended', 'cache-manifest'), (92317.395929166, 'ended', 'load'), (92317.407706917, 'sent', 'checks'), (92317.503093921, 'ended', 'compile-diagrams'), (92317.542209936, 'ended', 'cached-checks'), (92317.546751057, 'sent', 'sources'), (92317.675911059, 'ended', 'study-open'), (92317.676122536, 'ended', 'study-open'), (92317.679385362, 'sent', 'study-sync'), (92317.768329712, 'ended', 'study-sync'), (92317.771891795, 'sent', 'study-counts'), (92317.834869455, 'ended', 'study-counts'), (92318.086124759, 'sent', 'render-diagram'), (92318.088067521, 'ended', 'checks'), (92318.425754539, 'ended', 'sources'), (92318.427498414, 'sent', 'checks'), (92318.493492872, 'sent', 'study-open'), (92318.493997415, 'sent', 'search'), (92318.494379153, 'sent', 'problems'), (92318.510691604, 'ended', 'study-open'), (92318.515902994, 'sent', 'study-sync'), (92318.550450422, 'ended', 'study-sync'), (92318.550850939, 'sent', 'study-counts'), (92318.555462322, 'ended', 'study-counts'), (92318.605850865, 'ended', 'render-diagram'), (92318.962693343, 'ended', 'checks'), (92319.159358361, 'ended', 'search'), (92319.161888883, 'sent', 'store-search'), (92319.37455978, 'ended', 'problems'), (92319.483454872, 'sent', 'store-problems'), (92319.574680311, 'ended', 'store-search'), (92319.79254805, 'ended', 'store-problems'), (92322.504605976, 'sent', 'compile-diagrams'), (92335.647934051, 'ended', 'compile-diagrams'), (92335.648766198, 'sent', 'compile-diagrams'), (92336.257962634, 'ended', 'compile-diagrams'), (92340.552713481, 'sent', 'assets'), (92340.665719319, 'sent', 'save'), (92340.780436104, 'ended', 'assets'), (92344.748886814, 'sent', 'manifest'), (92344.74931752, 'ended', 'save'), (92344.749600636, 'sent', 'checks'), (92344.749888894, 'sent', 'save'), (92344.750351412, 'ended', 'manifest'), (92344.750570782, 'sent', 'cache-manifest'), (92344.750836629, 'sent', 'cached-checks'), (92344.75118737, 'ended', 'checks'), (92344.751470581, 'ended', 'cache-manifest'), (92344.751795077, 'ended', 'cached-checks'), (92344.752025538, 'sent', 'sources'), (92344.752352128, 'ended', 'sources'), (92344.752561333, 'sent', 'checks'), (92344.752828488, 'sent', 'study-open'), (92344.753090555, 'sent', 'search'), (92344.75336469, 'sent', 'problems'), (92344.753702045, 'ended', 'study-open'), (92344.75422741, 'sent', 'study-sync'), (92344.754631969, 'ended', 'study-sync'), (92344.754885054, 'sent', 'study-counts'), (92344.755212347, 'ended', 'study-counts'), (92344.910479407, 'ended', 'checks'), (92345.059715594, 'sent', 'compile-diagrams'), (92345.176034743, 'sent', 'manifest'), (92345.220965739, 'ended', 'search'), (92345.48610028, 'ended', 'problems'), (92346.317987893, 'ended', 'compile-diagrams'), (92346.397744894, 'ended', 'save'), (92346.398163637, 'sent', 'checks'), (92346.398544754, 'sent', 'load'), (92346.398889425, 'sent', 'load'), (92346.722227555, 'ended', 'manifest'), (92346.725081959, 'sent', 'cache-manifest'), (92346.725480615, 'sent', 'cached-checks'), (92346.988281055, 'sent', 'manifest'), (92346.988664462, 'sent', 'asset-version'), (92352.508319042, 'sent', 'render-diagram'), (92352.508739386, 'sent', 'render-diagram'), (92352.509173753, 'ended', 'checks'), (92352.509520762, 'ended', 'load'), (92352.509849485, 'ended', 'load'), (92352.510162773, 'ended', 'cache-manifest'), (92352.510448123, 'ended', 'render-diagram'), (92352.510674771, 'sent', 'save'), (92352.511065965, 'ended', 'manifest'), (92352.511280129, 'sent', 'cache-manifest'), (92352.511533463, 'sent', 'cached-checks'), (92352.511862369, 'ended', 'cached-checks'), (92352.512153243, 'ended', 'asset-version'), (92352.512410607, 'ended', 'render-diagram'), (92352.512669589, 'ended', 'cache-manifest'), (92352.51287494, 'sent', 'compile-diagrams'), (92352.51332372, 'ended', 'cached-checks'), (92352.51348901, 'sent', 'sources'), (92352.513728416, 'ended', 'sources'), (92352.513848499, 'sent', 'checks'), (92352.513988825, 'sent', 'study-open'), (92352.514150701, 'sent', 'search'), (92352.514294981, 'sent', 'problems'), (92352.514463041, 'ended', 'study-open'), (92352.514566037, 'sent', 'study-sync'), (92352.514748743, 'ended', 'study-sync'), (92352.514961559, 'sent', 'study-counts'), (92352.5151485, 'ended', 'study-counts'), (92352.515280052, 'ended', 'checks'), (92352.515407869, 'ended', 'search'), (92352.515514417, 'sent', 'store-search'), (92352.515692488, 'ended', 'problems'), (92352.515972483, 'sent', 'store-problems'), (92352.516190689, 'ended', 'store-search'), (92352.516526619, 'ended', 'store-problems'), (92352.516714869, 'ended', 'compile-diagrams'), (92352.993945406, 'sent', 'manifest'), (92354.116299001, 'ended', 'save'), (92354.117264515, 'sent', 'checks'), (92354.117688419, 'sent', 'load'), (92354.3257243, 'ended', 'manifest'), (92354.326229074, 'sent', 'cache-manifest'), (92354.326564239, 'sent', 'cached-checks'), (92354.525405568, 'ended', 'load')])
+Error: Command failed with exit code 1: uv run --upgrade tests/quiver.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: uv run --upgrade tests/quiver.py',
+  command: 'uv run --upgrade tests/quiver.py',
+  escapedCommand: '"uv run --upgrade tests/quiver.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 83 by signal 2

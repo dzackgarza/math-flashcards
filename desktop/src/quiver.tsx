@@ -4,17 +4,11 @@ import { z } from "zod";
 import { request, assetsSchema, renderedDiagramSchema } from "./bridge";
 import { EMPTY_TIKZCD, type DiagramTarget } from "./diagrams";
 
-// The app's diagram job dispatches "compiled" after each run; a preview
-// that found no cached SVG asks the cache again.
 export const diagramsCompiled = new EventTarget();
 
-// A preview with no cached SVG dispatches "pending" with its deck path and
-// source; the app adds it to the next run of the diagram job.
 export const diagramsPending = new EventTarget();
 export type ShownDiagram = { path: string; source: string };
 
-// The SVGs of the latest diagram job, by deck path and authored source. A
-// preview shows one at once; a request costs a backend start (about 0.8 s).
 const compiledDiagrams = new Map<string, string>();
 const diagramKey = (path: string, source: string) =>
   JSON.stringify([path, source.trim()]);
@@ -61,8 +55,6 @@ function quiverMacros(): Promise<Record<string, string>> {
   return macroPromise;
 }
 
-// The original encoded diagram is imported by the vendor itself; no other code
-// interprets the encoded diagram or manufactures TikZ-cd geometry.
 function LegacyConverter({
   encoded,
   onResult,
@@ -114,10 +106,6 @@ function ReadOnlyDiagram({
   image: string;
   expanded?: boolean;
 }) {
-  // The packaged LaTeX renderer owns the *display* image. The independently
-  // transformed SVG/HTML layers in Quiver's embedded UI can have mismatched
-  // rasterisation at fractional CSS zoom (especially curved nfold arrows).
-  // Quiver remains the sole graphical editor; the image matches Anki export.
   return (
     <div className={"quiver-card-diagram" + (expanded ? " expanded" : "")}>
       <img
@@ -158,11 +146,6 @@ export function QuiverPreview({
   useEffect(() => {
     setSource(target.kind === "tikzcd" ? target.source : null);
     setError("");
-    // Quiver can export exactly the same canonical source that the legacy
-    // importer already supplied. Retain its compiled image in that case:
-    // `source` will not change, so the rendering effect will not rerun.
-    // A *different* source is handled by the rendering effect below, and
-    // its identity check prevents displaying the old image.
     setExpanded(false);
   }, [target.kind, target.source]);
   useEffect(() => {

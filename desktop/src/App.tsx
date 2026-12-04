@@ -263,6 +263,7 @@ export default function App() {
     next: null,
   });
   const shownDiagrams = useRef(new Map<string, ShownDiagram>());
+  const diagramsStarted = useRef(false);
   const [decks, setDecks] = useState<Entry[]>([]);
   const [sourceRecords, setSourceRecords] = useState(
     new Map<string, SourceResult>(),
@@ -1495,7 +1496,10 @@ export default function App() {
       setDecks(result.entries);
       if (published) return;
       published = true;
-      void compileDiagrams(result.session.root);
+      if (!diagramsStarted.current) {
+        diagramsStarted.current = true;
+        void compileDiagrams(result.session.root);
+      }
       if (!performance.getEntriesByName("flashcards:tree-published").length)
         performance.mark("flashcards:tree-published");
       if (isTauri())
@@ -2499,17 +2503,15 @@ export default function App() {
 
   useEffect(() => {
     const add = (event: Event) => {
-      const root = workspaceRoot.current;
-      if (root === null) return;
       const shown = (event as CustomEvent<ShownDiagram>).detail;
-      const key = JSON.stringify([shown.path, shown.source]);
-      if (shownDiagrams.current.has(key)) return;
-      shownDiagrams.current.set(key, shown);
-      scheduleDiagrams(root);
+      shownDiagrams.current.set(
+        JSON.stringify([shown.path, shown.source]),
+        shown,
+      );
     };
     diagramsPending.addEventListener("pending", add);
     return () => diagramsPending.removeEventListener("pending", add);
-  }, [scheduleDiagrams]);
+  }, []);
 
   async function rebuildCache() {
     try {
