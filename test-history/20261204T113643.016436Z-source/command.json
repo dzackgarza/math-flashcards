@@ -1,0 +1,13 @@
+{
+  "command": [
+    "bun",
+    "test",
+    "--cwd",
+    "desktop",
+    "tests/paired-cards.test.ts",
+    "tests/organization.test.ts",
+    "tests/workspace.test.ts"
+  ],
+  "status": 0,
+  "seconds": 64.52043620799668
+}

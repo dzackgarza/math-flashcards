@@ -1,0 +1,31 @@
+bun test v1.4.4 (38afee6c8)
+
+tests/cache-lock.test.ts:
+54 |     "held",
+55 |   );
+56 |   const request = search();
+57 |   expect(request.exitCode, request.stderr.toString()).toBe(0);
+58 |   expect(await holder.exited).toBe(0);
+59 |   expect(JSON.parse(request.stdout.toString()).results).toEqual([
+                                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,4 +2,6 @@
+    {
++     "kind": "CacheFailure",
++     "message": "The file lock '/home/dzack/.cache/sage-docker-tmp/flashcards-cache-lock-FMelvT/cache/math-flashcards/derived.lock' could not be acquired.",
+      "path": "Study.md",
+-     "state": "pending",
++     "state": "failed",
+    },
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/cache-lock.test.ts:59:57)
+(fail) a cache read waits while another bridge request holds the cache lock [3586.75ms]
+
+ 15 pass
+ 1 fail
+ 242 expect() calls
+Ran 16 tests across 4 files. [41.66s]

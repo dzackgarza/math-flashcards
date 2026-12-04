@@ -46,8 +46,6 @@ def main(artifacts: Path) -> None:
             "XDG_STATE_HOME": str(root / "state"),
         }
         options = Options()
-        # Tauri's supported WebDriver path launches the release executable:
-        # https://v2.tauri.app/develop/tests/webdriver/example/selenium/
         options.capabilities.pop("browserName")
         options.binary_location = str(desktop / "src-tauri/target/release/desktop")
         with Path(options.binary_location).open("rb") as executable:
@@ -128,12 +126,7 @@ def main(artifacts: Path) -> None:
                 again = driver.execute_async_script(script, payload)
                 assert again == first, again
                 assert hosts[0].is_running()
-                # A real process exit must restart the native bridge's host and reopen
-                # the same store, rather than leaving a dead route or creating data.
                 hosts[0].terminate()
-                # The native parent reaps the child on the next request. psutil.wait
-                # on a non-child waits for disappearance, not merely process exit:
-                # https://psutil.io/api/#psutil.Process.wait
                 WebDriverWait(driver, 10).until(
                     lambda _: (
                         not hosts[0].is_running()
@@ -244,7 +237,7 @@ def main(artifacts: Path) -> None:
                     wait.until(
                         conditions.text_to_be_present_in_element(
                             (By.CSS_SELECTOR, '[aria-label="Remaining cards"]'),
-                            f"New: {remaining}",
+                            f"{remaining} + 0 + 0",
                         )
                     )
                     reveal = wait.until(
@@ -277,7 +270,6 @@ def main(artifacts: Path) -> None:
                             str(artifacts / "native-study-image.png")
                         )
                     if identity == "study-diagram":
-                        # A fresh TeX font cache is part of this milestone scenario.
                         diagram_wait = WebDriverWait(driver, 120)
                         diagram = diagram_wait.until(
                             conditions.visibility_of_element_located(
@@ -332,11 +324,6 @@ def main(artifacts: Path) -> None:
                         "select count(*) from editor_view"
                     ).fetchone()[0]
                 children = psutil.Process(service.process.pid).children(recursive=True)
-                # WebDriver session deletion force-exits its browser process.
-                # Xvfb has no window manager to route _NET_CLOSE_WINDOW. Send
-                # its normal WM_DELETE_WINDOW request to the client instead:
-                # https://www.x.org/releases/current/doc/xorg-docs/icccm/icccm.pdf
-                # https://github.com/WebKit/WebKit/blob/main/Source/WebDriver/glib/SessionHostGlib.cpp
                 app = [
                     child
                     for child in children
