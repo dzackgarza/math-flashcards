@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+from app_processes import wait_for_app
 from playwright.sync_api import Page, sync_playwright
 
 
@@ -48,6 +49,7 @@ def second_bridge(
     finally:
         bridge.terminate()
         bridge.wait(timeout=10)
+        wait_for_app(root / "state")
 
 
 def open_workspace(page: Page, workspace: Path) -> None:

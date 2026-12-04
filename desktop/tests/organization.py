@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["playwright", "cyclopts"]
+# dependencies = ["playwright", "cyclopts", "psutil"]
 # ///
 """Exercise deck-tree organization with real files, trash, and Anki export."""
 
@@ -17,6 +17,7 @@ import zipfile
 from pathlib import Path
 
 import cyclopts
+from app_processes import wait_for_app
 from playwright.sync_api import expect, sync_playwright
 
 DESKTOP = Path(__file__).resolve().parents[1]
@@ -35,7 +36,6 @@ def deck(title: str, content: str) -> str:
 
 
 def identifiers(path: Path) -> list[str]:
-    # IDs from the saved Pandoc document, independent of the visual list.
     parsed = json.loads(
         subprocess.check_output(
             ["pandoc", "-f", "markdown", "-t", "json", str(path)], text=True
@@ -73,8 +73,6 @@ def scenario(root: Path) -> None:
         expect(page.get_by_role("button", name="Workspace", exact=True)).to_have_text(
             root.name, timeout=30000
         )
-        # The default workspace already has a store, so this workspace asks
-        # which store it uses (FR-041).
         chooser = page.get_by_role("dialog", name="Choose a study store")
         chooser.get_by_role("button", name="Start new", exact=True).click()
         expect(chooser).to_have_count(0)
@@ -213,7 +211,6 @@ def scenario(root: Path) -> None:
         ):
             assert time.monotonic() < deadline, sorted(packages.iterdir())
             page.wait_for_timeout(200)
-        # The button stays available; its badge counts out-of-date packages.
         expect(page.locator(".workspace-progress")).to_have_text(
             "Workspace checks complete", timeout=120000
         )
@@ -239,7 +236,6 @@ def scenario(root: Path) -> None:
             for field in contents(packages / "Analysis__Target.apkg")
         )
 
-        # An edited card saves before it moves.
         deck_row(SOURCE).click()
         expect(card_row("Inverse")).to_be_visible(timeout=30000)
         card_row("Inverse").click()
@@ -254,7 +250,6 @@ def scenario(root: Path) -> None:
         undo()
         assert "Edited inverse" in source.read_text()
 
-        # The open deck follows its file.
         external = (
             source.read_text() + "\n" + card("six", "External card", "External answer")
         )
@@ -312,8 +307,6 @@ app = cyclopts.App()
 
 @app.default
 def main(*, workspace: Path | None = None) -> None:
-    # The Chromium build that the resolved Playwright version drives:
-    # https://playwright.dev/python/docs/browsers#install-browsers
     subprocess.run(
         [sys.executable, "-m", "playwright", "install", "chromium"], check=True
     )
@@ -364,21 +357,24 @@ def main(*, workspace: Path | None = None) -> None:
             environment["PLAYWRIGHT_BROWSERS_PATH"] = str(
                 Path(playwright.chromium.executable_path).parents[2]
             )
-        subprocess.run(
-            [
-                "bunx",
-                "start-server-and-test",
-                "bunx vite --host 127.0.0.1 --port 1421",
-                "http-get://127.0.0.1:1421",
-                "uv run "
-                + shlex.quote(str(Path(__file__).resolve()))
-                + " --workspace "
-                + shlex.quote(str(root)),
-            ],
-            cwd=DESKTOP,
-            env=environment,
-            check=True,
-        )
+        try:
+            subprocess.run(
+                [
+                    "bunx",
+                    "start-server-and-test",
+                    "bunx vite --host 127.0.0.1 --port 1421",
+                    "http-get://127.0.0.1:1421",
+                    "uv run "
+                    + shlex.quote(str(Path(__file__).resolve()))
+                    + " --workspace "
+                    + shlex.quote(str(root)),
+                ],
+                cwd=DESKTOP,
+                env=environment,
+                check=True,
+            )
+        finally:
+            wait_for_app(Path(environment["XDG_STATE_HOME"]))
 
 
 if __name__ == "__main__":
