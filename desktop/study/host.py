@@ -7,7 +7,16 @@ from pathlib import Path
 from diagnostics import Diagnostics
 from pydantic import TypeAdapter, ValidationError
 
-from study.session import answer, begin, end, finished, next_card, undo, viewed
+from study.session import (
+    answer,
+    begin,
+    end,
+    finished,
+    next_card,
+    presentation_end,
+    undo,
+    viewed,
+)
 from study.settings import apply_fit, fit, set_settings
 from study.store import Stores
 from study.sync import sync
@@ -19,6 +28,7 @@ from study.values import (
     CopyRequest,
     Existing,
     New,
+    PresentationEndRequest,
     Request,
     SessionRequest,
     SettingsRequest,
@@ -57,6 +67,7 @@ def main(*, release: str) -> None:
                                 SyncRequest()
                                 | BeginRequest()
                                 | AnswerRequest()
+                                | PresentationEndRequest()
                                 | SessionRequest()
                                 | SettingsRequest()
                                 | ApplyFitRequest()
@@ -95,6 +106,8 @@ def main(*, release: str) -> None:
                                         result = store.copy(request.directory)
                                     case AnswerRequest():
                                         result = answer(store, request)
+                                    case PresentationEndRequest():
+                                        result = presentation_end(store, request)
                                     case SessionRequest(action="study-next"):
                                         result = next_card(store, request.session)
                                     case SessionRequest(action="study-undo"):

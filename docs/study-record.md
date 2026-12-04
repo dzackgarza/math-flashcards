@@ -92,7 +92,7 @@ attention or learning.
 | --- | --- |
 | `writer.app_release` | Application release string. |
 | `writer.anki_version` | Version of the Anki Python distribution used by this writer. |
-| `writer.schema_version` | Record schema version understood by this writer. The current schema is version 2. A writer row's common `writer` column refers to itself. |
+| `writer.schema_version` | Record schema version understood by this writer. The current schema is version 3. A writer row's common `writer` column refers to itself. |
 | `schema.version` | Unique integer schema version. |
 | `schema.added` | Text describing the additions. Version 1 stores a JSON object from table names to their SQL field definitions. |
 | `store_event.kind` | Store event name: `created`, `attached`, `backed-up`, or `copied`, as applicable to the operation. |
@@ -106,6 +106,10 @@ Version 2 adds `image_reference`. Opening a version 1 record creates this table
 and appends a schema row. Existing rows remain unchanged. Reference mappings are
 recorded on the next synchronization as new content versions; an empty mapping
 on an older version means that context was not recorded.
+
+Version 3 adds `presentation_end`. Opening an earlier record creates this table
+and appends a schema row. Existing rows remain unchanged. A presentation that
+ended with no grade before version 3 has no `presentation_end` row.
 
 ## Editor views and sessions
 
@@ -188,6 +192,19 @@ describe the offer at that moment, not the card's current mutable Anki state.
 The offer fields convert Anki's review-day intervals to seconds. Learning and
 relearning offers already use seconds. A new card has no prior FSRS memory state;
 empty memory fields must not be interpreted as a measured value of zero.
+
+A presentation that ends with no grade gets one `presentation_end` row at its
+end: the user left the session, edited the card, or the window replaced the
+presentation (an undo, a change of the card in the store, a changed setting, an
+applied fit, or a copy of the store). A graded presentation has a `response` row
+instead. The common `at_ms` column of the row is the time of the end.
+
+| Column in `presentation_end` | Meaning, unit, and empty case |
+| --- | --- |
+| `presentation` | Foreign key to the presentation that ended. |
+| `back_shown` | 1 when the back was shown before the end, 0 when it was not. |
+| `reveal_ms` | Milliseconds from showing the front to the reveal; `NULL` when the back was not shown. |
+| `unfocused_ms` | Milliseconds inside the presentation in which the page was hidden or the window did not have the input focus. |
 
 ## Responses and undo
 

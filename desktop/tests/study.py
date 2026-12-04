@@ -301,6 +301,7 @@ def main(artifacts: Path) -> None:
                         "undo",
                         "setting_change",
                         "parameter_set",
+                        "presentation_end",
                     } <= tables, tables
                     response_columns = {
                         column[1]
@@ -311,11 +312,11 @@ def main(artifacts: Path) -> None:
                     )
                     assert record.execute(
                         'select version from "schema"'
-                    ).fetchall() == [(1,), (2,)]
+                    ).fetchall() == [(1,), (2,), (3,)]
                     writer = record.execute(
                         "select app_release, anki_version, schema_version from writer"
                     ).fetchone()
-                    assert writer[0] and writer[1] and writer[2] == 2, writer
+                    assert writer[0] and writer[1] and writer[2] == 3, writer
                     assert record.execute(
                         "select kind, path from store_event where kind!='backed-up'"
                     ).fetchall() == [("created", str(workspace))]
@@ -1198,7 +1199,7 @@ def main(artifacts: Path) -> None:
                             assert not added, (table, added)
                     assert record.execute(
                         'select version from "schema" order by version'
-                    ).fetchall() == [(1,), (2,)]
+                    ).fetchall() == [(1,), (2,), (3,)]
                     assert record.execute(
                         "select count(*) from image_reference"
                     ).fetchone() == (0,)

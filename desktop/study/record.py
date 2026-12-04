@@ -49,6 +49,7 @@ TABLES = {
 }
 
 IMAGE_REFERENCE = "content integer not null references content(id), label text not null, name text not null"
+PRESENTATION_END = "presentation integer not null references presentation(id), back_shown integer not null, reveal_ms integer, unfocused_ms integer not null"
 
 
 class Presentation(Value):
@@ -140,6 +141,15 @@ class Record:
                     f"create table image_reference ({COMMON}, {IMAGE_REFERENCE})"
                 )
                 self.schema(2, json.dumps({"image_reference": IMAGE_REFERENCE}))
+        if (
+            self.connection.execute('select 1 from "schema" where version=3').fetchone()
+            is None
+        ):
+            with self.connection:
+                self.connection.execute(
+                    f"create table presentation_end ({COMMON}, {PRESENTATION_END})"
+                )
+                self.schema(3, json.dumps({"presentation_end": PRESENTATION_END}))
 
     def add_writer(self, release: str, anki_version: str) -> int:
         writer = self.connection.execute(
@@ -149,7 +159,7 @@ class Record:
         with self.connection:
             self.connection.execute(
                 "insert into writer values (?, ?, ?, ?, ?, ?, ?)",
-                (writer, at_ms, offset, writer, release, anki_version, 2),
+                (writer, at_ms, offset, writer, release, anki_version, 3),
             )
         return writer
 
@@ -157,6 +167,14 @@ class Record:
         return self.insert(
             'insert into "schema" (at_ms, utc_offset_min, writer, version, added) values (?, ?, ?, ?, ?)',
             (version, added),
+        )
+
+    def presentation_end(
+        self, presentation: int, reveal_ms: int | None, unfocused_ms: int
+    ) -> int:
+        return self.insert(
+            "insert into presentation_end (at_ms, utc_offset_min, writer, presentation, back_shown, reveal_ms, unfocused_ms) values (?, ?, ?, ?, ?, ?, ?)",
+            (presentation, reveal_ms is not None, reveal_ms, unfocused_ms),
         )
 
     def store_event(self, kind: str, path: str) -> int:

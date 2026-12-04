@@ -608,6 +608,13 @@ export const studyRequestSchema = z.discriminatedUnion("action", [
     directory: z.string(),
   }),
   z.strictObject({
+    action: z.literal("study-presentation-end"),
+    workspace: z.string(),
+    presentation: rowIdSchema,
+    reveal_ms: millisecondsSchema.nullable(),
+    unfocused_ms: millisecondsSchema,
+  }),
+  z.strictObject({
     action: z.literal("study-viewed"),
     workspace: z.string(),
     card_id: cardIdSchema,

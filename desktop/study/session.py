@@ -25,6 +25,7 @@ from study.values import (
     StudyNext,
     StudyReady,
     Value,
+    PresentationEndRequest,
     ViewedRequest,
 )
 
@@ -343,6 +344,13 @@ def end(store: Store, session: int) -> Value:
     select_session(store, session)
     finished = not store.collection.sched.get_queued_cards(fetch_limit=1).cards
     store.record.session_end(session, "finished" if finished else "left")
+    return Value()
+
+
+def presentation_end(store: Store, request: PresentationEndRequest) -> Value:
+    store.record.presentation_end(
+        request.presentation, request.reveal_ms, request.unfocused_ms
+    )
     return Value()
 
 

@@ -195,10 +195,13 @@ def sync(store: Store, workspace: Path, request: SyncRequest) -> SyncResult:
                     content_id = content[0]
                 notes = collection.find_notes("CardId:" + json.dumps(card.id))
                 note = collection.get_note(notes[0]) if notes else None
-                # The record keeps the tag that Anki's scheduler set (FR-045).
                 tags = sorted(
                     set(deck.tags + card.tags)
-                    | ({"leech"} if note is not None and "leech" in note.tags else set())
+                    | (
+                        {"leech"}
+                        if note is not None and "leech" in note.tags
+                        else set()
+                    )
                 )
                 latest = store.record.connection.execute(
                     "select content, tags, to_deck from card_change where card_id=? order by id desc limit 1",

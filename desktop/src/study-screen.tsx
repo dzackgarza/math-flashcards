@@ -35,6 +35,7 @@ import {
   type StudyOpen,
 } from "./bridge";
 import { SideEditor } from "./editor";
+import { endPresentation } from "./study";
 import type { MathJaxRuntime } from "./math";
 import { isTauri } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -599,6 +600,7 @@ function Presentation({
   onNext,
   onGrading,
   onStopped,
+  onRecordFailed,
   stopped,
   shortcuts,
   edit,
@@ -610,6 +612,7 @@ function Presentation({
   onNext: (next: StudyNext) => void;
   onGrading: (grading: boolean) => void;
   onStopped: (message: string) => void;
+  onRecordFailed: (message: string) => void;
   stopped: boolean;
   shortcuts: boolean;
   edit: ReactNode;
@@ -621,12 +624,16 @@ function Presentation({
     unfocused: 0,
   });
   const sending = useRef(false);
+  const answered = useRef(false);
+  const ending = useRef<number | null>(null);
   const area = useRef<HTMLDivElement>(null);
   const rule = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   useLayoutEffect(() => {
+    if (ending.current !== null) window.clearTimeout(ending.current);
+    ending.current = null;
     const started = performance.now();
     clock.current = {
       started,
@@ -650,6 +657,24 @@ function Presentation({
       window.removeEventListener("focus", focus);
       window.removeEventListener("blur", focus);
       document.removeEventListener("visibilitychange", focus);
+      if (answered.current) return;
+      const timing = clock.current;
+      const now = performance.now();
+      const reveal_ms =
+        timing.revealed === null
+          ? null
+          : Math.round(timing.revealed - timing.started);
+      const unfocused_ms = Math.round(
+        timing.unfocused + (timing.away === null ? 0 : now - timing.away),
+      );
+      ending.current = window.setTimeout(() => {
+        void endPresentation(
+          workspace,
+          card.presentation,
+          reveal_ms,
+          unfocused_ms,
+        ).catch((failure) => onRecordFailed(String(failure)));
+      }, 0);
     };
   }, []);
   useEffect(() => {
@@ -704,6 +729,7 @@ function Presentation({
         },
         studyNextSchema,
       );
+      answered.current = true;
       onNext(next);
     } catch (failure) {
       if (failure instanceof StudyError && failure.kind === "StaleCard") {
@@ -861,6 +887,7 @@ export function StudyScreen({
   undoReason,
   stopped,
   onStopped,
+  onRecordFailed,
   onSettings,
   onCopied,
   shortcuts,
@@ -877,6 +904,7 @@ export function StudyScreen({
   undoReason: string;
   stopped: { message: string; card: boolean } | null;
   onStopped: (message: string) => void;
+  onRecordFailed: (message: string) => void;
   onSettings: () => Promise<void>;
   onCopied: () => Promise<void>;
   shortcuts: boolean;
@@ -993,6 +1021,7 @@ export function StudyScreen({
           onNext={onNext}
           onGrading={showGrading}
           onStopped={onStopped}
+          onRecordFailed={onRecordFailed}
           stopped={stopped !== null}
           shortcuts={!settingsOpen && shortcuts}
           edit={

@@ -23,7 +23,8 @@ for the user is `docs/study-record.md`.
 
 1. **Complete.** Each card that the window showed is one `presentation` row. Each grade
    is one `response` row. Each grade in Anki's review log has a `response` row with
-   Anki's nine values (FR-036). Each time a card was open in the editor is one
+   Anki's nine values (FR-036). Each presentation that ended with no grade is one
+   `presentation_end` row (FR-028). Each time a card was open in the editor is one
    `editor_view` row (FR-058).
 2. **Permanent.** A row, once committed, never changes and never disappears. An undo is
    an `undo` row; the undone `response` row stays.
