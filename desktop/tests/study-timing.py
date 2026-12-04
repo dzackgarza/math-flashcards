@@ -146,6 +146,18 @@ def main(artifacts: Path) -> None:
                                 ["xdotool", "windowfocus", focused], check=True
                             )
                             assert page.evaluate("document.hasFocus()") is True
+                        elif identity == "elapsed":
+                            dialog = page.get_by_role("dialog", name="Study settings")
+                            study.get_by_role(
+                                "button", name="Study settings", exact=True
+                            ).click()
+                            page.clock.run_for(250)
+                            expect(dialog).to_be_visible()
+                            page.clock.fast_forward(1000)
+                            page.keyboard.press("Escape")
+                            page.clock.run_for(250)
+                            expect(dialog).to_have_count(0)
+                            page.clock.fast_forward(500)
                         else:
                             page.clock.fast_forward(2000)
                         page.keyboard.press("Space")
@@ -160,7 +172,10 @@ def main(artifacts: Path) -> None:
                         page.clock.run_for(16)
                     page.clock.resume()
                     expect(
-                        study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                        study.get_by_role(
+                            "heading",
+                            name="Congratulations! You have finished this deck for now.",
+                        )
                     ).to_be_visible()
                     assert seen == set(faces)
                     with closing(sqlite3.connect(record_path)) as record:
