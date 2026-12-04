@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["playwright"]
+# dependencies = ["playwright", "psutil"]
 # ///
 """Exercise the editor and real export pipeline in a disposable workspace."""
 
@@ -19,6 +19,7 @@ import time
 import zipfile
 from pathlib import Path
 
+from app_processes import app_processes
 from bridges import open_workspace, second_bridge
 from playwright.sync_api import (
     APIResponse,
@@ -194,6 +195,25 @@ def missing_filter() -> None:
                 ).to_be_visible()
         finally:
             shutil.move(removed, tikz_filter)
+
+
+def bridge_exit() -> None:
+    """A stopped bridge leaves no process of the app that writes in its directories."""
+    with tempfile.TemporaryDirectory(prefix="flashcards-bridge-exit-") as directory:
+        root = Path(directory)
+        workspace = root / "workspace"
+        workspace.mkdir()
+        (workspace / "Plain.md").write_text(
+            '::: {.front card-id="plain"}\nPlain front.\n:::\n\n'
+            '::: {.back card-id="plain"}\nPlain back.\n:::\n'
+        )
+        with second_bridge(root, os.environ["PATH"], "bridge-exit") as page:
+            open_workspace(page, workspace)
+            expect(page.get_by_role("status", name="Study")).to_have_text(
+                "Study cards ready", timeout=30000
+            )
+        remaining = [process.cmdline() for process in app_processes(root / "state")]
+        assert remaining == [], remaining
 
 
 def main() -> None:
@@ -1088,7 +1108,9 @@ if __name__ == "__main__":
     elif arguments.missing_pandoc:
         missing_pandoc()
         missing_filter()
+        bridge_exit()
     else:
         main()
         missing_pandoc()
         missing_filter()
+        bridge_exit()
