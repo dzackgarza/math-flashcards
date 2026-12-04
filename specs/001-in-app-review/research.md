@@ -1021,12 +1021,26 @@ repository. Either B or C needs, in the same change:
 **Decision**: Open for the user. Until a decision, A is in effect and T095 compiles
 inline diagrams.
 
+## Measured on the full workspace
+
+T058 ran the manual table of `quickstart.md` once, through Playwright and the web
+bridge, on a copy of `decks/` (79 decks, 3,537 cards) in a new data home: revision
+477154175, 2026-12-05, load average 6.7 to 7.1.
+
+| Quantity | Value | Criterion |
+| --- | --- | --- |
+| First preparation of all decks | 69.8 s; progress showed throughout. It ended in **Study needs attention**: three decks hold remote images (#9) | SC-006 fails |
+| Counts after a reload | 1.7 s | SC-006 |
+| Total of the tree's new counts | 20, the limit of New cards per day | SC-006 |
+| Next card after each of 20 grades | 0.18 to 1.88 s; 7 of the first 10 over 0.5 s, while the workspace checks ran (#10) | SC-002 fails |
+| From a save of the largest deck (`Algebraic Geometry/Schemes.md`, 122 kB) to its change in the record | 5.9 s (the Study sync answered at 4.3 s) | SC-003 |
+| **Save a copy** of the store (4.7 MB) | 0.73 s | SC-017 |
+| Record rows of a graded presentation | 330 bytes of row content: 228 in `presentation`, 102 in `response`, before page and index overhead | Purpose |
+| `review` view while the app runs | The `sqlite3` shell read 21 rows. DuckDB (`sqlite_scan`) read the view after the app stopped | SC-011 |
+
+At the initial limits, about 300 presentations a day, the record grows by about 36 MB
+of row content a year.
+
 ## Unmeasured
 
-- The size of the learning record over years. An estimate from the row contents is about
-  1 kB for each presentation.
-- The time to render all 68 decks for the first sync. It bounds SC-006's first
-  preparation and the progress display.
-- The time from a save to the changed card in review (SC-003) for the largest deck.
 - Whether a retained earlier release opens a store that a newer `anki` upgraded (R1).
-- The time that `study-copy` takes for a store of the full workspace (R18).
