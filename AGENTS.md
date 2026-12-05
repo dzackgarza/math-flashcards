@@ -84,9 +84,10 @@ apply to every change of the desktop app.
   owns diagram compilation, its cache, recompilation, and macros. Compilation is one
   script job that runs without the app. The app only starts it: at its start, on
   request, and after a card edit ends (debounced). A card shows a cached SVG and never waits for a compile.
-- **Anki's interface settles open interface questions.** When a specification does not
-  say what a Study screen counts, shows, or names, read Anki's source and do what Anki
-  does. Do not ask the user and do not invent a rule.
+- **Anki settles open questions about what Anki already does.** When a specification does
+  not say what a Study screen counts, shows, or names, or how cards, media, scheduling,
+  or the collection behave, read Anki's source and do what Anki does. Do not ask the
+  user, do not file the question as a decision for the user, and do not invent a rule.
 - **Three parts.** The core (scheduling, Anki-based logic, the review store, every write
   of learning data) changes rarely. Analyses (everything computed from recorded history)
   and the interface change often. An analysis reads learning data and cannot change it,

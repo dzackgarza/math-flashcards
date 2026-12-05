@@ -54,8 +54,11 @@ cards. Anki's scheduling notes hold those identities; the app owns content, pres
 and the permanent content record. Saving and studying a native card MUST work directly
 through these boundaries, from Markdown source to the shared renderer and scheduler.
 
-Anki's own interface settles each question of the Study interface that a specification
-leaves open: what a screen counts, shows, or names. Anki is open source. Read its source
+Anki settles each question that a specification leaves open about a behaviour that Anki
+already has: what a screen counts, shows, or names, and how Anki treats cards, media,
+scheduling, and the collection. E.g. a card whose image is an `https://` URL: Anki's
+media check skips it and Anki's display loads it from the URL, so the app does the same;
+it is not an issue for the person. Anki is open source. Read its source
 and use its answer, through Anki's own function where one exists. Such a question is not
 a decision for the person and not a place for an invented rule.
 
@@ -291,4 +294,4 @@ change: MAJOR for a removed or redefined principle, MINOR for an added principle
 section, PATCH for a clarification. Every plan records its check against these principles,
 and each violation it keeps is justified in that plan.
 
-**Version**: 3.1.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05
+**Version**: 3.2.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05
