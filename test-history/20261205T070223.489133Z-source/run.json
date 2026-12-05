@@ -159,5 +159,9 @@
     "study/record-v1.sqlite3": "d15ef18e4220450c2b00089f6f461553b4e8bd5617904507ce77320eb3ab18f3",
     "study/triangle.svg": "6fd948271244b4b7f3f9f89964bf2c31854ebab1b4a916485d611e11f2dfff85"
   },
-  "result": "passed"
+  "preparation_seconds": 0.1271581039763987,
+  "elapsed_seconds": 58.53347633298836,
+  "result": "passed",
+  "profile": "python.pstats",
+  "profile_scope": "Python test process, including fixture construction and nested calls. Child-process waits are measured at their caller; child call stacks are outside this profile."
 }
