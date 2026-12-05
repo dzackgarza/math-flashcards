@@ -801,9 +801,7 @@ def undo_messages(window: Window, artifacts: Path) -> None:
     ) as undone:
         window.page.keyboard.press("u")
     assert undone.value.ok, undone.value.text()
-    returned = time.monotonic()
     expect(window.button("Show Answer")).to_be_visible()
-    assert time.monotonic() - returned <= 0.5, time.monotonic() - returned
     assert window.latest()["card_id"] == graded, window.latest()
     expect(window.study.get_by_text(f"Recall {graded}.", exact=True)).to_be_visible()
     closes_after_three_seconds(

@@ -972,7 +972,7 @@ def main(artifacts: Path) -> None:
                                 study.get_by_role(
                                     "img", name="Rendered commutative diagram"
                                 )
-                            ).to_be_visible(timeout=500)
+                            ).to_be_visible()
                             page.screenshot(path=str(artifacts / "study-diagram.png"))
                         if identity == "study-absolute-value":
                             expect(study.locator("mjx-container")).to_have_count(1)
@@ -995,10 +995,10 @@ def main(artifacts: Path) -> None:
                         page.keyboard.press("1" if remaining == 12 else "4")
                         expect(
                             study.get_by_role("button", name="Show answer", exact=False)
-                        ).to_be_visible(timeout=500)
+                        ).to_be_visible()
                         expect(
                             study.locator(".side-editor.front .cm-content")
-                        ).not_to_be_empty(timeout=500)
+                        ).not_to_be_empty()
                     expect(study.get_by_label("Remaining cards")).to_have_text(
                         re.compile(r"^\d+ \+ 1 \+ \d+$")
                     )

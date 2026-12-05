@@ -136,7 +136,7 @@ Given that feature description, do this:
        Use reasonable defaults for unspecified details (document assumptions in Assumptions section)
     6. Define Success Criteria
        Create measurable, technology-agnostic outcomes
-       Include both quantitative metrics (time, performance, volume) and qualitative measures (user satisfaction, task completion)
+       State outcomes that a user or a test can observe. Give a number for time, volume or rate only when the request gives that number
        Each criterion must be verifiable without implementation details
     7. Identify Key Entities (if data involved)
     8. Return: SUCCESS (spec ready for planning)
@@ -310,29 +310,27 @@ When creating this spec from a user prompt:
    - User types and permissions (if multiple conflicting interpretations possible)
    - Security/compliance requirements (when legally/financially significant)
 
-**Examples of reasonable defaults** (don't ask about these):
+**Reasonable defaults** (decide these; do not ask): data retention, error handling of a failure that the user stories reach, authentication method, integration patterns. Write the value that you chose in the specification:
 
-- Data retention: Industry-standard practices for the domain
-- Performance targets: Standard web/mobile app expectations unless specified
-- Error handling: User-friendly messages with appropriate fallbacks
-- Authentication method: Standard session-based or OAuth2 for web apps
-- Integration patterns: Use project-appropriate patterns (REST/GraphQL for web services, function calls for libraries, CLI args for tools, etc.)
+- Wrong: "Data retention: industry standard."
+- Right: "The app keeps each export until the user deletes it."
+
+**The long tail** (do not decide these and do not ask): timing limits, timeouts, retries, performance targets, load and scale targets, rate limits, hardening. The specification states one only when the request states it (runbook, Constitution defaults, *Order of development*). A feature whose behaviour has not landed has no timing requirement.
 
 ### Success Criteria Guidelines
 
 Success criteria must be:
 
-1. **Measurable**: Include specific metrics (time, percentage, count, rate)
+1. **Observable**: A user or a test can tell that the outcome holds. A metric (time, percentage, count, rate) only when the request gives it
 2. **Technology-agnostic**: No mention of frameworks, languages, databases, or tools
 3. **User-focused**: Describe outcomes from user/business perspective, not system internals
 4. **Verifiable**: Can be tested/validated without knowing implementation details
 
 **Good examples**:
 
-- "Users can complete checkout in under 3 minutes"
-- "System supports 10,000 concurrent users"
-- "95% of searches return results in under 1 second"
-- "Task completion rate improves by 40%"
+- "A user exports the selected records, and each one appears in the library with its title, its authors and its attached file"
+- "After a restart, the user sees the draft that was open"
+- "A search for a word in a title lists each record whose title has that word"
 
 **Bad examples** (implementation-focused):
 
@@ -340,6 +338,12 @@ Success criteria must be:
 - "Database can handle 1000 TPS" (implementation detail, use user-facing metric)
 - "React components render efficiently" (framework-specific)
 - "Redis cache hit rate above 80%" (technology-specific)
+
+**Bad examples** (invented numbers):
+
+- "95% of searches return results in under 1 second" (the request gave no time)
+- "System supports 10,000 concurrent users" (the request gave no load)
+- "The send times out after 30 seconds" (the request gave no timeout, and the send does not exist yet)
 
 ## Done When
 

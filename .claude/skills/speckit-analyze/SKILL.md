@@ -122,6 +122,8 @@ Create internal representations (do not include raw artifacts in output):
 
 Focus on high-signal findings. Limit to 50 findings total; aggregate remainder in overflow summary.
 
+The pass covers the behaviour that the feature defines. The absence of a timing limit, a timeout, a retry rule, a performance or scale target, or a hardening requirement is not a finding when the request states none (runbook, Constitution defaults, *Order of development*). Report a missing decision only when two implementers who read the specification could build results that a user or a test can tell apart. A platform service that the feature uses as it is (the system trash, the file manager, the locale formats of the operating system, the tokens of a component library) needs its name in the specification, not its content.
+
 #### A. Duplication Detection
 
 - Identify near-duplicate requirements

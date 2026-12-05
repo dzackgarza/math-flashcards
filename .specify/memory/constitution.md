@@ -46,8 +46,7 @@ configuration. A diagram MUST NOT compile when a card is shown. Compilation of
 every diagram that the cards refer to is one script job, separate from the app: it runs
 with the app closed, and the person can run it directly. It finds changed diagrams and
 compiles them again. The app only starts that job at set times: at its start, on the
-person's request, and after the edit of a card ends, with the usual debounce. To show a diagram is to show a cached SVG, so
-a time limit on showing a card has no exception for diagrams.
+person's request, and after the edit of a card ends, with the usual debounce. To show a diagram is to show a cached SVG.
 
 The core MUST call Anki's library directly for scheduling, queues, grades, undo, and
 scheduler history. Stable native card IDs connect that scheduling state to the app's
@@ -267,6 +266,15 @@ construction and internal setup separately and apply timing triage when they dom
 - Maintain contribution lessons in `CONTRIBUTING.md`. Give each policy a stable
   alphanumeric ID grouped by category. State the general class of contributions it
   governs and, when possible, show a concrete bad contribution and its good replacement.
+- A feature first lands its behaviour: each user story works end to end through the
+  real path. Time limits, performance targets, load and scale targets, timeouts, and
+  retries come from two sources only: the person's request states one, or a
+  measurement or an observed failure of the landed feature shows one. Otherwise the
+  specification has no requirement for them, the success criteria have no number for
+  them, and no test asserts one. A number that the person did not give is invented.
+  E.g. "the next card is readable within 0.5 seconds", with no such statement from
+  the person => "after a grade, the next card shows". A test-driver wait is not a
+  product requirement.
 - `just test-commit` is the commit gate and `just test-push` is the push gate. The gates run
   from the hooks and hold only checks that take seconds and do not depend on the load of
   the machine. `just test-acceptance` runs the browser scenarios once at a delivery
@@ -285,4 +293,4 @@ change: MAJOR for a removed or redefined principle, MINOR for an added principle
 section, PATCH for a clarification. Every plan records its check against these principles,
 and each violation it keeps is justified in that plan.
 
-**Version**: 2.3.1 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-11-20
+**Version**: 2.4.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05

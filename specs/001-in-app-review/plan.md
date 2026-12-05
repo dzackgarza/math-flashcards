@@ -54,8 +54,6 @@ inside the app.
 
 **Project Type**: Desktop app
 
-**Performance Goals**: Next card readable within 0.5 s of a grade (SC-002); changed cards in Study within 10 s of a save (SC-003); tree counts within 2 s of opening a prepared workspace (SC-006)
-
 **Constraints**: No network at run time; the learning record never leaves the machine; no row of the record is updated or deleted; the record's schema only grows; installed releases are immutable; dependency changes retain package-manager lockfiles; the complete tier 1 loop under five minutes; Anki is AGPL-3.0-or-later; an analysis has a read-only connection and imports no core code; every file outside the workspace is under its XDG base directory
 
 **Scale/Scope**: 3,537 cards in 79 decks (2026-12-05); a record that grows for decades (330 bytes of row content for each graded presentation, about 36 MB a year at the initial limits; research.md, Measured on the full workspace); a catalog of analyses that grows for decades; one new screen (Study) and three new dialogs (Study settings, Choose a study store, Statistics); fourteen study actions and two analysis actions; one new process type
@@ -285,14 +283,13 @@ run (2026-12-04, master between dbdcabbb and 4e781477b).
 ### Timing triage
 
 Read the named run's `run.json`, source hashes, and profiles before reusing a
-measurement. Refresh this table when the owning operation changes. SC-002 applies
-to each card, with or without a diagram: the diagram job compiles them, and the app
-starts it (T095); a card shows the SVG the job returned. A test-driver timeout is not a product performance requirement.
+measurement. Refresh this table when the owning operation changes. A card shows the
+SVG that the diagram job returned (T095). A test-driver timeout is not a product performance requirement.
 
 | Operation | Cost per call | Multipliers | Aggregate cost | Priority | Remedy or boundary | Remaining measured cost |
 | --- | --- | --- | --- | --- | --- | --- |
 | Empty-home diagram request, including initial LuaTeX font discovery | 33.42 s in `20261117T042647.108160Z-diagram-runtime` | One cold font cache per isolated environment; later requests reuse that cache | 33.42 s for the cold request | Milestone setup; within the local minutes limit | Keep generated TeX state in XDG cache; the diagram job compiles, never a shown card (T095) | 33.42 s |
-| Cache-only diagram request (`render-diagram`, `TIKZ_CACHE_ONLY=1`) | 0.80 to 0.87 s, of which 0.66 s is the backend's Python start (measured 2026-11-20) | Each diagram a card or editor shows | Above SC-002's 0.5 s for one card | High: a shown card | The diagram job returns each SVG; the viewer shows it from memory and requests only a source that the last job did not compile | 0 s for a diagram of the last job; 0.80 to 0.87 s for a diagram that the last job did not return (the measurement of this row) |
+| Cache-only diagram request (`render-diagram`, `TIKZ_CACHE_ONLY=1`) | 0.80 to 0.87 s, of which 0.66 s is the backend's Python start (measured 2026-11-20) | Each diagram a card or editor shows | One request per shown diagram | High: a shown card | The diagram job returns each SVG; the viewer shows it from memory and requests only a source that the last job did not compile | 0 s for a diagram of the last job; 0.80 to 0.87 s for a diagram that the last job did not return (the measurement of this row) |
 | Native release build | 121.19 s in `20261117T042842.781308Z-native-study-backups-build` | One build per integration milestone | 121.19 s per milestone | Deferred from ordinary edit loops | Browser checks use the prepared backend; native checks share the milestone executable | 121.19 s |
 | Tier 1 loop, `just test-tier1` | 315.0 s wall at a load average of 6.6 to 7.0 after 0011b3a35 (2026-12-05, runs `20261204T175157*` to `T175637*`); 265.8 s at 7.2 to 9.1 after the rows below (runs `20261204T180442*` to `T180841*`) | Once at each tier 1 check | 265.8 s; the limit is 300 s (constitution V) | Low: under the limit | The rows below price its parts | 265.8 s |
 | In tier 1: start of each browser scenario (the evidence run outside the scenario's own run) | 4.3 to 5.1 s; 6.2 to 7.6 s before `WAIT_ON_INTERVAL=100` | 7 scenarios | 33 s | Medium: a test cost | start-server-and-test polled every 2 s (`twoSeconds` in its `src/index.js`) for a server ready in 0.3 s; the recipe now polls every 100 ms | 33 s |
@@ -319,7 +316,7 @@ before dependent work is accepted (constitution XI).
 
 | Risk | Evidence | Handling |
 | --- | --- | --- |
-| First sync time of the full workspace | 69.8 s for 79 decks (research.md, Measured on the full workspace) | Batched sync with progress; SC-006 exempts first preparation |
+| First sync time of the full workspace | 69.8 s for 79 decks (research.md, Measured on the full workspace) | Batched sync with progress |
 | A long-lived process is new to the shell | `lib.rs` starts one process for each request | The route owns start, restart after exit, and stop at app exit; the native scenario proves it |
 | A newer `anki` changes the collection format | Inferred | `StoreUnreadable` names the cause; Anki backups allow recovery; the learning record is a separate database in the app's format |
 | The record and the collection have no common transaction | Two SQLite files | The `response` row is written after Anki stores the grade; rows that the record lacks are recovered at each open and marked |

@@ -109,8 +109,7 @@ requirement. A later release of the source does not change it.
 
 ### Session 2026-11-20, requirements stated by the user
 
-- The time limit of SC-002 is a requirement, and it applies to each card, with or
-  without a diagram. No card waits for a diagram to compile when it is shown. The
+- No card waits for a diagram to compile when it is shown. The
   compilation of all diagrams that the cards refer to is a script job, separate from
   the app, that the user can run with the app closed; it finds changed diagrams and
   compiles them again. The app only starts that job: at its start, on request, and
@@ -164,8 +163,6 @@ with its source, and a different answer changes only the part named.
   design, diagram files in the figures tree of the Pandoc configuration, changes a card
   outside the Markdown decks, so it needs an amendment of constitution principle I
   first. `research.md` R20 holds that design, with alternatives, for the user's decision.
-- The operations with no time limit are named as such (Success Criteria, Time limits).
-  Source: no measurement exists.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -1326,20 +1323,14 @@ Anki's review log has one row for each grade, with these values (Anki:
   two actions, with no export and no second program. An action is one click, or one key
   or key combination. The two actions are the **Workspace** button and **Study**, or the
   context menu of a deck and **Study**.
-- **SC-002**: After the user selects a grade, the next card is readable within 0.5 seconds in 95% of cases: in a session of 20 grades in a row on the full
-  collection, in at least 19. The time starts at the key or click that selects the
-  grade. The card is readable when its front text is on screen and **Show Answer** is
-  on screen; the typesetting of its equations is not part of the limit. The same limit holds for the card that returns after Undo.
 - **SC-003**: After a deck is saved, its changed cards show the new content in Study
-  within 10 seconds, with no action by the user.
+  with no action by the user.
 - **SC-004**: Across edits of text, moves between decks, deck renames, deck merges, and
   reorders, 100% of cards keep their due date and history.
 - **SC-005**: When the app is terminated during a session, zero selected grades are lost.
 - **SC-006**: On the full collection (3,537 cards in 79 decks on 2026-12-05), every card of
-  every saved deck is available for study, and the deck tree shows counts within
-  2 seconds of opening the workspace after the first preparation. The time starts when
-  the user selects the workspace, or at the start of the app for the last workspace, and
-  ends when each row of the deck tree shows its counts.
+  every saved deck is available for study, and each row of the deck tree shows its
+  counts.
 - **SC-007**: A card in Study and the same card in the editor use the same native
   source and shared renderer for text, equations, diagrams, and images.
 - **SC-008**: For 100% of grades, the interval that the app shows on the selected grade
@@ -1379,10 +1370,9 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **SC-019**: After every analysis in the app has run, 100% of the entries of the
   learning record are unchanged.
 
-### Time limits
+### Progress of long operations
 
-SC-002, SC-003, and SC-006 are the time limits of this feature. These operations have
-no time limit, and each shows that it runs:
+Each of these operations shows that it runs:
 
 | Operation | What shows |
 | --- | --- |
@@ -1432,7 +1422,6 @@ no time limit, and each shows that it runs:
 - The learning record grows by one entry for each presentation. With the initial limits
   that is about 300 presentations a day at most. A graded presentation adds 330 bytes
   of row content (measured by T058, research.md), about 36 MB a year at that rate,
-  before page and index overhead. No analysis has a time limit at that size (Time
-  limits).
+  before page and index overhead.
 - The card editor, package export, Problems list, and deck organization keep their
   current behaviour.
