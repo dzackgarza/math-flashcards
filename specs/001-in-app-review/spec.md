@@ -1256,15 +1256,16 @@ Anki's review log has one row for each grade, with these values (Anki:
   diagram is in the card Markdown.
 - **FR-062**: The app MUST write a log of its operations under the XDG state directory,
   in `math-flashcards/diagnostics/`: for each operation of the shell and of the bridge,
-  its name, its start, its result, and for each failure its cause.
+  its name, its start, its result, and its elapsed time, and for each failure its cause.
   Each process of the bridge writes a directory named by a new UUID, with
-  `context.json` (the revision, the runtime, and the inputs) and `events.jsonl` (one JSON
-  object on each line, for the start and for the end of an operation). The shell writes `native/native.log`, one line for each event
+  `context.json` (the revision, the runtime, and the inputs), `events.jsonl` (one JSON
+  object on each line, for the start and for the end of an operation), and one profile
+  file for each operation. The shell writes `native/native.log`, one line for each event
   in the form `[date][time][target][level] event=… key=value`, in UTC, and at 40,000 bytes keeps the file as `native_<date>.log` and starts a new one
   (the `tauri-plugin-log` library of the shell). The app deletes no log. A move to the system trash that fails (FR-018, FR-050) leaves
   the file in its place, and the operation fails with the cause; the app does not
   delete the file.
-  Each test run MUST keep its log, its revision, and its inputs in
+  Each test run MUST keep its log, its timings, its revision, and its inputs in
   `test-history/`.
 - **FR-063**: A failure of a dependency MUST reach the user with its cause, in the form
   that Edge Cases and the Interface section give: a store that Anki's library cannot

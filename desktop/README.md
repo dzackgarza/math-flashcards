@@ -133,7 +133,7 @@ SQLite record snapshot. For recovery details and the record schema, see
 The browser scenarios are `just desktop-test study`, `study-changes`, `study-timing`,
 `study-scopes`, `study-corrections`, `study-draft`, `study-settings`, `study-fit`,
 `study-statistics`, `study-copy`, or `study-preservation`. Each scenario retains
-logs and revision context in `test-history/`. `just desktop-analysis-test`
+logs, revision context, and timings in `test-history/`. `just desktop-analysis-test`
 checks independent analyses. At a release milestone, `just test-release` builds the
 native executable once and runs the native, update, and installation checks against it.
 
