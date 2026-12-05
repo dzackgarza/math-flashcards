@@ -130,7 +130,7 @@ and retention rules. Each `.colpkg` in the store's `backups/` folder has a match
 SQLite record snapshot. For recovery details and the record schema, see
 [Reading the learning record](../docs/study-record.md).
 
-Focused checks use `just desktop-test study`, `study-changes`, `study-timing`,
+The browser scenarios are `just desktop-test study`, `study-changes`, `study-timing`,
 `study-scopes`, `study-corrections`, `study-draft`, `study-settings`, `study-fit`,
 `study-statistics`, `study-copy`, or `study-preservation`. Each scenario retains
 logs, revision context, and timings in `test-history/`. `just desktop-analysis-test`

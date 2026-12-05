@@ -278,7 +278,9 @@ construction and internal setup separately and apply timing triage when they dom
 - `just test-commit` is the commit gate and `just test-push` is the push gate. The gates run
   from the hooks and hold only checks that take seconds and do not depend on the load of
   the machine. `just test-acceptance` runs the browser scenarios once at a delivery
-  milestone; a change is complete when both pass.
+  milestone; a change is complete when both pass. Suite, scenario, acceptance, and
+  release recipes are private: the hooks and the person run them. An agent runs only a
+  public focused check of one file or case, then commits and pushes.
 - Git history only moves forward. A correction is a new commit.
 - Formatter output is canonical.
 - Repository documents describe maintained behaviour, as `AGENTS.md` defines. Status
@@ -293,4 +295,4 @@ change: MAJOR for a removed or redefined principle, MINOR for an added principle
 section, PATCH for a clarification. Every plan records its check against these principles,
 and each violation it keeps is justified in that plan.
 
-**Version**: 2.4.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05
+**Version**: 2.4.1 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05
