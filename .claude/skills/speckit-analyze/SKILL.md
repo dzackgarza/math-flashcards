@@ -52,12 +52,12 @@ You **MUST** consider the user input before proceeding (if not empty).
 
     Wait for the result of the hook command before proceeding to the Goal.
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
+    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `/speckit-...`). Emitting the block alone does not run the hook.
 - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
 
 ## Goal
 
-Identify inconsistencies, duplications, ambiguities, and underspecified items across the three core artifacts (`spec.md`, `plan.md`, `tasks.md`) before implementation. This command MUST run only after `/speckit-tasks` has successfully produced a complete `tasks.md`.
+Audit the specification for completeness and ambiguity, and identify inconsistencies, duplications, and underspecified items across the three core artifacts (`spec.md`, `plan.md`, `tasks.md`) before implementation. The specification is complete when an implementer can build and test each user story without a decision that the specification does not state. This command MUST run only after `/speckit-tasks` has successfully produced a complete `tasks.md`.
 
 ## Operating Constraints
 
@@ -69,7 +69,7 @@ Identify inconsistencies, duplications, ambiguities, and underspecified items ac
 
 ### 1. Initialize Analysis Context
 
-Run `.specify/scripts/bash/check-prerequisites.sh --json --require-spec --require-tasks --include-tasks` once from repo root and parse JSON for FEATURE_DIR and AVAILABLE_DOCS. Derive absolute paths:
+Run `~/ai/scripts/speckit-prerequisites --json --require-spec --require-tasks --include-tasks` once from repo root and parse JSON for FEATURE_DIR and AVAILABLE_DOCS. Derive absolute paths:
 
 - SPEC = FEATURE_DIR/spec.md
 - PLAN = FEATURE_DIR/plan.md
@@ -80,13 +80,13 @@ For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot
 
 ### 2. Load Artifacts (Progressive Disclosure)
 
-Load only the minimal necessary context from each artifact:
+Read `spec.md` in full, including its Clarifications and Assumptions. Load only the minimal necessary context from `plan.md` and `tasks.md`:
 
 **From spec.md:**
 
 - Overview/Context
 - Functional Requirements
-- Success Criteria (measurable outcomes — e.g., performance, security, availability, user success, business impact)
+- Success Criteria
 - User Stories
 - Edge Cases (if present)
 
@@ -120,7 +120,16 @@ Create internal representations (do not include raw artifacts in output):
 
 ### 4. Detection Passes (Token-Efficient Analysis)
 
-Focus on high-signal findings. Limit to 50 findings total; aggregate remainder in overflow summary.
+Focus on high-signal findings. Limit to 50 findings total; aggregate remainder in overflow summary. The limit does not apply to pass S: report every completeness finding.
+
+#### S. Specification Completeness
+
+Run this pass first, on the specification alone.
+
+- Apply the coverage taxonomy in step 3 of `speckit-clarify` to the specification. Report each category that is Partial or Missing, with what is absent.
+- For each user story, list each decision that an implementer must make to build and test it. Report each decision that the specification does not state. For a story with an interface: the screens, the elements of each screen, their arrangement, and their states.
+- Report each requirement that has two readings that lead to different implementations.
+- Report each rule that gives its content by reference to an external source (the behaviour of another program, a standard, a document, "as X does") and does not state that content. Check the spec, its clarifications, and the constitution. A constitution rule of this kind does not excuse the spec: the finding is resolved when the spec states the content and cites the source file or section at a fixed revision.
 
 The pass covers the behaviour that the feature defines. The absence of a timing limit, a timeout, a retry rule, a performance or scale target, or a hardening requirement is not a finding when the request states none (runbook, Constitution defaults, *Order of development*). Report a missing decision only when two implementers who read the specification could build results that a user or a test can tell apart. A platform service that the feature uses as it is (the system trash, the file manager, the locale formats of the operating system, the tokens of a component library) needs its name in the specification, not its content.
 
@@ -131,7 +140,7 @@ The pass covers the behaviour that the feature defines. The absence of a timing 
 
 #### B. Ambiguity Detection
 
-- Flag vague adjectives (fast, scalable, secure, intuitive, robust) lacking measurable criteria
+- Flag vague adjectives (fast, scalable, secure, intuitive, robust) lacking measurable criteria. The remedy is to delete the adjective, unless the request gives the measure
 - Flag unresolved placeholders (TODO, TKTK, ???, `<placeholder>`, etc.)
 
 #### C. Underspecification
@@ -149,7 +158,7 @@ The pass covers the behaviour that the feature defines. The absence of a timing 
 
 - Requirements with zero associated tasks
 - Tasks with no mapped requirement/story
-- Success Criteria requiring buildable work (performance, security, availability) not reflected in tasks
+- Success Criteria requiring buildable work not reflected in tasks
 
 #### F. Inconsistency
 
@@ -163,8 +172,8 @@ The pass covers the behaviour that the feature defines. The absence of a timing 
 Use this heuristic to prioritize findings:
 
 - **CRITICAL**: Violates constitution MUST, missing core spec artifact, or requirement with zero coverage that blocks baseline functionality
-- **HIGH**: Duplicate or conflicting requirement, ambiguous security/performance attribute, untestable acceptance criterion
-- **MEDIUM**: Terminology drift, missing non-functional task coverage, underspecified edge case
+- **HIGH**: Duplicate or conflicting requirement, ambiguous security attribute, untestable acceptance criterion, a finding of pass S that changes what a user story does, what the feature records, or its states and transitions
+- **MEDIUM**: Terminology drift, missing non-functional task coverage, underspecified edge case, a finding of pass S on presentation or format (a separator, an order, a number format, a placement, the text of a message)
 - **LOW**: Style/wording improvements, minor redundancy not affecting execution order
 
 ### 6. Produce Compact Analysis Report
@@ -203,11 +212,11 @@ At end of report, output a concise Next Actions block:
 
 - If CRITICAL issues exist: Recommend resolving before `/speckit-implement`
 - If only LOW/MEDIUM: User may proceed, but provide improvement suggestions
-- Provide explicit command suggestions: e.g., "Run /speckit-specify with refinement", "Run /speckit-plan to adjust architecture", "Manually edit tasks.md to add coverage for 'performance-metrics'"
+- Provide explicit command suggestions: e.g., "Run /speckit-specify with refinement", "Run /speckit-plan to adjust architecture", "Manually edit tasks.md to add coverage for 'FR-007'"
 
 ### 8. Offer Remediation
 
-Ask the user: "Would you like me to suggest concrete remediation edits for the top N issues?" (Do NOT apply them automatically.)
+Record actionable findings at the owning artifact. In an authorized autonomous workflow, submit the analysis result so the native graph routes to artifact repair and reanalysis; do not request routine permission. For an analysis-only request, report findings without extending its authorization.
 
 ### 9. Check for extension hooks
 
@@ -239,7 +248,7 @@ After reporting, check if `.specify/extensions.yml` exists in the project root.
     Executing: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
+    After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `/speckit-...`). Emitting the block alone does not run the hook.
 - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
 
 ## Operating Principles

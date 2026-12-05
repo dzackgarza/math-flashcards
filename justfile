@@ -32,6 +32,11 @@ test-push: test
 [private]
 test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg")
 
+[doc("Run one test file under desktop/, as tests/NAME.test.ts, or one exact case of it")]
+[working-directory("desktop")]
+test-file file case="":
+    ai-test-focus --runner bun --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
+
 [doc("Run tier 1: the commit checks and one browser scenario for each user story")]
 [private]
 test-tier1: test-commit desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test

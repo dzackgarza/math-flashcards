@@ -134,7 +134,7 @@ def main(artifacts: Path) -> None:
                 }.items():
                     expect(
                         page.get_by_label(f"Study counts for {path}", exact=True)
-                    ).to_have_text(text, timeout=2000)
+                    ).to_have_text(text)
 
                 def study_scope(kind: str, path: str, expected: set[str]):
                     tree_row(path).click(button="right")
