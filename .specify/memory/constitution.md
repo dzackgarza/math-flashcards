@@ -252,7 +252,9 @@ take priority over unmeasured micro-optimizations.
   user request.
 - Python runs through `uv`; JavaScript tooling runs through `bun`. `npm` and `pip` are not used.
 - The installed app works from prepared local resources. Ordinary editing, review, and
-  export do not fetch from the network.
+  export do not fetch from the network. The one exception is an image that a card names
+  by an `http://` or `https://` URL: the card's own source loads it from that URL, as
+  Anki does (principle II).
 - An installed release is immutable. An earlier release stays on disk for the copy that runs it.
 - Deletion of user files goes through the system trash.
 - JSON and YAML files are changed with `jq`, `yq`, or a script.
@@ -294,4 +296,4 @@ change: MAJOR for a removed or redefined principle, MINOR for an added principle
 section, PATCH for a clarification. Every plan records its check against these principles,
 and each violation it keeps is justified in that plan.
 
-**Version**: 3.2.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05
+**Version**: 3.3.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05

@@ -313,7 +313,8 @@ See [Anki's packaged deck documentation](https://docs.ankiweb.net/manual/importi
 | `just desktop-run` | The built native executable in `desktop/src-tauri/target/release` |
 | `just desktop-web` | Browser editor with the real backend on localhost |
 | `just desktop-frontend` | TypeScript check and frontend build |
-| `just test-file tests/NAME.test.ts [CASE]` | One bun test file, or one exact case of it: the only check that an agent runs by hand |
+| `just test-file tests/NAME.test.ts [CASE]` | One bun test file, or one exact case of it |
+| `just test-host tests/NAME.py` | One host test script that needs no browser |
 | `just desktop-editor-test` | Shared editor rendering, wrapping, and source edits in a browser |
 | `just desktop-source-test` | Side preservation and pair validation |
 | `just desktop-corpus-test` | Each card range of `decks/` preserves its source and agrees with Pandoc |

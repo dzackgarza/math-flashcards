@@ -872,7 +872,7 @@ place that the user chose (another disk, a directory that a backup tool covers) 
 | --- | --- |
 | Copy the open collection file | Rejected. The host holds it in exclusive locking mode, and a file copy of an open SQLite database can be inconsistent. |
 | An Anki `.colpkg` and a record copy, as the dated backups | Rejected for this purpose. A copy in that form needs a restore function; a copy in the store's layout needs none. |
-| A second directory that receives every dated backup with no action by the user | Not chosen now. It is the stronger protection and adds a preference and a failure case (the directory is absent). The user decides. |
+| A second directory that receives every dated backup with no action by the user | Rejected. Anki keeps its dated backups in one backup folder, and the app does what Anki does (constitution II). |
 | The record inside the workspace, tracked by git | Rejected in R4 and R12: a binary database in the deck repository. |
 
 **Undo after a copy**: Anki keeps undo steps in memory (R3). After the host closes and
@@ -1029,7 +1029,7 @@ bridge, on a copy of `decks/` (79 decks, 3,537 cards) in a new data home: revisi
 
 | Quantity | Value | Criterion |
 | --- | --- | --- |
-| First preparation of all decks | 69.8 s; progress showed throughout. It ended in **Study needs attention**: three decks hold remote images (#9) | SC-006 fails |
+| First preparation of all decks | 69.8 s; progress showed throughout. It ended in **Study needs attention**: three decks hold remote images (#9; the host now treats them as remote, as Anki does) | SC-006 failed at this revision |
 | Total of the tree's new counts | 20, the limit of New cards per day | SC-006 |
 | A save of the largest deck (`Algebraic Geometry/Schemes.md`, 122 kB) | The change reached the record with no action | SC-003 |
 | **Save a copy** of the store (4.7 MB) | 0.73 s | SC-017 |
