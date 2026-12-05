@@ -1062,7 +1062,12 @@ Anki's review log has one row for each grade, with these values (Anki:
   content version is the native front and back source, the identity of the rendering
   assets (the macro set and the renderer), the bytes of each image that the card refers
   to, and the mapping from the card's image references to those bytes. A diagram is in
-  it as its source, which is part of the card source; its compiled SVG is not kept.
+  it as its source, which is part of the card source; its compiled SVG is not kept. An
+  image whose target matches `^https?://` (case-insensitive) is remote, as in Anki: its
+  URL is part of the card source, its bytes are not kept, Study and the editor show it
+  from that URL, and it does not stop the synchronization of its deck (Anki c5e7d84d,
+  `rslib/src/text.rs` `REMOTE_FILENAME` and `transform_html_paths`,
+  `rslib/src/media/check.rs` `normalize_and_maybe_rename_files`).
 - **FR-031**: The system MUST NOT delete or overwrite an entry of the learning record. An
   undo, a correction, and a removal are new entries that refer to earlier ones.
 - **FR-032**: The system MUST record each session with its start, its scope, its end, and the cause of its end: `left` (the user left, or closed the window, with a card on

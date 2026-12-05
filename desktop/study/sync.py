@@ -4,6 +4,7 @@ Reference: https://github.com/ankitects/anki/blob/main/pylib/anki/collection.py
 """
 
 import json
+import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -13,6 +14,8 @@ from rendering import InvalidAssetsError, asset_set, digest
 
 from study.store import Store, deck_name
 from study.values import Duplicate, FailedDeck, SyncRequest, SyncResult, Value
+
+REMOTE = re.compile(r"(?i)^https?://")
 
 
 class DeckState(Value):
@@ -129,6 +132,8 @@ def sync(store: Store, workspace: Path, request: SyncRequest) -> SyncResult:
                         f"Image references must name retained media: {card.id}"
                     )
                 for name in card.media:
+                    if REMOTE.match(name):
+                        continue
                     target = urlsplit(name)
                     if target.scheme or target.netloc:
                         raise ValueError(f"Study media must be a local file: {name}")
@@ -166,7 +171,9 @@ def sync(store: Store, workspace: Path, request: SyncRequest) -> SyncResult:
             changed = []
             versions = []
             for card in deck.cards:
-                retained = {name: media[name][0] for name in card.media}
+                retained = {
+                    name: media[name][0] for name in card.media if name in media
+                }
                 identity = digest(
                     json.dumps(
                         [

@@ -4,8 +4,8 @@ import { decodeString } from "micromark-util-decode-string";
 import { convertFileSrc, isTauri } from "@tauri-apps/api/core";
 import { lookup } from "mrmime";
 
-// The shared editor's render-math.ts supplies this WidgetType/renderBlockWidgets
-// construction. Its renderer owns line layout, syntax nodes, and widget lifetime.
+const REMOTE = /^https?:\/\//i;
+
 class CardImage extends WidgetType {
   constructor(
     readonly url: string,
@@ -34,9 +34,10 @@ class CardImage extends WidgetType {
       container.setAttribute("role", "alert");
       view.requestMeasure();
     };
-    // Digest paths have no extension. Tauri cannot infer SVG's MIME from bytes;
-    // a typed Blob preserves the authored file type on both browser engines.
-    // https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static
+    if (REMOTE.test(this.url)) {
+      image.src = this.url;
+      return container;
+    }
     void fetch(this.url)
       .then(async (response) => {
         if (!response.ok)
@@ -105,9 +106,9 @@ export function cardImages(
           );
           name = references[reference];
         }
+        if (name !== undefined && REMOTE.test(name))
+          return new CardImage(name, alt, "");
         if (name === undefined || media[name] === undefined)
-          // A new edit reaches the renderer before its onChange updates the
-          // whole-card media map. An error must not abort that transaction.
           return new ImageError(
             `Image preview unavailable: ${state.sliceDoc(node.from, node.to)}`,
           );
