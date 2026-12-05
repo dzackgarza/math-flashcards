@@ -162,10 +162,13 @@ def main(artifacts: Path) -> None:
                     event["event"] == "completed"
                     and event.get("action") == "study-open"
                     and event["outcome"] == "ok"
+                    and event["elapsed_seconds"] > 0
                     for event in operations
                 ), operations
                 release = json.loads((desktop / "package.json").read_text())["version"]
-                assert f"release={release}" in events, events
+                assert "elapsed_ms=" in events and f"release={release}" in events, (
+                    events
+                )
                 store = Path(opened["store"])
                 assert store.parent == root / "data" / "math-flashcards" / "study"
                 with closing(sqlite3.connect(opened["record"])) as record:

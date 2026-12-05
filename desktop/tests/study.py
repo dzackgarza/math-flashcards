@@ -6,6 +6,7 @@
 
 import json
 import os
+import pstats
 import re
 import shutil
 import sqlite3
@@ -140,6 +141,7 @@ def bridge_operations(diagnostics: Path) -> set[str]:
                 completed["at"]
             )
             assert completed["outcome"] in ("ok", "error"), completed
+            assert completed["elapsed_seconds"] >= 0, completed
             names.add(completed["operation"])
     return names
 
@@ -232,6 +234,7 @@ def main(artifacts: Path) -> None:
                 )
                 assert opened_event["outcome"] == "ok", opened_event
                 assert opened_event["workspace"] == str(workspace)
+                assert opened_event["elapsed_seconds"] > 0
                 context = json.loads((logs[0].parent / "context.json").read_text())
                 assert (
                     context["app_release"]
@@ -241,6 +244,7 @@ def main(artifacts: Path) -> None:
                     context["sources"]["study/host.py"]
                     == sha256((desktop / "study" / "host.py").read_bytes()).hexdigest()
                 )
+                pstats.Stats(str(logs[0].parent / opened_event["profile"]))
                 store = Path(opened["store"])
                 assert store.parent == stores, store
                 UUID(store.name)

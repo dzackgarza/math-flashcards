@@ -1,8 +1,10 @@
-"""Operational logs, separate from permanent learning evidence.
+"""Operational logs and nested timings, separate from permanent learning evidence.
 
-Reference: https://docs.python.org/3/library/logging.html#logging.FileHandler
+References: https://docs.python.org/3/library/logging.html#logging.FileHandler
+and https://docs.python.org/3/library/profile.html#profile.Profile.dump_stats.
 """
 
+import cProfile
 import json
 import logging
 import os
@@ -15,6 +17,7 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
+from time import perf_counter
 from uuid import uuid4
 
 from platformdirs import user_state_path
@@ -80,7 +83,10 @@ class Diagnostics:
                 }
             )
         )
+        profile = cProfile.Profile()
+        started = perf_counter()
         outcome = "ok"
+        profile.enable()
         try:
             yield details
         except BaseException as error:
@@ -90,6 +96,10 @@ class Diagnostics:
             details["traceback"] = traceback.format_exc()
             raise
         finally:
+            profile.disable()
+            elapsed = perf_counter() - started
+            filename = identity + ".pstats"
+            profile.dump_stats(str(self.directory / filename))
             self.logger.info(
                 json.dumps(
                     {
@@ -97,6 +107,8 @@ class Diagnostics:
                         "event": "completed",
                         "at": datetime.now(UTC).isoformat(),
                         "outcome": outcome,
+                        "elapsed_seconds": elapsed,
+                        "profile": filename,
                     }
                 )
             )
