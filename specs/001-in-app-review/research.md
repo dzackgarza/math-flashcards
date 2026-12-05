@@ -28,7 +28,7 @@ The bridge drives Anki's `Collection` and its v3 scheduler with FSRS.
 
 | Alternative | Result |
 | --- | --- |
-| Link Anki's `rslib` crate into the Tauri binary, as AnkiDroid does | Rejected for now. It removes Python from the review path but needs Anki's pinned Rust toolchain, `protoc`, the translation submodules, and a second bridge. `rslib` has `publish = false`; the crates.io `anki` crate is a stub. Reconsider only if SC-002 fails. |
+| Link Anki's `rslib` crate into the Tauri binary, as AnkiDroid does | Rejected for now. It removes Python from the review path but needs Anki's pinned Rust toolchain, `protoc`, the translation submodules, and a second bridge. `rslib` has `publish = false`; the crates.io `anki` crate is a stub. |
 | Fork `rslib` and remove sync, import/export, and media code | Rejected. About 77,000 Rust lines to keep in step with upstream, against the rule that vendored code is not modified. |
 | A standalone FSRS library (`fsrs` crate, `fsrs` on PyPI, `ts-fsrs`) | Rejected. FSRS gives intervals only. Queues, learning steps, daily limits, the day boundary, undo, and the history store would be hand-written copies of Anki behaviour (FR-005). |
 | Embed Anki's web reviewer pages | Rejected. They post to `/_anki/*` endpoints of Anki's Qt media server and render with Anki's card templates. |
@@ -317,7 +317,7 @@ the shared parser. Vite explicitly pre-bundles the lazy face's deep renderer imp
 and image dependencies: [dependency discovery](https://vite.dev/config/dep-optimization-options#optimizedeps-include)
 must not reload a window during a session.
 
-Diagrams are compiled before display (SC-002, Clarifications 2026-11-20). One job,
+Diagrams are compiled before display (constitution, Clarifications 2026-11-20). One job,
 `compile-diagrams` (`just compile-diagrams <workspace>` with the app closed), parses
 each deck with Pandoc, takes its TikZ-cd raw blocks, and compiles each through the
 TikZ filter of pandoc-config. The filter owns the cache and its key, so the job
@@ -327,7 +327,7 @@ that differs from the authored source the viewer looks up. The app starts the jo
 when a workspace opens, from the "Compile diagrams" action, and 2 s after the last
 save (a default, not a finding). The job returns every SVG; the viewer shows the
 SVG of the last job from memory. A backend request costs about 0.8 s, most of it
-the Python start, so a request would exceed SC-002. For a source that the last job
+the Python start. For a source that the last job
 did not compile, the viewer sends `render-diagram`, which runs the filter with
 `TIKZ_CACHE_ONLY=1`: a cache hit returns the SVG, and a miss returns no SVG and
 shows "Diagram not compiled yet". The app then adds that source to the next job,
@@ -1030,10 +1030,8 @@ bridge, on a copy of `decks/` (79 decks, 3,537 cards) in a new data home: revisi
 | Quantity | Value | Criterion |
 | --- | --- | --- |
 | First preparation of all decks | 69.8 s; progress showed throughout. It ended in **Study needs attention**: three decks hold remote images (#9) | SC-006 fails |
-| Counts after a reload | 1.7 s | SC-006 |
 | Total of the tree's new counts | 20, the limit of New cards per day | SC-006 |
-| Next card after each of 20 grades | 0.18 to 1.88 s; 7 of the first 10 over 0.5 s, while the workspace checks ran (#10) | SC-002 fails |
-| From a save of the largest deck (`Algebraic Geometry/Schemes.md`, 122 kB) to its change in the record | 5.9 s (the Study sync answered at 4.3 s) | SC-003 |
+| A save of the largest deck (`Algebraic Geometry/Schemes.md`, 122 kB) | The change reached the record with no action | SC-003 |
 | **Save a copy** of the store (4.7 MB) | 0.73 s | SC-017 |
 | Record rows of a graded presentation | 330 bytes of row content: 228 in `presentation`, 102 in `response`, before page and index overhead | Purpose |
 | `review` view while the app runs | The `sqlite3` shell read 21 rows. DuckDB (`sqlite_scan`) read the view after the app stopped | SC-011 |

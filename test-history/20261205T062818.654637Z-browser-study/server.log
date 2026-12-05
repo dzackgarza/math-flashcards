@@ -1,0 +1,130 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.3.8  ready in 647 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261205T062825.195890Z-study
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1366, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 998, in main
+    ).to_be_visible(timeout=500)
+      ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/dzack/.cache/uv/environments-v2/study-2b228d10dd0cf191/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 14844, in to_be_visible
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_be_visible(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            timeout=to_milliseconds(timeout), visible=visible
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-2b228d10dd0cf191/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-2b228d10dd0cf191/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 869, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/study-2b228d10dd0cf191/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-2b228d10dd0cf191/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" get_by_role("region", name="Study session").get_by_role("button", name="Show answer") with timeout 500ms
+  - waiting for get_by_role("region", name="Study session").get_by_role("button", name="Show answer")
+
+Aria snapshot:
+- complementary:
+  - heading "Math Flashcards" [level=1]
+  - button "Workspace":
+    - img
+    - text: workspace
+    - img
+  - button "Search Ctrl K":
+    - img
+    - text: Search Ctrl K
+  - tree:
+    - treeitem "Algebra Study counts for Algebra":
+      - img
+      - text: "Algebra New: 1 Learn: 1 Due: 0"
+    - treeitem "Basics Study counts for Basics.md The Anki package is out of date":
+      - img
+      - text: "Basics New: 4 Learn: 0 Due: 0"
+  - paragraph: New · Learn · Due
+  - text: "New: 5 Learn: 1 Due: 0"
+  - status "Study": Study cards ready
+  - status "Diagrams": Diagrams compiled
+  - status: Workspace checks complete
+  - button "Show problems":
+    - img
+    - text: Problems
+  - button "Review and update Anki packages": Update Anki packages 3
+  - button "New deck":
+    - img
+    - text: New deck
+- region "Study session":
+  - heading "Study" [level=2]
+  - button "Study settings" [disabled]
+  - button "Undo" [disabled]: Undo Ctrl Z
+  - button "Return to editor Esc" [disabled]
+  - paragraph: Algebra/Maps.md
+  - heading "Front" [level=3]
+  - textbox:
+    - img "f colon A right arrow B, math"
+    - img "g colon B right arrow C, math"
+    - img "open paren g composed with f close paren of a, math"
+  - separator
+  - heading "Back" [level=3]
+  - textbox:
+    - img "open paren g composed with f close paren of a equals g of f of a, math"
+    - img "a is a member of A, math"
+  - button "Edit E" [disabled]
+  - paragraph: <⁨1⁩m
+  - button "Again 1" [disabled]
+  - paragraph: <⁨6⁩m
+  - button "Hard 2" [disabled]
+  - paragraph: <⁨10⁩m
+  - button "Good 3" [disabled]
+  - paragraph: ⁨9⁩d
+  - button "Easy 4" [disabled]
+  - paragraph: "Study store: /home/dzack/.cache/sage-docker-tmp/flashcards-browser-cache-7nyqyknq/data/math-flashcards/study/6bbcf240-7e67-47ba-b73e-463f55a6ab04"
+  - paragraph: "Learning record: /home/dzack/.cache/sage-docker-tmp/flashcards-browser-cache-7nyqyknq/data/math-flashcards/study/6bbcf240-7e67-47ba-b73e-463f55a6ab04/record.sqlite3"
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 90 by signal 2

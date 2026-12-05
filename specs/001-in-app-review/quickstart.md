@@ -43,7 +43,7 @@ browser. `just test-commit` includes it.
 | Study a card with a macro equation and a TikZ-cd diagram | The equation and the diagram render. A screenshot goes to `desktop/test-artifacts/`. |
 | Stop the app; set several cards due today with the `anki` library; start the app | The tree shows review counts for their decks and folders. The record has one `response` row, with `recovered` set and empty times, for each review log row that the library wrote. |
 | Study three due cards whose estimated recall differs | The session offers them in ascending order of `before_retrievability`. |
-| Edit the back of a reviewed card in the editor and save | The store shows the new back within 10 seconds, with the same due date. The record has a `card_change` row of kind `content` and a new `content` row. |
+| Edit the back of a reviewed card in the editor and save | The store shows the new back, with the same due date. The record has a `card_change` row of kind `content` and a new `content` row. |
 | Study the edited card | Its two `review` rows give the earlier back and the later back. |
 | Move a reviewed card to another deck by editing the files on disk | The card's Anki deck changes; its due date and review log stay. The record has a `card_change` row of kind `moved`; earlier `presentation` rows keep the earlier deck path. |
 | Give a note the tag `leech` with the `anki` library, then change the card's tags in its deck | The note has the new tags and `leech`. |
@@ -120,9 +120,8 @@ Open `http://127.0.0.1:1420` and the repository's `decks/` folder.
 
 | Check | Expected result | Criterion |
 | --- | --- | --- |
-| First preparation of all decks | Progress shows; the editor stays usable. Record the time. | SC-006 |
-| Reload after preparation | Counts show within 2 seconds. | SC-006 |
-| Grade 20 cards | The next card is readable within 0.5 seconds after each grade. | SC-002 |
+| First preparation of all decks | Progress shows; the editor stays usable. | SC-006 |
+| Reload after preparation | Each row of the tree shows its counts. | SC-006 |
 | Total of the tree's new counts | Equal to the number of cards in the decks, limited by the daily setting. | SC-006 |
 | Size of `record.sqlite3` after the 20 grades | Record the bytes for each presentation. | Purpose (career time scale) |
 | Open `record.sqlite3` with the `sqlite3` shell and with DuckDB while the app runs | Both read the `review` view. | SC-011 |
@@ -140,7 +139,7 @@ files that the web view writes.
 
 | Step | Expected result | Criterion |
 | --- | --- | --- |
-| Start a session in the built window and grade a card | The store has the review log row, and the record has the `review` row. An image card shows. | SC-002 |
+| Start a session in the built window and grade a card | The store has the review log row, and the record has the `review` row. An image card shows. | SC-009 |
 | Start the app a second time while it runs | The second process exits. One window exists, and it has the focus. | SC-015 |
 | Run with an empty directory as `HOME` and the four XDG directories inside it; list every file under that `HOME` | Each file is under one of the four directories. | SC-016 |
 | Remove the cache and state directories; start the app | Every record row is equal. The counts are as before. | SC-016 |

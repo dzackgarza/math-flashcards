@@ -112,10 +112,9 @@
 
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: [Observable outcome, e.g., "After a deck is saved, its changed cards show the new content in Study with no action by the user"]
+- **SC-002**: [Observable outcome, e.g., "100% of grades are in the learning record"]
+- **SC-003**: [A time, performance, or scale number only when the request states it]
 
 ## Assumptions
 
