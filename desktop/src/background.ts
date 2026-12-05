@@ -1,10 +1,9 @@
-// Background card summaries, search, and Problems use one cooperative
-// priority boundary. A quiet period after user input reserves the next frames
-// for editing; idle work resumes automatically when input stops.
 let inputDeadline = 0;
+let idle: IdleDeadline | null = null;
 
 export function noteForegroundInput() {
   inputDeadline = performance.now() + 350;
+  idle = null;
 }
 
 export async function backgroundTurn(): Promise<void> {
@@ -16,10 +15,11 @@ export async function backgroundTurn(): Promise<void> {
       );
       continue;
     }
-    await new Promise<void>((resolve) => {
+    if (idle !== null && idle.timeRemaining() > 0) return;
+    idle = await new Promise<IdleDeadline | null>((resolve) => {
       if (typeof window.requestIdleCallback === "function")
-        window.requestIdleCallback(() => resolve(), { timeout: 250 });
-      else window.setTimeout(resolve, 16);
+        window.requestIdleCallback(resolve, { timeout: 250 });
+      else window.setTimeout(() => resolve(null), 16);
     });
     if (performance.now() >= inputDeadline) return;
   }

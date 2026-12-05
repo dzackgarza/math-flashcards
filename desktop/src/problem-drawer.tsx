@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Badge,
   Code,
@@ -10,7 +10,13 @@ import {
 } from "@mantine/core";
 import { previewHtml, type MathJaxRuntime } from "./math";
 import { deckName } from "./organize";
-import { duplicateProblems, problemBatches, type Problem } from "./problems";
+import {
+  cardIdentities,
+  duplicateProblems,
+  problemBatches,
+  type CardIdentity,
+  type Problem,
+} from "./problems";
 import { backgroundTurn } from "./background";
 import {
   request,
@@ -26,8 +32,6 @@ const colors = {
   "Duplicate card": "red",
 } as const;
 
-// Completed deck checks are valid for their source and asset identity.
-// Yield between cards and report coverage separately from problem counts.
 export function useProblems(
   mathjax: MathJaxRuntime | null,
   decks: { path: string; source: string; revision: string }[],
@@ -50,10 +54,11 @@ export function useProblems(
         assetIdentity: string;
         cacheEpoch: number;
         problems: Problem[];
+        identities: CardIdentity[];
       }
     >(),
   );
-  const [, publish] = useState(0);
+  const [version, publish] = useState(0);
   const [failure, setFailure] = useState<{
     root: string;
     kind: CheckErrorKind;
@@ -127,6 +132,7 @@ export function useProblems(
                 assetIdentity,
                 cacheEpoch,
                 problems: result.problems,
+                identities: cardIdentities(deck.source, result.problems),
               });
               continue;
             }
@@ -148,9 +154,6 @@ export function useProblems(
           const problems: Problem[] = [];
           const batches = problemBatches(mathjax, deck.path, deck.source);
           while (true) {
-            // `next()` can synchronously parse and check an entire card.
-            // Defer that work, not just the iteration after it, so the editor
-            // handles input before the next expensive MathJax check.
             await backgroundTurn();
             if (cancelled) return;
             const batch = batches.next();
@@ -198,6 +201,7 @@ export function useProblems(
             assetIdentity,
             cacheEpoch,
             problems,
+            identities: cardIdentities(deck.source, problems),
           });
           publish((version) => version + 1);
         }
@@ -210,28 +214,27 @@ export function useProblems(
       cancelled = true;
     };
   }, [mathjax, decks, assetIdentity, root, generation, cacheEpoch]);
-  const valid = decks.flatMap((deck) => {
-    const result = checked.current.get(deck.path);
-    return result?.root === root &&
-      result.source === deck.source &&
-      result.assetIdentity === assetIdentity &&
-      result.cacheEpoch === cacheEpoch
-      ? [{ ...result, path: deck.path }]
-      : [];
-  });
+  const { problems, count } = useMemo(() => {
+    const valid = decks.flatMap((deck) => {
+      const result = checked.current.get(deck.path);
+      return result?.root === root &&
+        result.source === deck.source &&
+        result.assetIdentity === assetIdentity &&
+        result.cacheEpoch === cacheEpoch
+        ? [{ ...result, path: deck.path }]
+        : [];
+    });
+    return {
+      problems: [
+        ...valid.flatMap((result) => result.problems),
+        ...duplicateProblems(valid),
+      ],
+      count: valid.length,
+    };
+  }, [version, decks, root, assetIdentity, cacheEpoch]);
   return {
-    problems: [
-      ...valid.flatMap((result) => result.problems),
-      ...duplicateProblems(
-        valid.filter(
-          (result) =>
-            !result.problems.some(
-              (problem) => problem.kind === "Card structure",
-            ),
-        ),
-      ),
-    ],
-    checked: valid.length,
+    problems,
+    checked: count,
     error: failure?.root === root ? failure.message : "",
     cacheFailure: failure?.root === root && failure.kind === "CacheFailure",
   };
@@ -287,8 +290,6 @@ function ProblemRow({
   );
 }
 
-// Lists the problems of every deck, grouped by deck. Selecting a problem opens
-// its card.
 export function ProblemDrawer({
   problems,
   decks,

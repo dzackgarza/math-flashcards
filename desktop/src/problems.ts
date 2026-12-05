@@ -5,14 +5,22 @@ export type { Problem } from "./bridge";
 
 type Checker = Pick<MathJaxRuntime, "tex2mml">;
 
-// Cross-deck identity depends on the current workspace, not a single deck's
-// cache entry. Call this on structurally valid, current source checks.
+export type CardIdentity = Pick<CardRange, "id" | "label">;
+
+export function cardIdentities(
+  source: string,
+  problems: Problem[],
+): CardIdentity[] {
+  if (problems.some((problem) => problem.kind === "Card structure")) return [];
+  return cards(source).map(({ id, label }) => ({ id, label }));
+}
+
 export function duplicateProblems(
-  decks: { path: string; source: string }[],
+  decks: { path: string; identities: CardIdentity[] }[],
 ): Problem[] {
-  const identities = new Map<string, { path: string; card: CardRange }[]>();
+  const identities = new Map<string, { path: string; card: CardIdentity }[]>();
   for (const deck of decks)
-    for (const card of cards(deck.source))
+    for (const card of deck.identities)
       identities.set(card.id, [
         ...(identities.get(card.id) ?? []),
         { path: deck.path, card },
@@ -32,7 +40,6 @@ export function duplicateProblems(
   });
 }
 
-// The equations of one side, found as the editor finds them.
 function sideProblems(
   mathjax: Checker,
   path: string,
@@ -65,7 +72,6 @@ function sideProblems(
   return problems;
 }
 
-// Problems that stop a deck from rendering or exporting correctly.
 export function* problemBatches(
   mathjax: Checker,
   path: string,
