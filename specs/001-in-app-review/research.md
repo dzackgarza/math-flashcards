@@ -456,22 +456,16 @@ with a folder target at `math-flashcards/diagnostics/native` below
 The plugin's default Linux log target uses the data directory; the explicit folder
 target applies the constitution's state placement. `KeepAll` retains rotated logs.
 Native events record app release, process and platform context, host lifecycle,
-request action, elapsed wall time, and failures. Each completed request and app exit
-flushes the logger. Request timing includes queue and child-process waits; the Python
-host's profiles supply the nested Python costs. Native library internals remain outside
-these profiles.
+request action, and failures. Each completed request and app exit flushes the logger.
 
-The Study host writes operation events and `cProfile` files under the library-resolved
+The Study host writes operation events under the library-resolved
 XDG state directory. Each process records its app and Anki versions, Python and platform,
 and source digests. Each operation records an input digest, start and completion times,
-outcome, and a profile; errors include their traceback. The record of learning remains
+and outcome; errors include their traceback. The record of learning remains
 in the data directory. Removing diagnostic files cannot change that record.
 
-Python's standard [logging](https://docs.python.org/3/library/logging.html) and
-[profiling](https://docs.python.org/3/library/profile.html) libraries supply this capture.
-Profiles include nested Python work and the total time of calls into Anki's native
-library; they do not resolve the native library's internal call stacks. This limit must
-remain explicit in timing comparisons. Test runners retain the server output and state
+Python's standard [logging](https://docs.python.org/3/library/logging.html) library
+supplies this capture. Test runners retain the server output and state
 directory after server termination, before deleting the isolated directories.
 
 Native host-lifecycle checks wait for a terminated child to reach the exited state
@@ -743,7 +737,7 @@ directories with `platformdirs`; the shell resolves them with the Tauri path API
 | Launcher command | Executable | `$HOME/.local/bin`, the directory that the specification names for user executables (existing) |
 
 The host talks through pipes, and the single-instance plugin uses a D-Bus name.
-Operational logs and timing profiles are disposable state; the learning record is data.
+Operational logs are disposable state; the learning record is data.
 
 The shared TikZ filter imports `utilities.lua`. Stage both files from the maintained
 Pandoc renderer and point Lua's module path to that release directory. The

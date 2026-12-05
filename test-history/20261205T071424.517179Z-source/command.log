@@ -1,0 +1,54 @@
+bun test v1.4.4 (38afee6c8)
+killed 1 dangling process
+
+tests/cache-lock.test.ts:
+(fail) a cache read waits while another bridge request holds the cache lock [8504.23ms]
+  ^ this test timed out after 5000ms.
+
+# Unhandled error between tests
+-------------------------------
+37 |         }) + "\n",
+38 |       ),
+39 |       env,
+40 |     });
+41 |   }
+42 |   expect(search().exitCode).toBe(0);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: null
+
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/cache-lock.test.ts:42:29)
+-------------------------------
+
+killed 1 dangling process
+
+tests/workspace.test.ts:
+(fail) package history remains pending until exact inputs are rechecked [30811.38ms]
+  ^ this test timed out after 30000ms.
+
+# Unhandled error between tests
+-------------------------------
+88 |           XDG_CACHE_HOME: join(workspace, "cache"),
+89 |           UV_OFFLINE: "1",
+90 |         },
+91 |       },
+92 |     );
+93 |     expect(process.exitCode, process.stderr.toString()).toBe(0);
+                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: null
+
+      at call (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:93:57)
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:139:21)
+-------------------------------
+
+
+ 14 pass
+ 2 fail
+ 2 errors
+ 225 expect() calls
+Ran 16 tests across 4 files. [117.57s]

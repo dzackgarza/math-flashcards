@@ -1,0 +1,71 @@
+bun test v1.4.4 (38afee6c8)
+
+tests/workspace.test.ts:
+88 |           XDG_CACHE_HOME: join(workspace, "cache"),
+89 |           UV_OFFLINE: "1",
+90 |         },
+91 |       },
+92 |     );
+93 |     expect(process.exitCode, process.stderr.toString()).toBe(0);
+                                                             ^
+error: 
+
+
+Expected: 0
+Received: 127
+
+      at call (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:93:57)
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:106:21)
+(fail) package history remains pending until exact inputs are rechecked [2695.42ms]
+227 |   function call<T>(payload: Request, schema: z.ZodType<T>): T {
+228 |     const process = Bun.spawnSync([python, backend], {
+229 |       stdin: Buffer.from(JSON.stringify(payload) + "\n"),
+230 |       env: { ...Bun.env, XDG_CACHE_HOME: cache, UV_OFFLINE: "1" },
+231 |     });
+232 |     expect(process.exitCode, process.stderr.toString()).toBe(0);
+                                                              ^
+error: 
+
+
+Expected: 0
+Received: 127
+
+      at call (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:232:57)
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:283:3)
+(fail) manifest reconciliation prunes source-derived records after a rename [3423.35ms]
+458 |         env: { ...Bun.env, XDG_CACHE_HOME: join(workspace, "cache") },
+459 |       },
+460 |     );
+461 |     const output = await new Response(process.stdout).text();
+462 |     const error = await new Response(process.stderr).text();
+463 |     expect(await process.exited, error).toBe(0);
+                                              ^
+error: 
+
+
+Expected: 0
+Received: 127
+
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:463:41)
+      at async <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:479:11)
+(fail) generation bundles the prepared renderer pair without network access [3201.77ms]
+860 |       workspace,
+861 |       path: "Algebra/Groups.md",
+862 |       source: edited,
+863 |       expected: deck.hash,
+864 |     });
+865 |     expect(saved.code, saved.error).toBe(0);
+                                          ^
+error: 
+
+
+Expected: 0
+Received: 127
+
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:865:37)
+(fail) a deck folder supports discovery, editing, and organization beside its export directory [2861.04ms]
+
+ 12 pass
+ 4 fail
+ 182 expect() calls
+Ran 16 tests across 4 files. [33.88s]

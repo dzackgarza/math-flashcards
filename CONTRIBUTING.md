@@ -10,8 +10,7 @@
   it is set => perform the user action and assert the resulting visible or stored output.
   A transport test proves that transport; the complete Study story also needs the window.
 - **TEST002 — Short feedback with retained evidence.** Keep tier 1 under five minutes,
-  including setup, and retain logs and nested timing evidence with revision and input
-  context. Rebuild the release after every small edit => check the affected path with
+  including setup, and retain logs with revision and input context. Rebuild the release after every small edit => check the affected path with
   prepared dependencies and build the release at the plan's milestones.
 - **TEST003 — Select the active editing surface.** Study and the editor share card
   faces. Locate matching front text and type immediately after E => wait for

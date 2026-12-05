@@ -107,8 +107,6 @@ def operations(state: Path) -> list[str]:
             completed["at"]
         )
         assert completed["outcome"] == "ok", completed
-        assert completed["elapsed_seconds"] >= 0, completed
-        assert (directory / completed["profile"]).is_file()
         names.append(started["operation"])
     return names
 
