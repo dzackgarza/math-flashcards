@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-core.py", line 184, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-core.py", line 177, in main
+    remote_image(desktop, Path(directory), artifacts)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-core.py", line 125, in remote_image
+    assert synced["failed"] == [], synced
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'added': 0, 'updated': 0, 'moved': 0, 'removed': 0, 'restored': 0, 'failed': [{'path': 'Remote.md', 'message': 'The requested renderer assets are unavailable. Run just desktop-install.'}], 'duplicates': [], 'pending': 1, 'changed_cards': []}

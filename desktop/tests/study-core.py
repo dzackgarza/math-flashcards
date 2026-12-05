@@ -2,8 +2,8 @@
 # requires-python = ">=3.12"
 # dependencies = ["anki"]
 # ///
-"""Read the scheduler settings of a new store (spec.md, Scheduler settings)."""
 
+import hashlib
 import json
 import os
 import subprocess
@@ -39,11 +39,12 @@ PARAMETERS = [
     0.1542,
 ]
 Config = DeckConfig.Config
+type Json = str | int | float | bool | None | list[Json] | dict[str, Json]
 
 
-def new_store(desktop: Path, root: Path, artifacts: Path) -> Path:
-    workspace = root / "workspace"
-    workspace.mkdir()
+def host(
+    desktop: Path, root: Path, artifacts: Path, requests: list[dict[str, Json]]
+) -> list[dict[str, Json]]:
     result = subprocess.run(
         [
             (desktop / "runtime.txt").read_text().strip(),
@@ -53,7 +54,7 @@ def new_store(desktop: Path, root: Path, artifacts: Path) -> Path:
             "--release",
             "study-core",
         ],
-        input=json.dumps({"action": "study-open", "workspace": str(workspace)}) + "\n",
+        input="".join(json.dumps(request) + "\n" for request in requests),
         env=os.environ
         | {
             "HOME": str(root),
@@ -67,9 +68,62 @@ def new_store(desktop: Path, root: Path, artifacts: Path) -> Path:
     )
     (artifacts / "host.log").write_text(result.stderr)
     assert result.returncode == 0, result.stderr
-    reply = json.loads(result.stdout)
-    assert reply["ok"], reply
-    return Path(reply["result"]["store"])
+    replies = [json.loads(line) for line in result.stdout.splitlines()]
+    assert all(reply["ok"] for reply in replies), replies
+    return [reply["result"] for reply in replies]
+
+
+def new_store(desktop: Path, root: Path, artifacts: Path) -> Path:
+    workspace = root / "workspace"
+    workspace.mkdir()
+    [opened] = host(
+        desktop,
+        root,
+        artifacts,
+        [{"action": "study-open", "workspace": str(workspace)}],
+    )
+    return Path(opened["store"])
+
+
+def remote_image(desktop: Path, root: Path, artifacts: Path) -> None:
+    workspace = root / "workspace"
+    image = "https://i.imgur.com/8H2HQKO.png"
+    deck = workspace / "Remote.md"
+    deck.write_text(f"Recall ![Diagram]({image})\n")
+    _, synced = host(
+        desktop,
+        root,
+        artifacts,
+        [
+            {"action": "study-open", "workspace": str(workspace)},
+            {
+                "action": "study-sync",
+                "workspace": str(workspace),
+                "assets": json.loads((desktop / "assets.json").read_text())["identity"],
+                "paths": ["Remote.md"],
+                "decks": [
+                    {
+                        "path": "Remote.md",
+                        "source_hash": hashlib.sha256(deck.read_bytes()).hexdigest(),
+                        "title": "Remote",
+                        "tags": [],
+                        "cards": [
+                            {
+                                "id": "remote-image",
+                                "front": f"Recall ![Diagram]({image})",
+                                "back": "Answer",
+                                "tags": [],
+                                "media": [image],
+                                "references": {},
+                            }
+                        ],
+                    }
+                ],
+            },
+        ],
+    )
+    assert synced["failed"] == [], synced
+    assert synced["changed_cards"] == ["remote-image"], synced
 
 
 def scheduler_settings(collection: Collection) -> None:
@@ -120,6 +174,7 @@ def main(artifacts: Path) -> None:
             scheduler_settings(collection)
         finally:
             collection.close()
+        remote_image(desktop, Path(directory), artifacts)
 
 
 if __name__ == "__main__":
