@@ -37,6 +37,11 @@ test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machi
 test-file file case="":
     ai-test-focus --runner bun --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
 
+[doc("Run one host test script under desktop/ that needs no browser, as tests/study-core.py")]
+[working-directory("desktop")]
+test-host file:
+    timeout 60 uv run {{quote(file)}}
+
 [doc("Run tier 1: the commit checks and one browser scenario for each user story")]
 [private]
 test-tier1: test-commit desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
