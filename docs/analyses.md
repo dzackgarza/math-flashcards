@@ -67,8 +67,8 @@ unchanged record rows, and the retained first-version fixture. The
 earlier results unchanged and that import, calculation, and write failures remain
 isolated. `just desktop-analysis-test` runs this focused interface check.
 
-Each bridge analysis request retains a diagnostic log and nested Python timing
-profile under the app's XDG state directory. Its context records source hashes,
+Each bridge analysis request retains a diagnostic log under the app's XDG state
+directory. Its context records source hashes,
 Python and Anki versions, and the input digest. The one-process entry does not
 receive an application release identifier, so that field is empty. These files
 are diagnostics and may be removed without losing learning data.

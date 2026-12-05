@@ -2,7 +2,6 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdout, Command, Stdio};
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
 use tauri::{Manager, path::BaseDirectory};
 use tauri_plugin_fs::FsExt;
 use tokio::sync::Semaphore;
@@ -46,7 +45,6 @@ enum StudyReply {
 
 impl StudyHost {
     fn start(app: &tauri::AppHandle) -> Result<Self, String> {
-        let started = Instant::now();
         let script = app
             .path()
             .resolve("backend.py", BaseDirectory::Resource)
@@ -65,11 +63,7 @@ impl StudyHost {
             .spawn()
             .map_err(|error| error.to_string())?;
         let output = BufReader::new(child.stdout.take().ok_or("Study host output is missing.")?);
-        log::info!(
-            "event=study-host-started pid={} elapsed_ms={}",
-            child.id(),
-            started.elapsed().as_secs_f64() * 1000.0
-        );
+        log::info!("event=study-host-started pid={}", child.id());
         Ok(Self { child, output })
     }
 
@@ -101,14 +95,12 @@ impl StudyHost {
     }
 
     fn close(&mut self) -> Result<(), String> {
-        let started = Instant::now();
         self.child.stdin.take();
         let status = self.child.wait().map_err(|error| error.to_string())?;
         log::info!(
-            "event=study-host-closed pid={} status={} elapsed_ms={}",
+            "event=study-host-closed pid={} status={}",
             self.child.id(),
-            status,
-            started.elapsed().as_secs_f64() * 1000.0
+            status
         );
         Ok(())
     }
@@ -120,7 +112,6 @@ async fn request(
     slots: tauri::State<'_, RequestSlots>,
     payload: String,
 ) -> Result<String, String> {
-    let started = Instant::now();
     let scope: Scope = serde_json::from_str(&payload).map_err(|error| {
         log::error!("event=request-invalid error={error}");
         log::logger().flush();
@@ -266,14 +257,11 @@ async fn request(
         .map_err(|e| e.to_string())?
     }
     .await;
-    let elapsed = started.elapsed().as_secs_f64() * 1000.0;
     match &result {
-        Ok(_) => {
-            log::info!("event=request-completed action={action} outcome=ok elapsed_ms={elapsed}")
+        Ok(_) => log::info!("event=request-completed action={action} outcome=ok"),
+        Err(error) => {
+            log::error!("event=request-completed action={action} outcome=error error={error}")
         }
-        Err(error) => log::error!(
-            "event=request-completed action={action} outcome=error elapsed_ms={elapsed} error={error}"
-        ),
     }
     log::logger().flush();
     result

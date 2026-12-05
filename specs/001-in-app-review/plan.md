@@ -77,7 +77,7 @@ inside the app.
 | IX. Three parts with a small blast radius | Core in `desktop/study/`, analyses in `desktop/analysis/`, interface in `desktop/src/` (R17). An analysis has a read-only connection, runs outside the host, and returns a generic table that the Statistics dialog renders, so a new analysis is one module. Import Linter contracts in the commit gate forbid imports across the boundary. The record holds facts, not results, so an analysis change needs no migration. | Open: T083. The commit hook runs `just test-commit`, which runs the contracts. No check covers the interface yet. |
 | X. Learning decisions rest on published research | R19 gives, for each learning decision of the feature, its sources in `docs/learning-research.md` and a status. Supported: recall before reveal, spaced reviews, relearning, no setting aside, the recorded time to reveal. Inference: the adaptive schedule, and mixed subjects in a session. Default with no source: target recall 0.9, the learning steps, and the review order. Contrary evidence: recall in thought with a self-assigned grade, for definition cards; FR-059 and FR-060 state the limit in each analysis. Reading depth is recorded per source in the register. T079 requires full texts and qualifications before dependent learning decisions are accepted. | Open: T079 |
 | XI. Research becomes durable repository knowledge | Technical choices and alternatives belong in `research.md`; learning evidence belongs in `docs/learning-research.md`; dependency choices belong in `docs/desktop-dependency-survey.md`. Update the owner before accepting dependent work. | Pass at each decision |
-| XII. Durable logs, timing history, and measured optimization | Study scenarios retain revision, source and fixture digests, elapsed time, nested Python profiles, and diagnostics under `test-history/`. Application operations need XDG state logs and timings; broader test runners need the same durable evidence. | Open: T081 |
+| XII. Durable logs and measured optimization | Study scenarios retain revision, source and fixture digests, logs, and diagnostics under `test-history/`. Application operations need XDG state logs; broader test runners need the same durable logs. | Open: T081 |
 | Technical constraints | `uv` and `bun` only; no run-time network; releases stay immutable, and the running copy keeps its host on its own release. | Pass |
 
 **Post-design check**: The design in `research.md`, `data-model.md`, and `contracts/`
@@ -172,7 +172,7 @@ desktop/
 │   ├── quiver.py            # the diagram scenario; the starts of the diagram job
 │   ├── diagram-runtime.py   # the diagram job and its logs
 │   ├── installation.py      # the installed release
-│   ├── evidence.py          # keeps the log, timings, revision, and inputs of a test run in test-history/
+│   ├── evidence.py          # keeps the log, revision, and inputs of a test run in test-history/
 │   ├── analysis.py          # new: the catalog through the entry script; an added, a failing, and a broken analysis
 │   ├── boundaries.py        # new: each import contract rejects its violation
 │   ├── native.py            # one study step and the second-launch step in the built window
@@ -232,14 +232,12 @@ full release builds, installation, and full-workspace measurements run at these 
 | Feature release | The person runs `just test-release` (the native build and the native, update, and installation checks), `desktop-update`, and the full-workspace checks in T058. |
 
 Study test runs retain evidence under `test-history/<UTC timestamp>-<scenario>/`: `run.json`
-records the revision, working source hashes, fixture hashes, environment, result, preparation
-time, and elapsed time; `python.pstats` records nested calls in the test process; `test.log`
-records failures; native runs also retain WebKit diagnostics and the executable hash. The
-Python profile includes waits for child processes but not their call stacks. The Study
-host separately records operation events and nested Python profiles in XDG state; the
-browser runner retains that state and server output after shutdown. Each other test
-recipe runs through `desktop/tests/evidence.py LABEL FIXTURES -- COMMAND`, which keeps the
-same `run.json` with the command's output and wall time. Inside a browser scenario, a
+records the revision, working source hashes, fixture hashes, environment, and result;
+`test.log` records failures; native runs also retain WebKit diagnostics and the executable
+hash. The Study host separately records operation events in XDG state; the browser runner
+retains that state and server output after shutdown. Each other test recipe runs through
+`desktop/tests/evidence.py LABEL FIXTURES -- COMMAND`, which keeps the same `run.json` with
+the command's output and exit status. Inside a browser scenario, a
 Playwright trace gives the time of each action; `just trace-costs TRACE` sums it by kind
 of action. Only `workbench.py` records a trace. A timing
 optimization starts with the cost table required by constitution XII, in the design that
