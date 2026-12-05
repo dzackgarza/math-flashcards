@@ -131,7 +131,7 @@ specs/001-in-app-review/
 ```text
 desktop/
 ├── backend.py               # entry script: anki dependency, the study-host command, the analysis-list and analysis-run commands
-├── diagnostics.py           # operation events and profiles under the XDG state directory
+├── diagnostics.py           # operation events under the XDG state directory
 ├── study/                   # new: THE CORE. The only writer of learning data
 │   ├── values.py            #   typed study values and requests
 │   ├── store.py             #   store identity, open, attach, counts, recovery, backups, copy

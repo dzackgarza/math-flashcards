@@ -1,0 +1,31 @@
+bun test v1.4.4 (38afee6c8)
+killed 1 dangling process
+
+tests/workspace.test.ts:
+(fail) generation bundles the prepared renderer pair without network access [30337.16ms]
+  ^ this test timed out after 30000ms.
+
+# Unhandled error between tests
+-------------------------------
+458 |         env: { ...Bun.env, XDG_CACHE_HOME: join(workspace, "cache") },
+459 |       },
+460 |     );
+461 |     const output = await new Response(process.stdout).text();
+462 |     const error = await new Response(process.stderr).text();
+463 |     expect(await process.exited, error).toBe(0);
+                                              ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 143
+
+      at <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:463:41)
+      at async <anonymous> (/home/dzack/gitclones/math-flashcards/desktop/tests/workspace.test.ts:551:11)
+-------------------------------
+
+
+ 15 pass
+ 1 fail
+ 1 error
+ 239 expect() calls
+Ran 16 tests across 4 files. [102.04s]
