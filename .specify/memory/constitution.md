@@ -224,12 +224,18 @@ Chat, tool output, source lists, and copied passages do not replace this synthes
 Use durable conclusions and their reasons; compute changing inventories from their
 sources, as `AGENTS.md` requires.
 
-### XII. Durable logs and measured optimization
+### XII. Durable logs, timing history, and measured optimization
 
 Detailed application logging is part of each feature from its first implementation.
 Test runs also produce durable logs for historical review. Operational app logs use
 the XDG state directory; learning evidence belongs in the permanent record under
 principle VI.
+
+Record timings for every test and computation, including setup, fixtures, construction,
+and nested work. Retain those measurements and test logs with the repository from the
+first run. Each run identifies its revision, environment, inputs, result, and enclosing
+operations so later measurements can be compared. Plans name the record format and
+repository location; raw measurement records are evidence, not session reports.
 
 Before optimizing a timing issue, maintain a triage table at its owning design document.
 Include the operation, measured cost per call, actual multipliers (calls, examples,
@@ -285,4 +291,4 @@ change: MAJOR for a removed or redefined principle, MINOR for an added principle
 section, PATCH for a clarification. Every plan records its check against these principles,
 and each violation it keeps is justified in that plan.
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05
+**Version**: 3.1.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05
