@@ -7,6 +7,9 @@
 > task IDs, order, prerequisites, acceptance criteria and evidence. Verify the transfer
 > on the issue before retiring the old tracker. An open obligation stays open.
 
+The feedback-loop specification, `specs/000-feedback-loop/spec.md`, lists the focused
+commands, the gates and tiers, their bounds and where run timings are kept.
+
 Use the [shared math container](https://github.com/dzackgarza/ai-review-ci/blob/main/SAGE-CONTAINER.md#use-the-image)
 (`ghcr.io/dzackgarza/sage:develop`) for Lean/elan, Sage with mypy, GAP,
 Julia/Oscar, Macaulay2, and Singular. The guide covers image pull/run commands,

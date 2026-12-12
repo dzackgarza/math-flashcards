@@ -102,6 +102,9 @@ defect to fix; it does not justify weakening the checks or substituting a differ
 When a push starts long checks, push at milestones and use fast commit checks for the
 ordinary feedback loop.
 
+The recipes that carry these tiers and gates, their bounds and their timing records are in
+[`specs/000-feedback-loop/spec.md`](../../specs/000-feedback-loop/spec.md).
+
 ### VI. The learning record is complete, permanent, and open to analysis
 
 Every feature in which the person learns, recalls, or reviews MUST record what the person
@@ -296,4 +299,4 @@ change: MAJOR for a removed or redefined principle, MINOR for an added principle
 section, PATCH for a clarification. Every plan records its check against these principles,
 and each violation it keeps is justified in that plan.
 
-**Version**: 3.3.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-05
+**Version**: 3.3.1 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-12
