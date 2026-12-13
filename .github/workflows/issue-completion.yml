@@ -21,7 +21,11 @@ concurrency:
 jobs:
   validate:
     if: ${{ github.event_name != 'issues' || (github.event.issue.state == 'closed' && github.event.issue.state_reason == 'completed') }}
-    uses: dzackgarza/.github/.github/workflows/_issue-completion.yml@main
-    with:
-      issue: ${{ github.event.issue.number || inputs.issue || 0 }}
-      enforce_since: '2026-12-13T08:30:11Z'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: dzackgarza/.github/issue-completion@main
+        with:
+          issue: ${{ github.event.issue.number || inputs.issue || 0 }}
+          enforce_since: '2026-12-13T08:30:11Z'
+          token: ${{ github.token }}
