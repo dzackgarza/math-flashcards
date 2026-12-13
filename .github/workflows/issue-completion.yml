@@ -1,0 +1,27 @@
+name: Issue completion
+on:
+  issues:
+    types: [closed, edited]
+  schedule:
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number (0 = audit all completed closures since activation)
+        type: number
+        default: 0
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: read
+concurrency:
+  group: issue-completion-${{ github.event.issue.number || inputs.issue || 'audit' }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: ${{ github.event_name != 'issues' || (github.event.issue.state == 'closed' && github.event.issue.state_reason == 'completed') }}
+    uses: dzackgarza/.github/.github/workflows/_issue-completion.yml@main
+    with:
+      issue: ${{ github.event.issue.number || inputs.issue || 0 }}
+      enforce_since: '2026-12-13T08:30:11Z'
