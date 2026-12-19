@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { cp, mkdtemp, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { cwd, getgid, getuid } from "node:process";
 import { z } from "zod";
 import {
   documentSchema,
@@ -21,8 +22,6 @@ import {
   type Request,
 } from "../src/bridge";
 
-// The bridge's Python sources among the bundle resources of
-// src-tauri/tauri.conf.json; a relocated runtime needs each of them.
 const BRIDGE_MODULES = [
   "backend.py",
   "diagnostics.py",
@@ -31,8 +30,67 @@ const BRIDGE_MODULES = [
   "study",
 ];
 
+const SAGE_RUNTIME = [
+  "sudo",
+  "-n",
+  "/usr/bin/nerdctl",
+  "--namespace",
+  "sage",
+  "--snapshotter",
+  "soci",
+  "--insecure-registry",
+];
+
+const offlineContainers: string[] = [];
+
+function offlineContainer(environment: Record<string, string>): string {
+  const image = Bun.spawnSync([
+    ...SAGE_RUNTIME,
+    "inspect",
+    "--format",
+    "{{.Image}}",
+    "sage-research",
+  ]);
+  expect(image.exitCode, image.stderr.toString()).toBe(0);
+  const home = Bun.env.HOME!;
+  const started = Bun.spawnSync([
+    ...SAGE_RUNTIME,
+    "run",
+    "--detach",
+    "--network",
+    "none",
+    "--user",
+    `${getuid!()}:${getgid!()}`,
+    "-v",
+    `${home}:${home}`,
+    "-v",
+    `${tmpdir()}:${tmpdir()}`,
+    "-e",
+    `HOME=${home}`,
+    ...Object.entries(environment).flatMap(([name, value]) => [
+      "-e",
+      `${name}=${value}`,
+    ]),
+    image.stdout.toString().trim(),
+    "sleep",
+    "infinity",
+  ]);
+  expect(started.exitCode, started.stderr.toString()).toBe(0);
+  const container = started.stdout.toString().trim();
+  offlineContainers.push(container);
+  return container;
+}
+
+function offline(container: string, command: string[]): string[] {
+  return [...SAGE_RUNTIME, "exec", "-i", "-w", cwd(), container, ...command];
+}
+
 const temporaryWorkspaces: string[] = [];
 afterEach(() => {
+  for (const container of offlineContainers.splice(0)) {
+    const removal = Bun.spawnSync([...SAGE_RUNTIME, "rm", "--force", container]);
+    expect(removal.exitCode, removal.stderr.toString()).toBe(0);
+  }
   for (const directory of temporaryWorkspaces.splice(0)) {
     const cleanup = Bun.spawnSync(["trash", directory]);
     expect(cleanup.exitCode, cleanup.stderr.toString()).toBe(0);
@@ -52,7 +110,6 @@ test("the bridge identifies an incomplete prepared runtime", () => {
     "The installed Python runtime is incomplete.",
   );
   expect(process.stderr.toString()).toContain("Run just desktop-install.");
-  // The message names the first package that the runtime lacks.
   expect(process.stderr.toString()).toMatch(/No module named '[a-z_]+'/);
 });
 
@@ -67,28 +124,18 @@ test("package history remains pending until exact inputs are rechecked", async (
   const source =
     '---\ntitle: "Study"\n---\n\n::: {.front card-id="proof"}\nA question\n:::\n\n::: {.back card-id="proof"}\nA proof\n:::\n';
   await Bun.write(join(workspace, "Study.md"), source);
+  const container = offlineContainer({
+    XDG_CACHE_HOME: join(workspace, "cache"),
+    UV_OFFLINE: "1",
+  });
   function call<T>(
     payload: Request,
     schema: z.ZodType<T>,
     script = backend,
   ): T {
     const process = Bun.spawnSync(
-      [
-        "unshare",
-        "--user",
-        "--map-root-user",
-        "--net",
-        find.stdout.toString().trim(),
-        script,
-      ],
-      {
-        stdin: Buffer.from(JSON.stringify(payload) + "\n"),
-        env: {
-          ...Bun.env,
-          XDG_CACHE_HOME: join(workspace, "cache"),
-          UV_OFFLINE: "1",
-        },
-      },
+      offline(container, [find.stdout.toString().trim(), script]),
+      { stdin: Buffer.from(JSON.stringify(payload) + "\n") },
     );
     expect(process.exitCode, process.stderr.toString()).toBe(0);
     return schema.parse(JSON.parse(process.stdout.toString()));
@@ -441,21 +488,19 @@ test("generation bundles the prepared renderer pair without network access", asy
     resolve(import.meta.dir, "../../decks/Analysis/Precalculus.md"),
   ).text();
   await Bun.write(join(workspace, "Study.md"), source);
+  const container = offlineContainer({
+    XDG_CACHE_HOME: join(workspace, "cache"),
+  });
   const call = async (payload: Request) => {
     const process = Bun.spawn(
-      [
-        "unshare",
-        "--user",
-        "--map-root-user",
-        "--net",
+      offline(container, [
         find.stdout.toString().trim(),
         join(resources, "backend.py"),
-      ],
+      ]),
       {
         stdin: new Blob([JSON.stringify(payload) + "\n"]),
         stdout: "pipe",
         stderr: "pipe",
-        env: { ...Bun.env, XDG_CACHE_HOME: join(workspace, "cache") },
       },
     );
     const output = await new Response(process.stdout).text();
@@ -496,7 +541,6 @@ test("generation bundles the prepared renderer pair without network access", asy
     throw new Error("The package did not include its renderer script.");
   const script = Bun.spawnSync(["unzip", "-p", result.package, macroFile[0]]);
   expect(script.exitCode).toBe(0);
-  // The protected script assignment is the exporter's package-media contract.
   const [stmaryrd, assignment] = z
     .tuple([z.string(), z.string()])
     .parse(script.stdout.toString().split("\nwindow.ANKDOWN_MACROS = "));
