@@ -1,0 +1,669 @@
+// Canonical semantic model; native exports are generated with LikeC4 1.61.1.
+specification {
+  element repository
+  element application
+  element library
+  element subsystem
+  element datastore { style { shape cylinder } }
+  element externalProcess
+  element externalService
+  element actor
+  tag owned
+  tag upstream
+  tag external
+  tag generated
+  tag build
+  tag test
+  tag legacy
+}
+
+model {
+  project = repository "Math Flashcards" {
+    #owned
+    description "A Markdown card collection and local desktop workbench. React edits paired front/back Pandoc Divs, checks and organizes decks, previews mathematics/diagrams and generates Anki packages. A persistent Python Study host maintains an Anki scheduling collection and a separate permanent learning record; independent analyses read that record."
+    technology "React/TypeScript/Mantine/CodeMirror; Tauri/Rust; Python/Pydantic/SQLite; Pandoc/Lua; Anki"
+    metadata {
+      sourcePaths ["desktop/src/main.tsx", "desktop/src/App.tsx", "desktop/src-tauri/src/lib.rs", "desktop/backend.py", "desktop/study/host.py"]
+      ownership "Repository-maintained desktop application, Study core, analyses, adapters, corpus maintenance scripts and tests. Anki supplies scheduling/FSRS and collection APIs; Pandoc/Ankdown supply conversion/package generation; MathJax, the sibling Pandoc editor/parser, Quiver and pandoc-config supply rendering/editor dependencies. Authored decks and recorded test-history artifacts are data, separately classified. External installed assets and sibling packages are not presented as tracked implementation."
+      sourceRevision "18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a"
+    }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/main.tsx "desktop/src/main.tsx"
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx "desktop/src/App.tsx"
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs "desktop/src-tauri/src/lib.rs"
+    ui = application "Workbench presentation" {
+      #owned
+      description "React workspace editing and Study interface."
+      technology "React/Tauri/tooling"
+      metadata {
+        sourcePaths ["desktop/src/App.tsx"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx "desktop/src/App.tsx"
+      workspace = subsystem "Workspace discovery and lifecycle" {
+        #owned
+        description "App owns selected workspace/deck/card, generation tokens, saved/draft state, staged discovery and batches of eight reads/checks. Watches external changes, loads cached manifests before reconciliation, keeps per-source/package coverage and flushes edits before navigation/window close."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/App.tsx", "desktop/src/bridge.ts"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx "desktop/src/App.tsx"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts "desktop/src/bridge.ts"
+      }
+      cards = library "Source-preserving card model" {
+        #owned
+        description "Lezer Pandoc parsing pairs top-level front/back Divs by card-id, validates one side of each kind and preserves exact source ranges. Mutations replace fields/attributes, create/remove/reorder pairs and transfer cards while rewriting relative media paths."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/cards.ts"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/cards.ts "desktop/src/cards.ts"
+      }
+      editor = subsystem "Card editor and media preview" {
+        #owned
+        description "CodeMirror/Pandoc editor extensions render Markdown and MathJax with side-specific state, distinguish emitted edits from external-value echoes, overlay scoped image widgets and separate diagram blocks from prose editing."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/editor.tsx", "desktop/src/card-images.ts"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/editor.tsx "desktop/src/editor.tsx"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/card-images.ts "desktop/src/card-images.ts"
+      }
+      math = subsystem "MathJax assets and validation" {
+        #owned
+        description "Loads immutable installed macro/stmaryrd/renderer assets, configures MathJax packages, preloads dynamic font data and exposes TeX conversion/error capture. AST-aware equation extraction excludes unrelated code."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/math.ts"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/math.ts "desktop/src/math.ts"
+      }
+      discovery = subsystem "Search and problem checks" {
+        #owned
+        description "Idle-scheduled hooks parse saved sources, build source-revision/parser-keyed search summaries, check card structure/empty answers/duplicate IDs/TeX and store cache results. Problem drawer tracks coverage, failed checks and navigation to affected fields."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/search.ts", "desktop/src/problems.ts", "desktop/src/problem-drawer.tsx", "desktop/src/background.ts"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/search.ts "desktop/src/search.ts"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/problems.ts "desktop/src/problems.ts"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/problem-drawer.tsx "desktop/src/problem-drawer.tsx"
+      }
+      organization = subsystem "Deck organization and package review" {
+        #owned
+        description "Drag/drop cards/decks, folder tree forms, multiselection and keyboard actions feed expected-hash multi-file changes. Package review compares current cards with the source recorded at the previous successful build and queues generation."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/organize.tsx", "desktop/src/review.tsx", "desktop/src/packages.ts", "desktop/src/App.tsx"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/organize.tsx "desktop/src/organize.tsx"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/review.tsx "desktop/src/review.tsx"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/packages.ts "desktop/src/packages.ts"
+      }
+      diagrams = subsystem "Diagram previews and editor protocol" {
+        #owned
+        description "AST-bounded TikZ-cd targets and legacy Quiver URLs are recognized separately. Preview reads compiled SVG/cache only; explicit background jobs populate the shared map. Embedded Quiver sessions exchange validated messages with source/origin/request identity checks and replace the original source span only if still current."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/diagrams.ts", "desktop/src/quiver.tsx", "desktop/public/quiver/convert.mjs"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/diagrams.ts "desktop/src/diagrams.ts"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/quiver.tsx "desktop/src/quiver.tsx"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/public/quiver/convert.mjs "desktop/public/quiver/convert.mjs"
+      }
+      study = subsystem "Study interface and synchronization state" {
+        #owned
+        description "Converts saved Markdown and YAML metadata into stable card identities, raw front/back source and resolved media references. Manages attachment/sync readiness, queue navigation, reveal/grade/focus timers, editing interruptions, undo, settings/fit/copy controls and errors. Presentation-end and editor-view exposure are recorded independently of grades."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/study.ts", "desktop/src/study-screen.tsx", "desktop/src/App.tsx"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/study.ts "desktop/src/study.ts"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/study-screen.tsx "desktop/src/study-screen.tsx"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx "desktop/src/App.tsx"
+      }
+      statistics = subsystem "Analysis chooser and tables" {
+        #owned
+        description "Lists independently discovered analyses, requests a selected analysis for a record, validates its typed table and ignores superseded asynchronous results. Presentation contains no learning-record mutation path."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/statistics.tsx"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/statistics.tsx "desktop/src/statistics.tsx"
+      }
+    }
+    transport = subsystem "Native and development adapters" {
+      #owned
+      description "Typed JSON calls cross from UI to Python through Tauri subprocess orchestration or a local development server."
+      technology "React/Tauri/tooling"
+      metadata {
+        sourcePaths ["desktop/src/bridge.ts", "desktop/src-tauri/src/lib.rs", "desktop/vite.config.ts"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts "desktop/src/bridge.ts"
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs "desktop/src-tauri/src/lib.rs"
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts "desktop/vite.config.ts"
+      contract = library "Request and result schemas" {
+        #owned
+        description "Zod defines frontend paths, source/asset digests, workspace generations, package/problemlist/search states and Study messages. Pydantic validates backend and Study requests and results. A unified request helper selects Tauri or same-origin dev HTTP."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src/bridge.ts", "desktop/backend.py", "desktop/study/values.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts "desktop/src/bridge.ts"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/values.py "desktop/study/values.py"
+      }
+      native = subsystem "Tauri process lifecycle and scopes" {
+        #owned
+        description "One semaphore each bounds foreground, background, diagram preview and compile-job work. Study requests share one persistent child. Responses that open roots/stores extend asset and watch scopes; configured CSP and capabilities limit the webview. Singleton activation focuses the existing window; logs use the state directory."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/src-tauri/src/lib.rs", "desktop/src-tauri/capabilities/default.json", "desktop/src-tauri/tauri.conf.json"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs "desktop/src-tauri/src/lib.rs"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/capabilities/default.json "desktop/src-tauri/capabilities/default.json"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/tauri.conf.json "desktop/src-tauri/tauri.conf.json"
+      }
+      development = subsystem "Vite development bridge" {
+        #owned
+        description "Equivalent action queues and retained Study child serve /api/request; POST routes require x-flashcards. Media routes require opened directory roots and recheck realpath containment. Watch requests publish HMR changes. Build config hashes checker/parser inputs and copies external renderer/editor assets."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/vite.config.ts"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts "desktop/vite.config.ts"
+      }
+    }
+    backend = application "Workspace backend" {
+      #owned
+      description "Python dispatcher handles filesystem, derived caches, package provenance, conversion and diagram work."
+      technology "Python/SQLite"
+      metadata {
+        sourcePaths ["desktop/backend.py"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py"
+      files = subsystem "Workspace discovery and publication" {
+        #owned
+        description "Resolves deck paths under the workspace and outside apkg, returns manifest/source batches, validates through Pandoc and publishes expected-hash changes. Organization stages fsynced replacements/backups, rechecks all hashes, trashes deleted decks and restores already-published paths on an OS failure."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/backend.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py"
+      }
+      cache = datastore "Derived caches and build provenance" {
+        #owned
+        description "XDG cache builds.sqlite3 stores source/dependency/package hashes and previous built source. derived.sqlite3 separately stores manifests, search summaries, problem checks and package checks keyed by producer/source/assets; FileLock protects updates and rebuild discards derived files."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/backend.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py"
+      }
+      packages = subsystem "Pandoc pairing and Anki package generation" {
+        #owned
+        description "Paired-cards Lua validates Div structure/citations and converts pairs to Ankdown input. Backend renders in scratch, resolves media, invokes ankdown.cli compile with pinned renderer assets and replaces the completed package before saving a build record. Sync status compares current source/media/exporter/assets/package bytes."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/backend.py", "desktop/paired-cards.lua"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/paired-cards.lua "desktop/paired-cards.lua"
+      }
+      diagrams = subsystem "Shared TikZ compilation job" {
+        #owned
+        description "Walks Pandoc AST RawBlocks for TikZ-cd, calls the staged pandoc-config filter with styles/template/cache environment and validates SVG. Cache-only preview returns missing rather than compiling; workspace compile jobs collect individual failures and generated SVGs. Package rendering substitutes diagram SVG in temporary input only."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/backend.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py"
+      }
+      assets = subsystem "Renderer identity and preparation" {
+        #owned
+        description "Hashes macros, stmaryrd script and MathJax version into immutable AssetSet records. prepare fetches renderer inputs during installation, archives the set and stages active assets/interpreter pointers. Runtime validates requested asset identity and reads installed data."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/rendering.py", "desktop/backend.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/rendering.py "desktop/rendering.py"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py"
+      }
+    }
+    study = application "Permanent Study core" {
+      #owned
+      description "Single retained Python host owns collection scheduling and learning-data writes."
+      technology "Python/SQLite"
+      metadata {
+        sourcePaths ["desktop/study/host.py"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py "desktop/study/host.py"
+      host = subsystem "Line-oriented Study dispatcher" {
+        #owned
+        description "Validates each JSON line, resolves the workspace, opens/attaches stores and dispatches sync, session, settings, fitting, copy and observation operations. Structured StudyFailure values are returned; finally closes every store."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/study/host.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py "desktop/study/host.py"
+      }
+      stores = datastore "Store identity, Anki collection and backups" {
+        #owned
+        description "XDG data study/UUID stores keep store.json attachment history, collection.anki2, record.sqlite3 and retained media/assets. Creates FSRS-enabled collections, recovers missing record responses from Anki revlog, counts decks via scheduler and supports store copies. Shutdown pairs Anki backups with SQLite record snapshots and closes sessions/collections."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/study/store.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/store.py "desktop/study/store.py"
+      }
+      record = datastore "Append-oriented learning record" {
+        #owned
+        description "SQLite WAL tables record writers/schema additions, content versions/media references, card changes, presentations, responses, undo, settings, parameter sets, exposures and lifecycle events. Corrections append undo records; a review view joins facts with any undo timestamp. Schema upgrades add tables and schema entries."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/study/record.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/record.py "desktop/study/record.py"
+      }
+      sync = subsystem "Stable card synchronization" {
+        #owned
+        description "Checks saved source and renderer identities, retains content-addressed media/assets, detects duplicate card owners and maps card-id to Anki note GUID/CardId. Updates/moves/restores notes while recording content/tag/deck changes. Removed cards are suspended/moved to Removed, with history retained."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/study/sync.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/sync.py "desktop/study/sync.py"
+      }
+      sessions = subsystem "Scheduling, grading and observation" {
+        #owned
+        description "Uses Anki queued cards/state offers; records shown content, scheduler state/intervals/settings before presentation. Grade requests recheck session/presentation/content/current card and reject repeats/stale content, then call Anki and append revlog-linked response facts. Undo delegates to Anki and appends a correction; end/exposure calls add lifecycle facts."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/study/session.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/session.py "desktop/study/session.py"
+      }
+      settings = subsystem "Preset and FSRS fit operations" {
+        #owned
+        description "Updates the shared Anki preset and records changed settings. Fit asks Anki to compute/evaluate candidate parameters against history; applying requires the current pending candidate and records both parameter set and setting change. Invalidates undo/fit state after relevant changes."
+        technology "Python/SQLite"
+        metadata {
+          sourcePaths ["desktop/study/settings.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/settings.py "desktop/study/settings.py"
+      }
+    }
+    analyses = library "Independent read-only analyses" {
+      #owned
+      description "pkgutil discovers catalog modules; Pydantic validates their metadata/table shape. A read-only SQLite URI limited to the Study record directory opens a consistent read transaction. Calibration groups scheduler retrievability and self-grades; recall-by-folder groups presentation/reveal/grade observations by folder/month."
+      technology "Python/SQLite"
+      metadata {
+        sourcePaths ["desktop/analysis/__init__.py", "desktop/analysis/catalog/calibration.py", "desktop/analysis/catalog/recall_by_folder.py"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/__init__.py "desktop/analysis/__init__.py"
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/catalog/calibration.py "desktop/analysis/catalog/calibration.py"
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/catalog/recall_by_folder.py "desktop/analysis/catalog/recall_by_folder.py"
+    }
+    diagnostics = subsystem "Operational diagnostics" {
+      #owned
+      description "Backend/Study operations write source/runtime fingerprints, timed structured events and cProfile output to XDG state. These operational files are separate from permanent learning data."
+      technology "React/Tauri/tooling"
+      metadata {
+        sourcePaths ["desktop/diagnostics.py"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/diagnostics.py "desktop/diagnostics.py"
+    }
+    maintenance = subsystem "Corpus and release tooling" {
+      #owned
+      description "Maintains source decks and installed desktop artifacts without participating in interactive scheduling."
+      technology "React/Tauri/tooling"
+      metadata {
+        sourcePaths ["scripts/check-decks.py", "desktop/linux/install.py"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-decks.py "scripts/check-decks.py"
+      link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/linux/install.py "desktop/linux/install.py"
+      corpus = subsystem "Deck validation and migration" {
+        #owned
+        description "Pandoc/pair-filter checks validate deck structure, math/image references; citation checker queries live local Zotero keys/attachments; prose checker produces candidate lines. APKG diff/reconciliation scripts read SQLite packages and convert legacy HTML/list cards into authored Markdown."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["scripts/check-decks.py", "scripts/check-citations.py", "scripts/lint-prose-citations.py", "scripts/apkg_diff.py", "scripts/apkg_to_decks.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-decks.py "scripts/check-decks.py"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-citations.py "scripts/check-citations.py"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/lint-prose-citations.py "scripts/lint-prose-citations.py"
+      }
+      install = subsystem "Dependency staging and Linux release" {
+        #owned
+        description "Just recipes prepare sibling parser/editor/Quiver/Pandoc renderer sources, frontend/native build and installed Python runtime. prepare-diagrams stages shared filters/styles and matching Quiver TeX package; Linux installer publishes resources, immutable assets, launcher and desktop entry into user paths."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["justfile", "desktop/scripts/prepare-diagrams.py", "desktop/linux/install.py", "desktop/package.json"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/justfile "justfile"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/scripts/prepare-diagrams.py "desktop/scripts/prepare-diagrams.py"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/linux/install.py "desktop/linux/install.py"
+      }
+      tests = subsystem "Application verification and evidence tooling" {
+        #owned
+        description "Python native/browser/workbench harnesses and TS tests cover transport, organization, source roundtrips, cache behavior, diagram runtime and Study preservation/timing/sync/settings. Evidence utilities generate timestamped logs/profiles/screenshots under test-history; import-linter enforces the core/analysis boundaries."
+        technology "React/Tauri/tooling"
+        metadata {
+          sourcePaths ["desktop/tests/evidence.py", "desktop/tests/study-preservation.py", "desktop/tests/boundaries.py", "desktop/tests/paired-cards.test.ts", "desktop/.importlinter"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/tests/evidence.py "desktop/tests/evidence.py"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/tests/study-preservation.py "desktop/tests/study-preservation.py"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/tests/boundaries.py "desktop/tests/boundaries.py"
+      }
+      agent_tools = subsystem "Tracked workflow tooling" {
+        #upstream, #build
+        description "Spec Kit shell commands resolve project/feature state, prerequisites and templates and create feature/plan/task files. Integration manifests register those commands. This checked-in tooling is separate from application behavior; planning prose was not used as architecture evidence."
+        technology "Shell/JSON/YAML"
+        metadata {
+          sourcePaths [".specify/scripts/bash/common.sh", ".specify/scripts/bash/setup-plan.sh"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/.specify/scripts/bash/common.sh ".specify/scripts/bash/common.sh"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/.specify/scripts/bash/setup-plan.sh ".specify/scripts/bash/setup-plan.sh"
+      }
+      lifecycle_model = subsystem "Executable lifecycle model" {
+        #owned, #test
+        description "TLA+ transition specification and TLC configuration model Study lifecycle states and invariants; the justfile machine recipe invokes model checking as a verification gate. This is verification source, not runtime scheduling implementation."
+        technology "TLA+/TLC"
+        metadata {
+          sourcePaths ["specs/001-in-app-review/machines/StudyLifecycle.tla", "specs/001-in-app-review/machines/StudyLifecycle.cfg"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/specs/001-in-app-review/machines/StudyLifecycle.tla "specs/001-in-app-review/machines/StudyLifecycle.tla"
+        link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/specs/001-in-app-review/machines/StudyLifecycle.cfg "specs/001-in-app-review/machines/StudyLifecycle.cfg"
+      }
+    }
+  }
+  anki = library "Anki library and FSRS" {
+    #external
+    description "External collection, scheduling state machine, review log, backups and parameter fitting."
+    technology "Python API/Rust backend"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  conversion = externalProcess "Pandoc, Ankdown and TeX renderer" {
+    #external
+    description "External Pandoc and Ankdown plus installed pandoc-config filter/styles/TeX programs perform document parsing, diagram compile and package export."
+    technology "CLI/Lua/Python/TeX"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  editors = library "Pandoc editor, Lezer, MathJax and Quiver" {
+    #external
+    description "External sibling/dependency packages provide Markdown parsing/editor extensions, TeX typesetting and diagram editing/import/export."
+    technology "Browser libraries"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  workspace_files = datastore "Deck workspace" {
+    #external
+    description "Authored Markdown front/back pairs, referenced media and generated apkg packages."
+    technology "Filesystem"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  local_zotero = externalService "Local Zotero" {
+    #external
+    description "Citation maintenance script reads local API item keys and PDF/DjVu attachment metadata."
+    technology "Loopback HTTP"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  project.ui.workspace -> project.ui.cards "parses/mutates selected card source" {
+    metadata { evidence ["desktop/src/App.tsx:parsed, editCard, moveCards"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx "desktop/src/App.tsx:parsed, editCard, moveCards"
+  }
+  project.ui.workspace -> project.ui.discovery "feeds saved-source revisions and coverage" {
+    metadata { evidence ["desktop/src/App.tsx", "desktop/src/search.ts"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx "desktop/src/App.tsx"
+  }
+  project.ui.workspace -> project.ui.organization "publishes drag/drop/rename/merge actions" {
+    metadata { evidence ["desktop/src/App.tsx:organize, mergeDecks"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx "desktop/src/App.tsx:organize, mergeDecks"
+  }
+  project.ui.editor -> project.ui.math "renders equations with configured MathJax runtime" {
+    metadata { evidence ["desktop/src/editor.tsx"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/editor.tsx "desktop/src/editor.tsx"
+  }
+  project.ui.editor -> project.ui.diagrams "opens diagram target/preview controls" {
+    metadata { evidence ["desktop/src/editor.tsx"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/editor.tsx "desktop/src/editor.tsx"
+  }
+  project.ui.cards -> editors "parses Pandoc Div attributes and source ranges" {
+    metadata { evidence ["desktop/src/cards.ts"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/cards.ts "desktop/src/cards.ts"
+  }
+  project.ui.editor -> editors "uses packaged Pandoc CodeMirror extensions" {
+    metadata { evidence ["desktop/src/editor.tsx"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/editor.tsx "desktop/src/editor.tsx"
+  }
+  project.ui.diagrams -> editors "embeds Quiver and converts legacy encoded URLs" {
+    metadata { evidence ["desktop/src/quiver.tsx", "desktop/public/quiver/convert.mjs"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/quiver.tsx "desktop/src/quiver.tsx"
+  }
+  project.ui.workspace -> project.transport.contract "requests source discovery, save, checks and compile" {
+    metadata { evidence ["desktop/src/App.tsx"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx "desktop/src/App.tsx"
+  }
+  project.ui.study -> project.transport.contract "sends saved-card sync, session and timing messages" {
+    metadata { evidence ["desktop/src/study.ts", "desktop/src/study-screen.tsx"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/study.ts "desktop/src/study.ts"
+  }
+  project.ui.statistics -> project.transport.contract "requests analysis list/table" {
+    metadata { evidence ["desktop/src/statistics.tsx"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/statistics.tsx "desktop/src/statistics.tsx"
+  }
+  project.transport.contract -> project.transport.native "invokes the request command in packaged app" {
+    metadata { evidence ["desktop/src/bridge.ts:request"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts "desktop/src/bridge.ts:request"
+  }
+  project.transport.contract -> project.transport.development "POSTs dev request and subscribes HMR watches" {
+    metadata { evidence ["desktop/src/bridge.ts:request, watchWorkspace"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts "desktop/src/bridge.ts:request, watchWorkspace"
+  }
+  project.transport.native -> project.backend.files "spawns one-request installed Python child" {
+    metadata { evidence ["desktop/src-tauri/src/lib.rs:request"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs "desktop/src-tauri/src/lib.rs:request"
+  }
+  project.transport.development -> project.backend.files "dispatches equivalent one-request child" {
+    metadata { evidence ["desktop/vite.config.ts:workbenchBackend"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts "desktop/vite.config.ts:workbenchBackend"
+  }
+  project.transport.native -> project.study.host "serializes JSON lines through persistent child" {
+    metadata { evidence ["desktop/src-tauri/src/lib.rs:StudyHost"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs "desktop/src-tauri/src/lib.rs:StudyHost"
+  }
+  project.transport.development -> project.study.host "retains dev Study child and closes stdin on server stop" {
+    metadata { evidence ["desktop/vite.config.ts"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts "desktop/vite.config.ts"
+  }
+  project.backend.files -> workspace_files "validates paths, reads decks and publishes staged edits" {
+    metadata { evidence ["desktop/backend.py:deck_path, publish_changes"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:deck_path, publish_changes"
+  }
+  project.backend.files -> project.backend.cache "loads/stores revision-keyed derived results" {
+    metadata { evidence ["desktop/backend.py:dispatch"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:dispatch"
+  }
+  project.backend.packages -> project.backend.assets "selects verified immutable renderer inputs" {
+    metadata { evidence ["desktop/backend.py:generate"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:generate"
+  }
+  project.backend.packages -> project.backend.diagrams "replaces temporary raw diagrams with rendered SVG" {
+    metadata { evidence ["desktop/backend.py:render, render_diagrams"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:render, render_diagrams"
+  }
+  project.backend.packages -> conversion "runs Pandoc pair/Ankdown filters and package CLI" {
+    metadata { evidence ["desktop/backend.py:render, generate", "desktop/paired-cards.lua"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:render, generate"
+  }
+  project.backend.diagrams -> conversion "invokes installed shared TikZ-cd Lua filter" {
+    metadata { evidence ["desktop/backend.py:render_tikzcd_svg"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:render_tikzcd_svg"
+  }
+  project.backend.packages -> workspace_files "publishes complete apkg under workspace/apkg" {
+    metadata { evidence ["desktop/backend.py:generate"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:generate"
+  }
+  project.backend.packages -> project.backend.cache "records exact input/output fingerprints and built source" {
+    metadata { evidence ["desktop/backend.py:generate, sync"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:generate, sync"
+  }
+  project.ui.diagrams -> project.backend.diagrams "cache-only preview plus separate compile job" {
+    metadata { evidence ["desktop/src/quiver.tsx", "desktop/src/App.tsx:compileDiagrams"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/quiver.tsx "desktop/src/quiver.tsx"
+  }
+  project.ui.math -> project.backend.assets "loads macro/script/renderer identity" {
+    metadata { evidence ["desktop/src/math.ts:loadMathJax"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/math.ts "desktop/src/math.ts:loadMathJax"
+  }
+  project.study.host -> project.study.stores "opens or attaches workspace store identity" {
+    metadata { evidence ["desktop/study/host.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py "desktop/study/host.py"
+  }
+  project.study.host -> project.study.sync "synchronizes saved card content" {
+    metadata { evidence ["desktop/study/host.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py "desktop/study/host.py"
+  }
+  project.study.host -> project.study.sessions "dispatches queue/answer/undo/exposure lifecycle" {
+    metadata { evidence ["desktop/study/host.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py "desktop/study/host.py"
+  }
+  project.study.host -> project.study.settings "dispatches preset fitting/application" {
+    metadata { evidence ["desktop/study/host.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py "desktop/study/host.py"
+  }
+  project.study.sync -> project.study.stores "updates stable Anki notes and deck state" {
+    metadata { evidence ["desktop/study/sync.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/sync.py "desktop/study/sync.py"
+  }
+  project.study.sync -> project.study.record "retains content/media and appends card changes" {
+    metadata { evidence ["desktop/study/sync.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/sync.py "desktop/study/sync.py"
+  }
+  project.study.sessions -> anki "obtains queued states and answers/undo" {
+    metadata { evidence ["desktop/study/session.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/session.py "desktop/study/session.py"
+  }
+  project.study.sessions -> project.study.record "appends presentation/response/undo/timing facts" {
+    metadata { evidence ["desktop/study/session.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/session.py "desktop/study/session.py"
+  }
+  project.study.stores -> anki "creates/opens collection and manages backups" {
+    metadata { evidence ["desktop/study/store.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/store.py "desktop/study/store.py"
+  }
+  project.study.stores -> project.study.record "recovers revlog gaps and snapshots with backups" {
+    metadata { evidence ["desktop/study/store.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/store.py "desktop/study/store.py"
+  }
+  project.study.settings -> anki "computes/evaluates FSRS and updates preset" {
+    metadata { evidence ["desktop/study/settings.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/settings.py "desktop/study/settings.py"
+  }
+  project.study.settings -> project.study.record "records settings and parameter sets" {
+    metadata { evidence ["desktop/study/settings.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/settings.py "desktop/study/settings.py"
+  }
+  project.analyses -> project.study.record "reads record through mode=ro transaction" {
+    metadata { evidence ["desktop/analysis/__init__.py:run"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/__init__.py "desktop/analysis/__init__.py:run"
+  }
+  project.backend.files -> project.analyses "dispatches independent analysis requests" {
+    metadata { evidence ["desktop/backend.py:dispatch"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:dispatch"
+  }
+  project.study.host -> project.diagnostics "records operation timing/profiles and shutdown" {
+    metadata { evidence ["desktop/study/host.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py "desktop/study/host.py"
+  }
+  project.backend.files -> project.diagnostics "wraps request operation" {
+    metadata { evidence ["desktop/backend.py:main"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py "desktop/backend.py:main"
+  }
+  project.maintenance.corpus -> workspace_files "validates or reconciles authored decks" {
+    metadata { evidence ["scripts/check-decks.py", "scripts/apkg_to_decks.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-decks.py "scripts/check-decks.py"
+  }
+  project.maintenance.corpus -> local_zotero "checks cited keys and attachments" {
+    metadata { evidence ["scripts/check-citations.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-citations.py "scripts/check-citations.py"
+  }
+  project.maintenance.install -> conversion "stages shared renderer/macros and interpreter" {
+    metadata { evidence ["desktop/scripts/prepare-diagrams.py", "desktop/backend.py:prepare"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/scripts/prepare-diagrams.py "desktop/scripts/prepare-diagrams.py"
+  }
+  project.maintenance.tests -> project.study.host "exercises lifecycle and preservation through typed requests" {
+    metadata { evidence ["desktop/tests/study-core.py", "desktop/tests/study-preservation.py"] }
+    link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/tests/study-core.py "desktop/tests/study-core.py"
+  }
+}
+
+views {
+  view index {
+    title "Repository and external boundaries"
+    include project, anki, conversion, editors, workspace_files, local_zotero
+    autoLayout TopBottom
+  }
+  view subsystems of project {
+    title "Major subsystems"
+    include project.ui, project.transport, project.backend, project.study, project.analyses, project.diagnostics, project.maintenance
+    autoLayout TopBottom
+  }
+  view workbench {
+    title "Editing and conversion"
+    include project.ui.workspace, project.ui.cards, project.ui.editor, project.ui.math, project.ui.discovery, project.ui.organization, project.ui.diagrams, project.backend.files, project.backend.packages, project.backend.diagrams, project.backend.cache
+    autoLayout TopBottom
+  }
+  view study_flow {
+    title "Study state and permanent record"
+    include project.ui.study, project.study.host, project.study.stores, project.study.sync, project.study.sessions, project.study.settings, project.study.record, anki, project.analyses, project.ui.statistics
+    autoLayout TopBottom
+  }
+  view processes {
+    title "Native and development processes"
+    include project.transport.contract, project.transport.native, project.transport.development, project.backend.files, project.study.host, project.diagnostics, workspace_files
+    autoLayout TopBottom
+  }
+}

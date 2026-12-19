@@ -1,5 +1,7 @@
 # Math Flashcards
 
+[Architecture map](ARCHITECTURE.md) — implemented subsystems, source references, diagrams and machine-readable model.
+
 Personal Anki decks for graduate mathematics — quals (algebra, analysis, topology, complex
 analysis), algebraic geometry, K3 surfaces, and lattice theory — authored as plain
 Markdown and compiled to `.apkg` with
