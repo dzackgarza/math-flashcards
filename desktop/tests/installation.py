@@ -5,6 +5,7 @@
 
 import argparse
 import configparser
+import contextlib
 import hashlib
 import json
 import os
@@ -16,6 +17,59 @@ import zipfile
 from pathlib import Path
 
 from evidence import evidence
+
+
+SAGE_RUNTIME = [
+    "sudo",
+    "-n",
+    "/usr/bin/nerdctl",
+    "--namespace",
+    "sage",
+    "--snapshotter",
+    "soci",
+    "--insecure-registry",
+]
+
+
+def offline_container(
+    environment: dict[str, str], cleanup: contextlib.ExitStack
+) -> list[str]:
+    image = subprocess.check_output(
+        [*SAGE_RUNTIME, "inspect", "--format", "{{.Image}}", "sage-research"],
+        text=True,
+    ).strip()
+    home = os.environ["HOME"]
+    temporary = tempfile.gettempdir()
+    container = subprocess.check_output(
+        [
+            *SAGE_RUNTIME,
+            "run",
+            "--detach",
+            "--network",
+            "none",
+            "--user",
+            f"{os.getuid()}:{os.getgid()}",
+            "-v",
+            f"{home}:{home}",
+            "-v",
+            f"{temporary}:{temporary}",
+            "-e",
+            f"HOME={home}",
+            *[
+                argument
+                for name, value in environment.items()
+                for argument in ("-e", f"{name}={value}")
+            ],
+            image,
+            "sleep",
+            "infinity",
+        ],
+        text=True,
+    ).strip()
+    cleanup.callback(
+        subprocess.run, [*SAGE_RUNTIME, "rm", "--force", container], check=True
+    )
+    return [*SAGE_RUNTIME, "exec", "-i", "-w", os.getcwd(), container]
 
 
 def release_files(release: Path) -> dict[str, bytes]:
@@ -257,7 +311,10 @@ def prepare_asset_update(build: Path, candidate: Path, resources: Path) -> None:
 
 def main() -> None:
     desktop = Path(__file__).resolve().parents[1]
-    with tempfile.TemporaryDirectory(prefix="flashcards-install-") as directory:
+    with (
+        tempfile.TemporaryDirectory(prefix="flashcards-install-") as directory,
+        contextlib.ExitStack() as cleanup,
+    ):
         root = Path(directory)
         data = root / "data with spaces 100%"
         commands = root / "bin with spaces 100%"
@@ -301,18 +358,13 @@ def main() -> None:
         source = (desktop.parent / "decks" / "Analysis" / "Precalculus.md").read_text()
         deck = workspace / "Study.md"
         deck.write_text(source)
-        offline = [
-            "unshare",
-            "--user",
-            "--map-root-user",
-            "--net",
-            python,
-            str(resources / "backend.py"),
-        ]
-        environment = os.environ | {
+        offline_values = {
             "XDG_CACHE_HOME": str(root / "fresh cache"),
             "UV_OFFLINE": "1",
         }
+        environment = os.environ | offline_values
+        container = offline_container(offline_values, cleanup)
+        offline = [*container, python, str(resources / "backend.py")]
         listed = subprocess.run(
             offline,
             input=json.dumps({"action": "list", "workspace": str(workspace)}),
@@ -416,7 +468,7 @@ def main() -> None:
         assert current_resources != resources
         current_python = (current_resources / "runtime.txt").read_text().strip()
         current_offline = [
-            *offline[:4],
+            *container,
             current_python,
             str(current_resources / "backend.py"),
         ]
@@ -499,7 +551,7 @@ def main() -> None:
         ).resolve(strict=True)
         updated_python = (updated_resources / "runtime.txt").read_text().strip()
         updated_offline = [
-            *offline[:4],
+            *container,
             updated_python,
             str(updated_resources / "backend.py"),
         ]
