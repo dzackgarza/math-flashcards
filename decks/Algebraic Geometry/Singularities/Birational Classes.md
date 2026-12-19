@@ -140,6 +140,35 @@ The numerator is the log discrepancy. This gives a threshold for how much bounda
 At the origin, $x^ay^b=0$ has threshold $\min(1/a,1/b)$ for positive integers $a,b$. A node $xy=0$ therefore has threshold one; the cusp $y^2-x^3=0$ has threshold $5/6$. Multiplicity alone does not distinguish these singularities.
 :::
 
+::: {.front card-id="singularity-lct-singular-negative" tags="definition application example" cite="[@KK13, Definition 8.4; @KM98, Corollaries 2.31 and 2.32]"}
+Define $\operatorname{lct}(X,D)$ for an effective $\mathbb Q$-Cartier $D$ on a $\mathbb Q$-Gorenstein variety $X$. Compute it on a log resolution. When is it negative, and when is it $-\infty$? Test cones over smooth plane curves.
+:::
+
+::: {.back card-id="singularity-lct-singular-negative"}
+$$\operatorname{lct}(X,D)=\sup\{t\in\mathbb R:(X,tD)\text{ lc}\},\qquad\sup\emptyset=-\infty.$$
+For $t<0$, $tD$ has negative coefficients: lc means sub-lc.
+
+On a log resolution $f:Y\to X$ of $(X,D)$, let $F$ run over the exceptional divisors and the strict transforms of components of $D$. Put $A(F,X)=1+a(F,X)$ and $m_F=\operatorname{coeff}_F f^*D$. In $K_Y+\Delta_Y(t)=f^*(K_X+tD)$, the coefficient of $F$ is $1-A(F,X)+tm_F$. One resolution serves every $t$, so
+$$(X,tD)\text{ lc}\iff t\,m_F\le A(F,X)\quad\forall F.$$
+
+| Condition | $\operatorname{lct}(X,D)$ |
+| --- | --- |
+| Some $F$ with $m_F=0$ has $A(F,X)<0$ ($X$ not lc away from $\operatorname{Supp}D$) | $-\infty$ |
+| Otherwise | $\min_{m_F>0}A(F,X)/m_F$ |
+
+Thus $\operatorname{lct}\ge0$ iff $X$ is lc. On smooth $X$ this is the formula $\min(a_i+1)/b_i$.
+
+**Cones.** $X_d$ is the affine cone over a smooth plane curve $C_d$ of degree $d$, and $D=(\ell=0)$ for a linear form $\ell$ whose line meets $C_d$ transversally: $d$ lines through the vertex. Blow up the vertex: $E\cong C_d$, $a(E,X_d)=2-d$, and $f^*D=D'+E$, since $\ell$ vanishes to order one on $E$. The $d$ fibres in $D'$ meet $E$ transversally, so this is a log resolution.
+
+| $d$ | $A(E,X_d)$ | $\operatorname{lct}(X_d,D)=\min(1,3-d)$ |
+| --- | --- | --- |
+| $2$ | $1$ | $1$ |
+| $3$ | $0$ | $0$ |
+| $4$ | $-1$ | $-1$ |
+
+For $d=4$, $X_4$ is not lc, but $(X_4,-D)$ is sub-lc: subtracting $D$ raises $A(E)$ by one. A Cartier divisor $D$ that misses the vertex has $m_E=0$, so $\operatorname{lct}(X_4,D)=-\infty$.
+:::
+
 ::: {.front card-id="singularity-pair-discrepancies" tags="definition"}
 Define discrepancies and log discrepancies for a complex pair $(X,\Delta)$ and state the klt and log canonical conditions.
 :::
@@ -148,6 +177,37 @@ Define discrepancies and log discrepancies for a complex pair $(X,\Delta)$ and s
 Assume $X$ normal, $\Delta\ge0$ a $\mathbb Q$-divisor, and $K_X+\Delta$ $\mathbb Q$-Cartier. For $f:Y\to X$ birational with $Y$ smooth, write
 $$K_Y=f^*(K_X+\Delta)+\sum_E a(E,X,\Delta)E,\qquad A(E,X,\Delta)=1+a(E,X,\Delta).$$
 Include strict transforms of boundary components in the sum. The pair is klt if every $A(E,X,\Delta)>0$, and log canonical if every $A(E,X,\Delta)\ge0$, over all prime divisors on all birational models. A boundary component of coefficient $b$ has discrepancy $-b$.
+:::
+
+::: {.front card-id="singularity-subboundary-crepant-pullback" tags="definition comparison example" cite="[@KM98, Definitions 2.25 and 2.34, Lemma 2.30 and Corollary 2.31; @KK13, Definition 2.8]"}
+Define sub-boundary and boundary. Write the discrepancy formula of a pair on a normal partial resolution, and restate canonical and lc as inequalities of divisors. Why does crepant pullback lead to sub-boundaries? Give the blowup example.
+:::
+
+::: {.back card-id="singularity-subboundary-crepant-pullback"}
+$X$ normal, $B=\sum b_jB_j$ with distinct prime $B_j$ and $b_j\in\mathbb Q$:
+
+| Name | Coefficients |
+| --- | --- |
+| Sub-boundary | all $b_j\le1$ |
+| Boundary | all $0\le b_j\le1$ |
+
+Assume $K_X+B$ $\mathbb Q$-Cartier. For proper birational $f:Y\to X$, $Y$ normal, with exceptional primes $E_i$:
+$$K_Y+f^{-1}_*B=f^*(K_X+B)+\sum_i a(X,B,E_i)E_i.$$
+$a(X,B,E)$ depends only on the valuation of $E$, not on $f$. A resolution of $Y$ is an isomorphism at the generic point of each $E_i$, so normal partial resolutions and smooth models test the same divisors.
+
+- klt: $b_j<1$ and $a(X,B,E)>-1$ for every exceptional $E$.
+- lc: $b_j\le1$ and $a(X,B,E)\ge-1$ for every exceptional $E$. If $\dim X\ge2$, the exceptional test alone forces $b_j\le1$.
+- Negative $b_j$ is allowed (sub-klt, sub-lc). Sources differ on whether "klt" and "lc" include these.
+
+**Inequality forms**, for every such $f$:
+$$X\text{ canonical}\iff f^*K_X\le K_Y,\qquad (X,B)\text{ lc}\iff f^*(K_X+B)\le K_Y+f^{-1}_*B+\sum_iE_i.$$
+The coefficient of $E_i$ in the difference of the two sides is $a(X,B,E_i)$, respectively $a(X,B,E_i)+1$.
+
+**Crepant pullback.** Define $B_Y$ by $K_Y+B_Y=f^*(K_X+B)$. Then
+$$B_Y=f^{-1}_*B-\sum_ia(X,B,E_i)E_i,\qquad f_*B_Y=B,$$
+and $a(F,Y,B_Y)=a(F,X,B)$ for every divisor $F$ over $X$. So $(X,B)$ is lc (klt) iff $(Y,B_Y)$ is sub-lc (sub-klt). A positive discrepancy gives a negative coefficient of $B_Y$.
+
+Example: blow up a point of a smooth surface, $B=0$. Then $K_Y=f^*K_X+E$, so $B_Y=-E$: a sub-boundary, not a boundary. The pair $(Y,-E)$ is sub-klt, as $X$ is klt.
 :::
 
 ::: {.front card-id="singularity-rational-definition" tags="definition"}
@@ -363,6 +423,58 @@ For a nonnormal $S$, lc inversion of adjunction uses its normalization and the d
 
 - For smooth $X$ and $S$, $B_S=\Delta|_S$. On $\mathbb A^2$, take $S=(x=0)$ and $\Delta=b(y=0)$. Then $B_S=b[0]$: plt holds for $b<1$, lc for $b\le1$.
 - For $X=\mathbb A^2/\mu_r$, with $\zeta(u,v)=(\zeta u,\zeta v)$ and $r\ge2$, let $S$ be the image of $(u=0)$. Then $S\cong\mathbb A^1$ and $\operatorname{Diff}_S(0)=(1-1/r)[0]$. On the cover of $S$, $t=v^r$ has ramification order $r-1$, so $r\,\operatorname{coeff}_0 B_S=r-1$. Even with $\Delta=0$, the different records the ambient quotient singularity.
+:::
+
+::: {.front card-id="singularity-inversion-adjunction-nonnormal" tags="theorem example" cite="[@Kaw07, Theorem; @KM98, Remark 5.47; @KK13, Corollary 2.32 and Theorem 4.9]"}
+State lc inversion of adjunction for a reduced, possibly nonnormal divisor $D$: on the normalization, and in the slc form. What does "$D$ Cartier in codimension $2$" give? Test two and three planes through a line in $\mathbb A^3$.
+:::
+
+::: {.back card-id="singularity-inversion-adjunction-nonnormal"}
+Characteristic $0$. $X$ normal, $D$ a reduced Weil divisor, $B\ge0$ a $\mathbb Q$-divisor with no component in common with $D$, $K_X+D+B$ $\mathbb Q$-Cartier. Let $\nu:D^\nu\to D$ be the normalization and define the different by
+$$K_{D^\nu}+\operatorname{Diff}_{D^\nu}(B)=\nu^*\bigl((K_X+D+B)|_D\bigr).$$
+The different is effective.
+
+**Kawakita.**
+$$(X,D+B)\text{ lc near }D\iff(D^\nu,\operatorname{Diff}_{D^\nu}(B))\text{ lc}.$$
+Kawakita states this for $\mathbb R$-divisors.
+
+**$D$ Cartier in codimension $2$.** Then $K_D=(K_X+D)|_D$, with no correction from singularities of $X$ along $D$. The different is $\nu^*(B|_D)$ plus the conductor contribution of $D^\nu\to D$. At a node of $D$, that contribution is the reduced conductor $C$.
+
+**slc form.** lc near $D$ forces $D$ to be nodal at each codimension-one point of $D$. If $D$ is also $S_2$, the normalization criterion for slc gives
+$$(X,D+B)\text{ lc near }D\iff(D,B|_D)\text{ slc},$$
+since $(D^\nu,C+\nu^{-1}_*(B|_D))$ is the normalized pair of $(D,B|_D)$. $S_2$ is part of the definition of slc; Kawakita's statement concerns $D^\nu$ only.
+
+**Examples in $\mathbb A^3$.**
+
+- $D=(xy=0)$, $B=b(z=0)$, $b\ge0$. $D^\nu$ is two planes, each with conductor line $L=(x=y=0)$, and $\operatorname{Diff}=L+b(z=0)$. Both sides are lc iff $b\le1$. $D$ is a hypersurface, hence $S_2$, so $(D,b(z=0)|_D)$ is slc iff $b\le1$.
+- $D=(xy(x-y)=0)$: three planes through $L$. $D$ is not nodal along $L$. Blow up $L$: codimension $2$, $\operatorname{mult}_LD=3$, so $a(E,\mathbb A^3,D)=1-3=-2<-1$. Neither side is lc.
+:::
+
+::: {.front card-id="singularity-finite-cover-lc-transfer" tags="theorem construction example" cite="[@KM98, Proposition 5.20; @KK13, 2.42 and Corollary 2.43]"}
+How do log discrepancies change under a finite morphism? Deduce lc/klt transfer for finite and for generically finite morphisms, and for a finite quotient $X\to X/G$. What boundary appears on the quotient? Test a reflection.
+:::
+
+::: {.back card-id="singularity-finite-cover-lc-transfer"}
+Characteristic $0$. $g:X'\to X$ finite surjective, $X,X'$ normal. Define $\Delta'$ by $K_{X'}+\Delta'=g^*(K_X+\Delta)$: pull back over the smooth locus of $X$ and extend.
+
+- $K_X+\Delta$ $\mathbb Q$-Cartier $\iff$ $K_{X'}+\Delta'$ $\mathbb Q$-Cartier.
+- A divisor $F$ over $X'$ lies over a divisor $E$ over $X$. If $r$ is the ramification index along $F$, then
+$$A(F,X',\Delta')=r\,A(E,X,\Delta).$$
+Every $E$ arises this way.
+- Hence $(X,\Delta)$ is klt (plt, lc) $\iff$ $(X',\Delta')$ is. Not for dlt. Not for canonical or terminal downward: $\mathbb A^2\to\frac13(1,1)$ has smooth source and klt, non-canonical target.
+
+**Generically finite.** $f:Y\to X$ proper, surjective, generically finite; $K_Y+B_Y=f^*(K_X+B)$. Stein factorization gives $Y\xrightarrow{h}Z\xrightarrow{g}X$ with $h$ birational and $g$ finite. The crepant birational step preserves all discrepancies; the finite step multiplies log discrepancies by $r$. So $(X,B)$ is lc $\iff$ $(Y,B_Y)$ is lc. $B_Y$ can have negative coefficients, so lc means sub-lc.
+
+**Quotients.** $G$ finite acting on normal $X$, $q:X\to Y=X/G$. A prime $R\subset X$ with inertia of order $r$ over $B=q(R)$ satisfies $q^*B=rR$, and $K_X=q^*K_Y+\sum(r-1)R$. For $G$-invariant coefficients $b_R$:
+$$K_X+\sum b_RR=q^*\Bigl(K_Y+\sum\bigl(1-\tfrac{1-b_R}{r}\bigr)B\Bigr).$$
+Coefficient $1$ stays $1$; coefficient $0$ becomes $1-\frac1r$.
+
+- $X$ lc (klt) $\Rightarrow$ $(Y,\sum(1-\frac1r)B)$ lc (klt). If $G$ acts freely in codimension one, then $K_X=q^*K_Y$ and $Y$ is lc (klt).
+- $(X,D_X)$ lc with $D_X$ reduced, $G$-invariant, and containing every ramification divisor $\Rightarrow$ $K_X+D_X=q^*(K_Y+D_Y)$, so $(Y,D_Y)$ is lc.
+
+Example: $x\mapsto-x$ on $\mathbb A^2$. Then $Y=\mathbb A^2$ with $u=x^2$, $v=y$, branch line $B=(u=0)$, $r=2$:
+$$K_{\mathbb A^2_{x,y}}=q^*\bigl(K_{\mathbb A^2_{u,v}}+\tfrac12B\bigr).$$
+The pair $(\mathbb A^2,\frac12B)$ is klt. Without the reflection, $\mu_r$ acting by $(\zeta,\zeta^a)$, $\gcd(a,r)=1$, acts freely in codimension one, so $\frac1r(1,a)$ is klt.
 :::
 
 ::: {.front card-id="singularity-local-algebra-comparison" tags="definition application" cite="[@Pop24, rational singularities and Gorenstein comparison]"}

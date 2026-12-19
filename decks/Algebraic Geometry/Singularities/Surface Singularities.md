@@ -214,6 +214,9 @@ In the graphs below, every exceptional curve is a smooth rational curve with $E^
 Du Val germs are the klt rows with all $b_i=2$: chains give $A_n$; $(2,2,n)$ gives $D_{n+2}$; $(2,3,3),(2,3,4),(2,3,5)$ give $E_6,E_7,E_8$.
 
 Reading test: the graph $(-3)-(-2)$ is a chain, hence $\frac15(1,2)$, klt. A single $(-4)$-curve is $\frac14(1,1)$. An elliptic curve of any negative square is simple elliptic, hence lc but not klt.
+
+**Gorenstein case.** $K_X$ Cartier $\Rightarrow$ every $a(E_i)\in\mathbb Z$. Then klt $=$ canonical $=$ Du Val, and strictly lc $=$ simple elliptic or cusp: the quotient rows have fractional discrepancies. Example: central $E_0$ with $E_0^2=-b$, $b\ge3$, and four $(-2)$-branches $E_1,\dots,E_4$. Solve $K_Y=f^*K_X+\sum a_iE_i$ with $K_Y\cdot E_i=-2-E_i^2$:
+$$a_0-2a_1=0,\qquad -ba_0+4a_1=b-2\ \Longrightarrow\ a_0=-1,\quad a_1=\cdots=a_4=-\tfrac12.$$
 :::
 
 ::: {.front card-id="surface-t-wahl-singularities" tags="definition construction example" cite="[@KS88, Proposition 3.10; @Wah81]"}

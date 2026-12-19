@@ -46,12 +46,14 @@ What does an embedded resolution of a reduced divisor $D$ in a smooth complex va
 A proper birational morphism $f:Y\to X$, an isomorphism over $X\setminus D$, with $Y$ smooth and the reduced total transform $(f^{-1}D)_{\mathrm{red}}$ a simple normal crossings divisor. The strict transform must also meet the exceptional divisor with normal crossings.
 :::
 
-::: {.front card-id="card-8c26bb201aefe21c" tags="definition" cite="[@BKR01, Theorem 1.2]"}
-What is a crepant resolution? Which singularities can have one? Give examples where one exists and where none exists.
+::: {.front card-id="card-8c26bb201aefe21c" tags="definition" cite="[@BKR01, Theorem 1.2; @KM98, Lemma 2.30]"}
+What is a crepant morphism, and a crepant resolution? Which singularities can have a crepant resolution? Give examples where one exists and where none exists, and a crepant partial resolution.
 :::
 
 ::: {.back card-id="card-8c26bb201aefe21c"}
-A resolution $f:Y\to X$ of a normal $\mathbb Q$-Gorenstein variety is crepant if $K_Y=f^*K_X$ as $\mathbb Q$-divisors, equivalently if all exceptional discrepancies are zero.
+A proper birational $\phi:Y\to X$ of normal varieties, $K_X$ $\mathbb Q$-Cartier, is crepant if $K_Y=\phi^*K_X$. A crepant resolution is a crepant $\phi$ with $Y$ smooth; equivalently, all exceptional discrepancies of the resolution are zero.
+
+Crepant $\phi$ preserves all discrepancies: $a(F,Y)=a(F,X)$ for every divisor $F$ over $X$. A $\phi$-exceptional divisor on $Y$ has $a=0$. Hence $Y$ canonical (klt, lc) $\iff$ $X$ canonical (klt, lc). Terminal is different: if $\phi$ contracts a divisor $E$, then $a(E,X)=0$, so $X$ is not terminal even when $Y$ is. Example: in the minimal resolution of $A_2$, with $(-2)$-curves $E_1,E_2$, contract $E_2$. The result $Y\to X$ is crepant, with one $A_1$ point on $Y$ and exceptional curve $E_1$.
 
 - Necessary: $X$ canonical and $K_X$ Cartier. Since $K_Y$ is Cartier, $f^*K_X$ is Cartier, and $a(E)=0$ for every exceptional divisor of $Y$.
 - Exists: the minimal resolution of a Du Val surface germ (all $(-2)$-curves). A small resolution of the threefold node $xy=zw$, with exceptional curve $\mathbb P^1$ and no exceptional divisor. $\mathbb C^3/G$ for finite $G\subset\mathrm{SL}_3$ (Bridgeland–King–Reid: $G$-Hilb).
