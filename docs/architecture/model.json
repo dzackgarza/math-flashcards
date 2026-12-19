@@ -1,0 +1,4852 @@
+{
+  "_stage": "computed",
+  "projectId": "math-flashcards",
+  "project": {
+    "id": "math-flashcards",
+    "title": "Math Flashcards architecture",
+    "metadata": {
+      "description": "Source-derived semantic architecture at 18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a"
+    }
+  },
+  "specification": {
+    "tags": {
+      "build": {
+        "color": "tomato"
+      },
+      "external": {
+        "color": "grass"
+      },
+      "generated": {
+        "color": "blue"
+      },
+      "legacy": {
+        "color": "ruby"
+      },
+      "owned": {
+        "color": "orange"
+      },
+      "test": {
+        "color": "indigo"
+      },
+      "upstream": {
+        "color": "pink"
+      }
+    },
+    "elements": {
+      "repository": {
+        "style": {}
+      },
+      "application": {
+        "style": {}
+      },
+      "library": {
+        "style": {}
+      },
+      "subsystem": {
+        "style": {}
+      },
+      "datastore": {
+        "style": {
+          "shape": "cylinder"
+        }
+      },
+      "externalProcess": {
+        "style": {}
+      },
+      "externalService": {
+        "style": {}
+      },
+      "actor": {
+        "style": {}
+      }
+    },
+    "relationships": {},
+    "deployments": {},
+    "metadataKeys": [
+      "evidence",
+      "ownership",
+      "sourcePaths",
+      "sourceRevision"
+    ],
+    "customColors": {}
+  },
+  "elements": {
+    "project": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src/main.tsx",
+          "desktop/src/App.tsx",
+          "desktop/src-tauri/src/lib.rs",
+          "desktop/backend.py",
+          "desktop/study/host.py"
+        ],
+        "ownership": "Repository-maintained desktop application, Study core, analyses, adapters, corpus maintenance scripts and tests. Anki supplies scheduling/FSRS and collection APIs; Pandoc/Ankdown supply conversion/package generation; MathJax, the sibling Pandoc editor/parser, Quiver and pandoc-config supply rendering/editor dependencies. Authored decks and recorded test-history artifacts are data, separately classified. External installed assets and sibling packages are not presented as tracked implementation.",
+        "sourceRevision": "18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/main.tsx",
+          "title": "desktop/src/main.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+          "title": "desktop/src/App.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+          "title": "desktop/src-tauri/src/lib.rs"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/TypeScript/Mantine/CodeMirror; Tauri/Rust; Python/Pydantic/SQLite; Pandoc/Lua; Anki",
+      "description": {
+        "txt": "A Markdown card collection and local desktop workbench. React edits paired front/back Pandoc Divs, checks and organizes decks, previews mathematics/diagrams and generates Anki packages. A persistent Python Study host maintains an Anki scheduling collection and a separate permanent learning record; independent analyses read that record."
+      },
+      "title": "Math Flashcards",
+      "kind": "repository",
+      "id": "project"
+    },
+    "anki": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "Python API/Rust backend",
+      "description": {
+        "txt": "External collection, scheduling state machine, review log, backups and parameter fitting."
+      },
+      "title": "Anki library and FSRS",
+      "kind": "library",
+      "id": "anki"
+    },
+    "conversion": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "CLI/Lua/Python/TeX",
+      "description": {
+        "txt": "External Pandoc and Ankdown plus installed pandoc-config filter/styles/TeX programs perform document parsing, diagram compile and package export."
+      },
+      "title": "Pandoc, Ankdown and TeX renderer",
+      "kind": "externalProcess",
+      "id": "conversion"
+    },
+    "editors": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "Browser libraries",
+      "description": {
+        "txt": "External sibling/dependency packages provide Markdown parsing/editor extensions, TeX typesetting and diagram editing/import/export."
+      },
+      "title": "Pandoc editor, Lezer, MathJax and Quiver",
+      "kind": "library",
+      "id": "editors"
+    },
+    "workspace_files": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {
+        "shape": "cylinder"
+      },
+      "tags": [
+        "external"
+      ],
+      "technology": "Filesystem",
+      "description": {
+        "txt": "Authored Markdown front/back pairs, referenced media and generated apkg packages."
+      },
+      "title": "Deck workspace",
+      "kind": "datastore",
+      "id": "workspace_files"
+    },
+    "local_zotero": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "Loopback HTTP",
+      "description": {
+        "txt": "Citation maintenance script reads local API item keys and PDF/DjVu attachment metadata."
+      },
+      "title": "Local Zotero",
+      "kind": "externalService",
+      "id": "local_zotero"
+    },
+    "project.ui": {
+      "metadata": {
+        "sourcePaths": "desktop/src/App.tsx",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+          "title": "desktop/src/App.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "React workspace editing and Study interface."
+      },
+      "title": "Workbench presentation",
+      "kind": "application",
+      "id": "project.ui"
+    },
+    "project.transport": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src/bridge.ts",
+          "desktop/src-tauri/src/lib.rs",
+          "desktop/vite.config.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts",
+          "title": "desktop/src/bridge.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+          "title": "desktop/src-tauri/src/lib.rs"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts",
+          "title": "desktop/vite.config.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Typed JSON calls cross from UI to Python through Tauri subprocess orchestration or a local development server."
+      },
+      "title": "Native and development adapters",
+      "kind": "subsystem",
+      "id": "project.transport"
+    },
+    "project.backend": {
+      "metadata": {
+        "sourcePaths": "desktop/backend.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Python dispatcher handles filesystem, derived caches, package provenance, conversion and diagram work."
+      },
+      "title": "Workspace backend",
+      "kind": "application",
+      "id": "project.backend"
+    },
+    "project.study": {
+      "metadata": {
+        "sourcePaths": "desktop/study/host.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+          "title": "desktop/study/host.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Single retained Python host owns collection scheduling and learning-data writes."
+      },
+      "title": "Permanent Study core",
+      "kind": "application",
+      "id": "project.study"
+    },
+    "project.analyses": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/analysis/__init__.py",
+          "desktop/analysis/catalog/calibration.py",
+          "desktop/analysis/catalog/recall_by_folder.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/__init__.py",
+          "title": "desktop/analysis/__init__.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/catalog/calibration.py",
+          "title": "desktop/analysis/catalog/calibration.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/catalog/recall_by_folder.py",
+          "title": "desktop/analysis/catalog/recall_by_folder.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "pkgutil discovers catalog modules; Pydantic validates their metadata/table shape. A read-only SQLite URI limited to the Study record directory opens a consistent read transaction. Calibration groups scheduler retrievability and self-grades; recall-by-folder groups presentation/reveal/grade observations by folder/month."
+      },
+      "title": "Independent read-only analyses",
+      "kind": "library",
+      "id": "project.analyses"
+    },
+    "project.diagnostics": {
+      "metadata": {
+        "sourcePaths": "desktop/diagnostics.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/diagnostics.py",
+          "title": "desktop/diagnostics.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Backend/Study operations write source/runtime fingerprints, timed structured events and cProfile output to XDG state. These operational files are separate from permanent learning data."
+      },
+      "title": "Operational diagnostics",
+      "kind": "subsystem",
+      "id": "project.diagnostics"
+    },
+    "project.maintenance": {
+      "metadata": {
+        "sourcePaths": [
+          "scripts/check-decks.py",
+          "desktop/linux/install.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-decks.py",
+          "title": "scripts/check-decks.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/linux/install.py",
+          "title": "desktop/linux/install.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Maintains source decks and installed desktop artifacts without participating in interactive scheduling."
+      },
+      "title": "Corpus and release tooling",
+      "kind": "subsystem",
+      "id": "project.maintenance"
+    },
+    "project.ui.workspace": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src/App.tsx",
+          "desktop/src/bridge.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+          "title": "desktop/src/App.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts",
+          "title": "desktop/src/bridge.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "App owns selected workspace/deck/card, generation tokens, saved/draft state, staged discovery and batches of eight reads/checks. Watches external changes, loads cached manifests before reconciliation, keeps per-source/package coverage and flushes edits before navigation/window close."
+      },
+      "title": "Workspace discovery and lifecycle",
+      "kind": "subsystem",
+      "id": "project.ui.workspace"
+    },
+    "project.ui.cards": {
+      "metadata": {
+        "sourcePaths": "desktop/src/cards.ts",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/cards.ts",
+          "title": "desktop/src/cards.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Lezer Pandoc parsing pairs top-level front/back Divs by card-id, validates one side of each kind and preserves exact source ranges. Mutations replace fields/attributes, create/remove/reorder pairs and transfer cards while rewriting relative media paths."
+      },
+      "title": "Source-preserving card model",
+      "kind": "library",
+      "id": "project.ui.cards"
+    },
+    "project.ui.editor": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src/editor.tsx",
+          "desktop/src/card-images.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/editor.tsx",
+          "title": "desktop/src/editor.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/card-images.ts",
+          "title": "desktop/src/card-images.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "CodeMirror/Pandoc editor extensions render Markdown and MathJax with side-specific state, distinguish emitted edits from external-value echoes, overlay scoped image widgets and separate diagram blocks from prose editing."
+      },
+      "title": "Card editor and media preview",
+      "kind": "subsystem",
+      "id": "project.ui.editor"
+    },
+    "project.ui.math": {
+      "metadata": {
+        "sourcePaths": "desktop/src/math.ts",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/math.ts",
+          "title": "desktop/src/math.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Loads immutable installed macro/stmaryrd/renderer assets, configures MathJax packages, preloads dynamic font data and exposes TeX conversion/error capture. AST-aware equation extraction excludes unrelated code."
+      },
+      "title": "MathJax assets and validation",
+      "kind": "subsystem",
+      "id": "project.ui.math"
+    },
+    "project.ui.discovery": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src/search.ts",
+          "desktop/src/problems.ts",
+          "desktop/src/problem-drawer.tsx",
+          "desktop/src/background.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/search.ts",
+          "title": "desktop/src/search.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/problems.ts",
+          "title": "desktop/src/problems.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/problem-drawer.tsx",
+          "title": "desktop/src/problem-drawer.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Idle-scheduled hooks parse saved sources, build source-revision/parser-keyed search summaries, check card structure/empty answers/duplicate IDs/TeX and store cache results. Problem drawer tracks coverage, failed checks and navigation to affected fields."
+      },
+      "title": "Search and problem checks",
+      "kind": "subsystem",
+      "id": "project.ui.discovery"
+    },
+    "project.ui.organization": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src/organize.tsx",
+          "desktop/src/review.tsx",
+          "desktop/src/packages.ts",
+          "desktop/src/App.tsx"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/organize.tsx",
+          "title": "desktop/src/organize.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/review.tsx",
+          "title": "desktop/src/review.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/packages.ts",
+          "title": "desktop/src/packages.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Drag/drop cards/decks, folder tree forms, multiselection and keyboard actions feed expected-hash multi-file changes. Package review compares current cards with the source recorded at the previous successful build and queues generation."
+      },
+      "title": "Deck organization and package review",
+      "kind": "subsystem",
+      "id": "project.ui.organization"
+    },
+    "project.ui.diagrams": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src/diagrams.ts",
+          "desktop/src/quiver.tsx",
+          "desktop/public/quiver/convert.mjs"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/diagrams.ts",
+          "title": "desktop/src/diagrams.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/quiver.tsx",
+          "title": "desktop/src/quiver.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/public/quiver/convert.mjs",
+          "title": "desktop/public/quiver/convert.mjs"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "AST-bounded TikZ-cd targets and legacy Quiver URLs are recognized separately. Preview reads compiled SVG/cache only; explicit background jobs populate the shared map. Embedded Quiver sessions exchange validated messages with source/origin/request identity checks and replace the original source span only if still current."
+      },
+      "title": "Diagram previews and editor protocol",
+      "kind": "subsystem",
+      "id": "project.ui.diagrams"
+    },
+    "project.ui.study": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src/study.ts",
+          "desktop/src/study-screen.tsx",
+          "desktop/src/App.tsx"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/study.ts",
+          "title": "desktop/src/study.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/study-screen.tsx",
+          "title": "desktop/src/study-screen.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+          "title": "desktop/src/App.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Converts saved Markdown and YAML metadata into stable card identities, raw front/back source and resolved media references. Manages attachment/sync readiness, queue navigation, reveal/grade/focus timers, editing interruptions, undo, settings/fit/copy controls and errors. Presentation-end and editor-view exposure are recorded independently of grades."
+      },
+      "title": "Study interface and synchronization state",
+      "kind": "subsystem",
+      "id": "project.ui.study"
+    },
+    "project.ui.statistics": {
+      "metadata": {
+        "sourcePaths": "desktop/src/statistics.tsx",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/statistics.tsx",
+          "title": "desktop/src/statistics.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Lists independently discovered analyses, requests a selected analysis for a record, validates its typed table and ignores superseded asynchronous results. Presentation contains no learning-record mutation path."
+      },
+      "title": "Analysis chooser and tables",
+      "kind": "subsystem",
+      "id": "project.ui.statistics"
+    },
+    "project.transport.contract": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src/bridge.ts",
+          "desktop/backend.py",
+          "desktop/study/values.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts",
+          "title": "desktop/src/bridge.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/values.py",
+          "title": "desktop/study/values.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Zod defines frontend paths, source/asset digests, workspace generations, package/problemlist/search states and Study messages. Pydantic validates backend and Study requests and results. A unified request helper selects Tauri or same-origin dev HTTP."
+      },
+      "title": "Request and result schemas",
+      "kind": "library",
+      "id": "project.transport.contract"
+    },
+    "project.transport.native": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/src-tauri/src/lib.rs",
+          "desktop/src-tauri/capabilities/default.json",
+          "desktop/src-tauri/tauri.conf.json"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+          "title": "desktop/src-tauri/src/lib.rs"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/capabilities/default.json",
+          "title": "desktop/src-tauri/capabilities/default.json"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/tauri.conf.json",
+          "title": "desktop/src-tauri/tauri.conf.json"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "One semaphore each bounds foreground, background, diagram preview and compile-job work. Study requests share one persistent child. Responses that open roots/stores extend asset and watch scopes; configured CSP and capabilities limit the webview. Singleton activation focuses the existing window; logs use the state directory."
+      },
+      "title": "Tauri process lifecycle and scopes",
+      "kind": "subsystem",
+      "id": "project.transport.native"
+    },
+    "project.transport.development": {
+      "metadata": {
+        "sourcePaths": "desktop/vite.config.ts",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts",
+          "title": "desktop/vite.config.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Equivalent action queues and retained Study child serve /api/request; POST routes require x-flashcards. Media routes require opened directory roots and recheck realpath containment. Watch requests publish HMR changes. Build config hashes checker/parser inputs and copies external renderer/editor assets."
+      },
+      "title": "Vite development bridge",
+      "kind": "subsystem",
+      "id": "project.transport.development"
+    },
+    "project.backend.files": {
+      "metadata": {
+        "sourcePaths": "desktop/backend.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Resolves deck paths under the workspace and outside apkg, returns manifest/source batches, validates through Pandoc and publishes expected-hash changes. Organization stages fsynced replacements/backups, rechecks all hashes, trashes deleted decks and restores already-published paths on an OS failure."
+      },
+      "title": "Workspace discovery and publication",
+      "kind": "subsystem",
+      "id": "project.backend.files"
+    },
+    "project.backend.cache": {
+      "metadata": {
+        "sourcePaths": "desktop/backend.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {
+        "shape": "cylinder"
+      },
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "XDG cache builds.sqlite3 stores source/dependency/package hashes and previous built source. derived.sqlite3 separately stores manifests, search summaries, problem checks and package checks keyed by producer/source/assets; FileLock protects updates and rebuild discards derived files."
+      },
+      "title": "Derived caches and build provenance",
+      "kind": "datastore",
+      "id": "project.backend.cache"
+    },
+    "project.backend.packages": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/backend.py",
+          "desktop/paired-cards.lua"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/paired-cards.lua",
+          "title": "desktop/paired-cards.lua"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Paired-cards Lua validates Div structure/citations and converts pairs to Ankdown input. Backend renders in scratch, resolves media, invokes ankdown.cli compile with pinned renderer assets and replaces the completed package before saving a build record. Sync status compares current source/media/exporter/assets/package bytes."
+      },
+      "title": "Pandoc pairing and Anki package generation",
+      "kind": "subsystem",
+      "id": "project.backend.packages"
+    },
+    "project.backend.diagrams": {
+      "metadata": {
+        "sourcePaths": "desktop/backend.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Walks Pandoc AST RawBlocks for TikZ-cd, calls the staged pandoc-config filter with styles/template/cache environment and validates SVG. Cache-only preview returns missing rather than compiling; workspace compile jobs collect individual failures and generated SVGs. Package rendering substitutes diagram SVG in temporary input only."
+      },
+      "title": "Shared TikZ compilation job",
+      "kind": "subsystem",
+      "id": "project.backend.diagrams"
+    },
+    "project.backend.assets": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/rendering.py",
+          "desktop/backend.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/rendering.py",
+          "title": "desktop/rendering.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Hashes macros, stmaryrd script and MathJax version into immutable AssetSet records. prepare fetches renderer inputs during installation, archives the set and stages active assets/interpreter pointers. Runtime validates requested asset identity and reads installed data."
+      },
+      "title": "Renderer identity and preparation",
+      "kind": "subsystem",
+      "id": "project.backend.assets"
+    },
+    "project.study.host": {
+      "metadata": {
+        "sourcePaths": "desktop/study/host.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+          "title": "desktop/study/host.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Validates each JSON line, resolves the workspace, opens/attaches stores and dispatches sync, session, settings, fitting, copy and observation operations. Structured StudyFailure values are returned; finally closes every store."
+      },
+      "title": "Line-oriented Study dispatcher",
+      "kind": "subsystem",
+      "id": "project.study.host"
+    },
+    "project.study.stores": {
+      "metadata": {
+        "sourcePaths": "desktop/study/store.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {
+        "shape": "cylinder"
+      },
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/store.py",
+          "title": "desktop/study/store.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "XDG data study/UUID stores keep store.json attachment history, collection.anki2, record.sqlite3 and retained media/assets. Creates FSRS-enabled collections, recovers missing record responses from Anki revlog, counts decks via scheduler and supports store copies. Shutdown pairs Anki backups with SQLite record snapshots and closes sessions/collections."
+      },
+      "title": "Store identity, Anki collection and backups",
+      "kind": "datastore",
+      "id": "project.study.stores"
+    },
+    "project.study.record": {
+      "metadata": {
+        "sourcePaths": "desktop/study/record.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {
+        "shape": "cylinder"
+      },
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/record.py",
+          "title": "desktop/study/record.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "SQLite WAL tables record writers/schema additions, content versions/media references, card changes, presentations, responses, undo, settings, parameter sets, exposures and lifecycle events. Corrections append undo records; a review view joins facts with any undo timestamp. Schema upgrades add tables and schema entries."
+      },
+      "title": "Append-oriented learning record",
+      "kind": "datastore",
+      "id": "project.study.record"
+    },
+    "project.study.sync": {
+      "metadata": {
+        "sourcePaths": "desktop/study/sync.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/sync.py",
+          "title": "desktop/study/sync.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Checks saved source and renderer identities, retains content-addressed media/assets, detects duplicate card owners and maps card-id to Anki note GUID/CardId. Updates/moves/restores notes while recording content/tag/deck changes. Removed cards are suspended/moved to Removed, with history retained."
+      },
+      "title": "Stable card synchronization",
+      "kind": "subsystem",
+      "id": "project.study.sync"
+    },
+    "project.study.sessions": {
+      "metadata": {
+        "sourcePaths": "desktop/study/session.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/session.py",
+          "title": "desktop/study/session.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Uses Anki queued cards/state offers; records shown content, scheduler state/intervals/settings before presentation. Grade requests recheck session/presentation/content/current card and reject repeats/stale content, then call Anki and append revlog-linked response facts. Undo delegates to Anki and appends a correction; end/exposure calls add lifecycle facts."
+      },
+      "title": "Scheduling, grading and observation",
+      "kind": "subsystem",
+      "id": "project.study.sessions"
+    },
+    "project.study.settings": {
+      "metadata": {
+        "sourcePaths": "desktop/study/settings.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/settings.py",
+          "title": "desktop/study/settings.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/SQLite",
+      "description": {
+        "txt": "Updates the shared Anki preset and records changed settings. Fit asks Anki to compute/evaluate candidate parameters against history; applying requires the current pending candidate and records both parameter set and setting change. Invalidates undo/fit state after relevant changes."
+      },
+      "title": "Preset and FSRS fit operations",
+      "kind": "subsystem",
+      "id": "project.study.settings"
+    },
+    "project.maintenance.corpus": {
+      "metadata": {
+        "sourcePaths": [
+          "scripts/check-decks.py",
+          "scripts/check-citations.py",
+          "scripts/lint-prose-citations.py",
+          "scripts/apkg_diff.py",
+          "scripts/apkg_to_decks.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-decks.py",
+          "title": "scripts/check-decks.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-citations.py",
+          "title": "scripts/check-citations.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/lint-prose-citations.py",
+          "title": "scripts/lint-prose-citations.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Pandoc/pair-filter checks validate deck structure, math/image references; citation checker queries live local Zotero keys/attachments; prose checker produces candidate lines. APKG diff/reconciliation scripts read SQLite packages and convert legacy HTML/list cards into authored Markdown."
+      },
+      "title": "Deck validation and migration",
+      "kind": "subsystem",
+      "id": "project.maintenance.corpus"
+    },
+    "project.maintenance.install": {
+      "metadata": {
+        "sourcePaths": [
+          "justfile",
+          "desktop/scripts/prepare-diagrams.py",
+          "desktop/linux/install.py",
+          "desktop/package.json"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/justfile",
+          "title": "justfile"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/scripts/prepare-diagrams.py",
+          "title": "desktop/scripts/prepare-diagrams.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/linux/install.py",
+          "title": "desktop/linux/install.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Just recipes prepare sibling parser/editor/Quiver/Pandoc renderer sources, frontend/native build and installed Python runtime. prepare-diagrams stages shared filters/styles and matching Quiver TeX package; Linux installer publishes resources, immutable assets, launcher and desktop entry into user paths."
+      },
+      "title": "Dependency staging and Linux release",
+      "kind": "subsystem",
+      "id": "project.maintenance.install"
+    },
+    "project.maintenance.tests": {
+      "metadata": {
+        "sourcePaths": [
+          "desktop/tests/evidence.py",
+          "desktop/tests/study-preservation.py",
+          "desktop/tests/boundaries.py",
+          "desktop/tests/paired-cards.test.ts",
+          "desktop/.importlinter"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/tests/evidence.py",
+          "title": "desktop/tests/evidence.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/tests/study-preservation.py",
+          "title": "desktop/tests/study-preservation.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/tests/boundaries.py",
+          "title": "desktop/tests/boundaries.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React/Tauri/tooling",
+      "description": {
+        "txt": "Python native/browser/workbench harnesses and TS tests cover transport, organization, source roundtrips, cache behavior, diagram runtime and Study preservation/timing/sync/settings. Evidence utilities generate timestamped logs/profiles/screenshots under test-history; import-linter enforces the core/analysis boundaries."
+      },
+      "title": "Application verification and evidence tooling",
+      "kind": "subsystem",
+      "id": "project.maintenance.tests"
+    },
+    "project.maintenance.agent_tools": {
+      "metadata": {
+        "sourcePaths": [
+          ".specify/scripts/bash/common.sh",
+          ".specify/scripts/bash/setup-plan.sh"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/.specify/scripts/bash/common.sh",
+          "title": ".specify/scripts/bash/common.sh"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/.specify/scripts/bash/setup-plan.sh",
+          "title": ".specify/scripts/bash/setup-plan.sh"
+        }
+      ],
+      "tags": [
+        "build",
+        "upstream"
+      ],
+      "technology": "Shell/JSON/YAML",
+      "description": {
+        "txt": "Spec Kit shell commands resolve project/feature state, prerequisites and templates and create feature/plan/task files. Integration manifests register those commands. This checked-in tooling is separate from application behavior; planning prose was not used as architecture evidence."
+      },
+      "title": "Tracked workflow tooling",
+      "kind": "subsystem",
+      "id": "project.maintenance.agent_tools"
+    },
+    "project.maintenance.lifecycle_model": {
+      "metadata": {
+        "sourcePaths": [
+          "specs/001-in-app-review/machines/StudyLifecycle.tla",
+          "specs/001-in-app-review/machines/StudyLifecycle.cfg"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/specs/001-in-app-review/machines/StudyLifecycle.tla",
+          "title": "specs/001-in-app-review/machines/StudyLifecycle.tla"
+        },
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/specs/001-in-app-review/machines/StudyLifecycle.cfg",
+          "title": "specs/001-in-app-review/machines/StudyLifecycle.cfg"
+        }
+      ],
+      "tags": [
+        "test",
+        "owned"
+      ],
+      "technology": "TLA+/TLC",
+      "description": {
+        "txt": "TLA+ transition specification and TLC configuration model Study lifecycle states and invariants; the justfile machine recipe invokes model checking as a verification gate. This is verification source, not runtime scheduling implementation."
+      },
+      "title": "Executable lifecycle model",
+      "kind": "subsystem",
+      "id": "project.maintenance.lifecycle_model"
+    }
+  },
+  "relations": {
+    "1906pm0": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+          "title": "desktop/src/App.tsx:parsed, editCard, moveCards"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/App.tsx:parsed, editCard, moveCards"
+      },
+      "source": {
+        "model": "project.ui.workspace"
+      },
+      "target": {
+        "model": "project.ui.cards"
+      },
+      "id": "1906pm0",
+      "title": "parses/mutates selected card source"
+    },
+    "s6xgqs": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+          "title": "desktop/src/App.tsx"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "desktop/src/App.tsx",
+          "desktop/src/search.ts"
+        ]
+      },
+      "source": {
+        "model": "project.ui.workspace"
+      },
+      "target": {
+        "model": "project.ui.discovery"
+      },
+      "id": "s6xgqs",
+      "title": "feeds saved-source revisions and coverage"
+    },
+    "9relbu": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+          "title": "desktop/src/App.tsx:organize, mergeDecks"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/App.tsx:organize, mergeDecks"
+      },
+      "source": {
+        "model": "project.ui.workspace"
+      },
+      "target": {
+        "model": "project.ui.organization"
+      },
+      "id": "9relbu",
+      "title": "publishes drag/drop/rename/merge actions"
+    },
+    "11w6n90": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/editor.tsx",
+          "title": "desktop/src/editor.tsx"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/editor.tsx"
+      },
+      "source": {
+        "model": "project.ui.editor"
+      },
+      "target": {
+        "model": "project.ui.math"
+      },
+      "id": "11w6n90",
+      "title": "renders equations with configured MathJax runtime"
+    },
+    "16qd8pm": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/editor.tsx",
+          "title": "desktop/src/editor.tsx"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/editor.tsx"
+      },
+      "source": {
+        "model": "project.ui.editor"
+      },
+      "target": {
+        "model": "project.ui.diagrams"
+      },
+      "id": "16qd8pm",
+      "title": "opens diagram target/preview controls"
+    },
+    "ezee80": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/cards.ts",
+          "title": "desktop/src/cards.ts"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/cards.ts"
+      },
+      "source": {
+        "model": "project.ui.cards"
+      },
+      "target": {
+        "model": "editors"
+      },
+      "id": "ezee80",
+      "title": "parses Pandoc Div attributes and source ranges"
+    },
+    "44o0hx": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/editor.tsx",
+          "title": "desktop/src/editor.tsx"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/editor.tsx"
+      },
+      "source": {
+        "model": "project.ui.editor"
+      },
+      "target": {
+        "model": "editors"
+      },
+      "id": "44o0hx",
+      "title": "uses packaged Pandoc CodeMirror extensions"
+    },
+    "1c2jz7": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/quiver.tsx",
+          "title": "desktop/src/quiver.tsx"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "desktop/src/quiver.tsx",
+          "desktop/public/quiver/convert.mjs"
+        ]
+      },
+      "source": {
+        "model": "project.ui.diagrams"
+      },
+      "target": {
+        "model": "editors"
+      },
+      "id": "1c2jz7",
+      "title": "embeds Quiver and converts legacy encoded URLs"
+    },
+    "nxxwy9": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+          "title": "desktop/src/App.tsx"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/App.tsx"
+      },
+      "source": {
+        "model": "project.ui.workspace"
+      },
+      "target": {
+        "model": "project.transport.contract"
+      },
+      "id": "nxxwy9",
+      "title": "requests source discovery, save, checks and compile"
+    },
+    "evxygq": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/study.ts",
+          "title": "desktop/src/study.ts"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "desktop/src/study.ts",
+          "desktop/src/study-screen.tsx"
+        ]
+      },
+      "source": {
+        "model": "project.ui.study"
+      },
+      "target": {
+        "model": "project.transport.contract"
+      },
+      "id": "evxygq",
+      "title": "sends saved-card sync, session and timing messages"
+    },
+    "1t52jrn": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/statistics.tsx",
+          "title": "desktop/src/statistics.tsx"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/statistics.tsx"
+      },
+      "source": {
+        "model": "project.ui.statistics"
+      },
+      "target": {
+        "model": "project.transport.contract"
+      },
+      "id": "1t52jrn",
+      "title": "requests analysis list/table"
+    },
+    "bie0ix": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts",
+          "title": "desktop/src/bridge.ts:request"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/bridge.ts:request"
+      },
+      "source": {
+        "model": "project.transport.contract"
+      },
+      "target": {
+        "model": "project.transport.native"
+      },
+      "id": "bie0ix",
+      "title": "invokes the request command in packaged app"
+    },
+    "7ulvg4": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts",
+          "title": "desktop/src/bridge.ts:request, watchWorkspace"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/bridge.ts:request, watchWorkspace"
+      },
+      "source": {
+        "model": "project.transport.contract"
+      },
+      "target": {
+        "model": "project.transport.development"
+      },
+      "id": "7ulvg4",
+      "title": "POSTs dev request and subscribes HMR watches"
+    },
+    "q21dtz": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+          "title": "desktop/src-tauri/src/lib.rs:request"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src-tauri/src/lib.rs:request"
+      },
+      "source": {
+        "model": "project.transport.native"
+      },
+      "target": {
+        "model": "project.backend.files"
+      },
+      "id": "q21dtz",
+      "title": "spawns one-request installed Python child"
+    },
+    "1qs9ie7": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts",
+          "title": "desktop/vite.config.ts:workbenchBackend"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/vite.config.ts:workbenchBackend"
+      },
+      "source": {
+        "model": "project.transport.development"
+      },
+      "target": {
+        "model": "project.backend.files"
+      },
+      "id": "1qs9ie7",
+      "title": "dispatches equivalent one-request child"
+    },
+    "19a1qs2": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+          "title": "desktop/src-tauri/src/lib.rs:StudyHost"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src-tauri/src/lib.rs:StudyHost"
+      },
+      "source": {
+        "model": "project.transport.native"
+      },
+      "target": {
+        "model": "project.study.host"
+      },
+      "id": "19a1qs2",
+      "title": "serializes JSON lines through persistent child"
+    },
+    "wops0z": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts",
+          "title": "desktop/vite.config.ts"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/vite.config.ts"
+      },
+      "source": {
+        "model": "project.transport.development"
+      },
+      "target": {
+        "model": "project.study.host"
+      },
+      "id": "wops0z",
+      "title": "retains dev Study child and closes stdin on server stop"
+    },
+    "8ngwd2": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:deck_path, publish_changes"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/backend.py:deck_path, publish_changes"
+      },
+      "source": {
+        "model": "project.backend.files"
+      },
+      "target": {
+        "model": "workspace_files"
+      },
+      "id": "8ngwd2",
+      "title": "validates paths, reads decks and publishes staged edits"
+    },
+    "1qhfuqr": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:dispatch"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/backend.py:dispatch"
+      },
+      "source": {
+        "model": "project.backend.files"
+      },
+      "target": {
+        "model": "project.backend.cache"
+      },
+      "id": "1qhfuqr",
+      "title": "loads/stores revision-keyed derived results"
+    },
+    "15okyy9": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:generate"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/backend.py:generate"
+      },
+      "source": {
+        "model": "project.backend.packages"
+      },
+      "target": {
+        "model": "project.backend.assets"
+      },
+      "id": "15okyy9",
+      "title": "selects verified immutable renderer inputs"
+    },
+    "10awd4n": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:render, render_diagrams"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/backend.py:render, render_diagrams"
+      },
+      "source": {
+        "model": "project.backend.packages"
+      },
+      "target": {
+        "model": "project.backend.diagrams"
+      },
+      "id": "10awd4n",
+      "title": "replaces temporary raw diagrams with rendered SVG"
+    },
+    "jzu6ex": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:render, generate"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "desktop/backend.py:render, generate",
+          "desktop/paired-cards.lua"
+        ]
+      },
+      "source": {
+        "model": "project.backend.packages"
+      },
+      "target": {
+        "model": "conversion"
+      },
+      "id": "jzu6ex",
+      "title": "runs Pandoc pair/Ankdown filters and package CLI"
+    },
+    "1c8qcc9": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:render_tikzcd_svg"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/backend.py:render_tikzcd_svg"
+      },
+      "source": {
+        "model": "project.backend.diagrams"
+      },
+      "target": {
+        "model": "conversion"
+      },
+      "id": "1c8qcc9",
+      "title": "invokes installed shared TikZ-cd Lua filter"
+    },
+    "10sa9og": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:generate"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/backend.py:generate"
+      },
+      "source": {
+        "model": "project.backend.packages"
+      },
+      "target": {
+        "model": "workspace_files"
+      },
+      "id": "10sa9og",
+      "title": "publishes complete apkg under workspace/apkg"
+    },
+    "16d5pju": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:generate, sync"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/backend.py:generate, sync"
+      },
+      "source": {
+        "model": "project.backend.packages"
+      },
+      "target": {
+        "model": "project.backend.cache"
+      },
+      "id": "16d5pju",
+      "title": "records exact input/output fingerprints and built source"
+    },
+    "15skina": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/quiver.tsx",
+          "title": "desktop/src/quiver.tsx"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "desktop/src/quiver.tsx",
+          "desktop/src/App.tsx:compileDiagrams"
+        ]
+      },
+      "source": {
+        "model": "project.ui.diagrams"
+      },
+      "target": {
+        "model": "project.backend.diagrams"
+      },
+      "id": "15skina",
+      "title": "cache-only preview plus separate compile job"
+    },
+    "dwmshi": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/math.ts",
+          "title": "desktop/src/math.ts:loadMathJax"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/src/math.ts:loadMathJax"
+      },
+      "source": {
+        "model": "project.ui.math"
+      },
+      "target": {
+        "model": "project.backend.assets"
+      },
+      "id": "dwmshi",
+      "title": "loads macro/script/renderer identity"
+    },
+    "1f68h0w": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+          "title": "desktop/study/host.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/host.py"
+      },
+      "source": {
+        "model": "project.study.host"
+      },
+      "target": {
+        "model": "project.study.stores"
+      },
+      "id": "1f68h0w",
+      "title": "opens or attaches workspace store identity"
+    },
+    "1uhaxj0": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+          "title": "desktop/study/host.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/host.py"
+      },
+      "source": {
+        "model": "project.study.host"
+      },
+      "target": {
+        "model": "project.study.sync"
+      },
+      "id": "1uhaxj0",
+      "title": "synchronizes saved card content"
+    },
+    "1ib64dz": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+          "title": "desktop/study/host.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/host.py"
+      },
+      "source": {
+        "model": "project.study.host"
+      },
+      "target": {
+        "model": "project.study.sessions"
+      },
+      "id": "1ib64dz",
+      "title": "dispatches queue/answer/undo/exposure lifecycle"
+    },
+    "jjsvng": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+          "title": "desktop/study/host.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/host.py"
+      },
+      "source": {
+        "model": "project.study.host"
+      },
+      "target": {
+        "model": "project.study.settings"
+      },
+      "id": "jjsvng",
+      "title": "dispatches preset fitting/application"
+    },
+    "r69gib": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/sync.py",
+          "title": "desktop/study/sync.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/sync.py"
+      },
+      "source": {
+        "model": "project.study.sync"
+      },
+      "target": {
+        "model": "project.study.stores"
+      },
+      "id": "r69gib",
+      "title": "updates stable Anki notes and deck state"
+    },
+    "7495el": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/sync.py",
+          "title": "desktop/study/sync.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/sync.py"
+      },
+      "source": {
+        "model": "project.study.sync"
+      },
+      "target": {
+        "model": "project.study.record"
+      },
+      "id": "7495el",
+      "title": "retains content/media and appends card changes"
+    },
+    "6t6pxo": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/session.py",
+          "title": "desktop/study/session.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/session.py"
+      },
+      "source": {
+        "model": "project.study.sessions"
+      },
+      "target": {
+        "model": "anki"
+      },
+      "id": "6t6pxo",
+      "title": "obtains queued states and answers/undo"
+    },
+    "1iphptk": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/session.py",
+          "title": "desktop/study/session.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/session.py"
+      },
+      "source": {
+        "model": "project.study.sessions"
+      },
+      "target": {
+        "model": "project.study.record"
+      },
+      "id": "1iphptk",
+      "title": "appends presentation/response/undo/timing facts"
+    },
+    "19chy9u": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/store.py",
+          "title": "desktop/study/store.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/store.py"
+      },
+      "source": {
+        "model": "project.study.stores"
+      },
+      "target": {
+        "model": "anki"
+      },
+      "id": "19chy9u",
+      "title": "creates/opens collection and manages backups"
+    },
+    "1jq4vbv": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/store.py",
+          "title": "desktop/study/store.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/store.py"
+      },
+      "source": {
+        "model": "project.study.stores"
+      },
+      "target": {
+        "model": "project.study.record"
+      },
+      "id": "1jq4vbv",
+      "title": "recovers revlog gaps and snapshots with backups"
+    },
+    "nfrcrt": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/settings.py",
+          "title": "desktop/study/settings.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/settings.py"
+      },
+      "source": {
+        "model": "project.study.settings"
+      },
+      "target": {
+        "model": "anki"
+      },
+      "id": "nfrcrt",
+      "title": "computes/evaluates FSRS and updates preset"
+    },
+    "kvdks4": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/settings.py",
+          "title": "desktop/study/settings.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/settings.py"
+      },
+      "source": {
+        "model": "project.study.settings"
+      },
+      "target": {
+        "model": "project.study.record"
+      },
+      "id": "kvdks4",
+      "title": "records settings and parameter sets"
+    },
+    "1x9qdkf": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/__init__.py",
+          "title": "desktop/analysis/__init__.py:run"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/analysis/__init__.py:run"
+      },
+      "source": {
+        "model": "project.analyses"
+      },
+      "target": {
+        "model": "project.study.record"
+      },
+      "id": "1x9qdkf",
+      "title": "reads record through mode=ro transaction"
+    },
+    "16qst9b": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:dispatch"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/backend.py:dispatch"
+      },
+      "source": {
+        "model": "project.backend.files"
+      },
+      "target": {
+        "model": "project.analyses"
+      },
+      "id": "16qst9b",
+      "title": "dispatches independent analysis requests"
+    },
+    "1e13gyy": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+          "title": "desktop/study/host.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/study/host.py"
+      },
+      "source": {
+        "model": "project.study.host"
+      },
+      "target": {
+        "model": "project.diagnostics"
+      },
+      "id": "1e13gyy",
+      "title": "records operation timing/profiles and shutdown"
+    },
+    "unm0ez": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+          "title": "desktop/backend.py:main"
+        }
+      ],
+      "metadata": {
+        "evidence": "desktop/backend.py:main"
+      },
+      "source": {
+        "model": "project.backend.files"
+      },
+      "target": {
+        "model": "project.diagnostics"
+      },
+      "id": "unm0ez",
+      "title": "wraps request operation"
+    },
+    "1qcz8gu": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-decks.py",
+          "title": "scripts/check-decks.py"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "scripts/check-decks.py",
+          "scripts/apkg_to_decks.py"
+        ]
+      },
+      "source": {
+        "model": "project.maintenance.corpus"
+      },
+      "target": {
+        "model": "workspace_files"
+      },
+      "id": "1qcz8gu",
+      "title": "validates or reconciles authored decks"
+    },
+    "q20psi": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-citations.py",
+          "title": "scripts/check-citations.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "scripts/check-citations.py"
+      },
+      "source": {
+        "model": "project.maintenance.corpus"
+      },
+      "target": {
+        "model": "local_zotero"
+      },
+      "id": "q20psi",
+      "title": "checks cited keys and attachments"
+    },
+    "120vzk9": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/scripts/prepare-diagrams.py",
+          "title": "desktop/scripts/prepare-diagrams.py"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "desktop/scripts/prepare-diagrams.py",
+          "desktop/backend.py:prepare"
+        ]
+      },
+      "source": {
+        "model": "project.maintenance.install"
+      },
+      "target": {
+        "model": "conversion"
+      },
+      "id": "120vzk9",
+      "title": "stages shared renderer/macros and interpreter"
+    },
+    "aig9os": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/tests/study-core.py",
+          "title": "desktop/tests/study-core.py"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "desktop/tests/study-core.py",
+          "desktop/tests/study-preservation.py"
+        ]
+      },
+      "source": {
+        "model": "project.maintenance.tests"
+      },
+      "target": {
+        "model": "project.study.host"
+      },
+      "id": "aig9os",
+      "title": "exercises lifecycle and preservation through typed requests"
+    }
+  },
+  "globals": {
+    "predicates": {},
+    "dynamicPredicates": {},
+    "styles": {}
+  },
+  "views": {
+    "index": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Repository and external boundaries",
+      "id": "index",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "6bmks2",
+          "parent": null,
+          "source": "project",
+          "target": "anki",
+          "label": "[...]",
+          "relations": [
+            "6t6pxo",
+            "19chy9u",
+            "nfrcrt"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1em0qnb",
+          "parent": null,
+          "source": "project",
+          "target": "conversion",
+          "label": "[...]",
+          "relations": [
+            "jzu6ex",
+            "1c8qcc9",
+            "120vzk9"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1ues1gt",
+          "parent": null,
+          "source": "project",
+          "target": "editors",
+          "label": "[...]",
+          "relations": [
+            "ezee80",
+            "44o0hx",
+            "1c2jz7"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "46f2xc",
+          "parent": null,
+          "source": "project",
+          "target": "workspace_files",
+          "label": "[...]",
+          "relations": [
+            "8ngwd2",
+            "10sa9og",
+            "1qcz8gu"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "5hw2ic",
+          "parent": null,
+          "source": "project",
+          "target": "local_zotero",
+          "label": "checks cited keys and attachments",
+          "relations": [
+            "q20psi"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "6bmks2",
+            "1em0qnb",
+            "1ues1gt",
+            "46f2xc",
+            "5hw2ic"
+          ],
+          "title": "Math Flashcards",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "A Markdown card collection and local desktop workbench. React edits paired front/back Pandoc Divs, checks and organizes decks, previews mathematics/diagrams and generates Anki packages. A persistent Python Study host maintains an Anki scheduling collection and a separate permanent learning record; independent analyses read that record."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/main.tsx",
+              "desktop/src/App.tsx",
+              "desktop/src-tauri/src/lib.rs",
+              "desktop/backend.py",
+              "desktop/study/host.py"
+            ],
+            "ownership": "Repository-maintained desktop application, Study core, analyses, adapters, corpus maintenance scripts and tests. Anki supplies scheduling/FSRS and collection APIs; Pandoc/Ankdown supply conversion/package generation; MathJax, the sibling Pandoc editor/parser, Quiver and pandoc-config supply rendering/editor dependencies. Authored decks and recorded test-history artifacts are data, separately classified. External installed assets and sibling packages are not presented as tracked implementation.",
+            "sourceRevision": "18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/main.tsx",
+              "title": "desktop/src/main.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+              "title": "desktop/src/App.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+              "title": "desktop/src-tauri/src/lib.rs"
+            }
+          ],
+          "technology": "React/TypeScript/Mantine/CodeMirror; Tauri/Rust; Python/Pydantic/SQLite; Pandoc/Lua; Anki",
+          "kind": "repository",
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "anki",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "6bmks2"
+          ],
+          "outEdges": [],
+          "title": "Anki library and FSRS",
+          "modelRef": "anki",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "External collection, scheduling state machine, review log, backups and parameter fitting."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Python API/Rust backend",
+          "kind": "library"
+        },
+        {
+          "id": "conversion",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1em0qnb"
+          ],
+          "outEdges": [],
+          "title": "Pandoc, Ankdown and TeX renderer",
+          "modelRef": "conversion",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "External Pandoc and Ankdown plus installed pandoc-config filter/styles/TeX programs perform document parsing, diagram compile and package export."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "CLI/Lua/Python/TeX",
+          "kind": "externalProcess"
+        },
+        {
+          "id": "editors",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1ues1gt"
+          ],
+          "outEdges": [],
+          "title": "Pandoc editor, Lezer, MathJax and Quiver",
+          "modelRef": "editors",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "External sibling/dependency packages provide Markdown parsing/editor extensions, TeX typesetting and diagram editing/import/export."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Browser libraries",
+          "kind": "library"
+        },
+        {
+          "id": "workspace_files",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "46f2xc"
+          ],
+          "outEdges": [],
+          "title": "Deck workspace",
+          "modelRef": "workspace_files",
+          "shape": "cylinder",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Authored Markdown front/back pairs, referenced media and generated apkg packages."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Filesystem",
+          "kind": "datastore"
+        },
+        {
+          "id": "local_zotero",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "5hw2ic"
+          ],
+          "outEdges": [],
+          "title": "Local Zotero",
+          "modelRef": "local_zotero",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Citation maintenance script reads local API item keys and PDF/DjVu attachment metadata."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Loopback HTTP",
+          "kind": "externalService"
+        }
+      ],
+      "hash": "iSfZej2pEP3YFB7Eu9bxDo7y8U5YZ1dD_OM0Z6vBKt4"
+    },
+    "subsystems": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "viewOf": "project",
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Major subsystems",
+      "id": "subsystems",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "dtfoz9",
+          "parent": null,
+          "source": "project.ui",
+          "target": "project.transport",
+          "label": "[...]",
+          "relations": [
+            "nxxwy9",
+            "evxygq",
+            "1t52jrn"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1xb5776",
+          "parent": null,
+          "source": "project.ui",
+          "target": "project.backend",
+          "label": "[...]",
+          "relations": [
+            "15skina",
+            "dwmshi"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1de72rx",
+          "parent": null,
+          "source": "project.transport",
+          "target": "project.backend",
+          "label": "[...]",
+          "relations": [
+            "q21dtz",
+            "1qs9ie7"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "gm0b2e",
+          "parent": null,
+          "source": "project.transport",
+          "target": "project.study",
+          "label": "[...]",
+          "relations": [
+            "19a1qs2",
+            "wops0z"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "e71x68",
+          "parent": null,
+          "source": "project.backend",
+          "target": "project.analyses",
+          "label": "dispatches independent analysis requests",
+          "relations": [
+            "16qst9b"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1iuf1nf",
+          "parent": null,
+          "source": "project.analyses",
+          "target": "project.study",
+          "label": "reads record through mode=ro transaction",
+          "relations": [
+            "1x9qdkf"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1xqx68q",
+          "parent": null,
+          "source": "project.backend",
+          "target": "project.diagnostics",
+          "label": "wraps request operation",
+          "relations": [
+            "unm0ez"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1r5wcpd",
+          "parent": null,
+          "source": "project.study",
+          "target": "project.diagnostics",
+          "label": "records operation timing/profiles and shutdown",
+          "relations": [
+            "1e13gyy"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1264n88",
+          "parent": null,
+          "source": "project.maintenance",
+          "target": "project.study",
+          "label": "exercises lifecycle and preservation through typed requests",
+          "relations": [
+            "aig9os"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project.ui",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "dtfoz9",
+            "1xb5776"
+          ],
+          "title": "Workbench presentation",
+          "modelRef": "project.ui",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "React workspace editing and Study interface."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/src/App.tsx",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+              "title": "desktop/src/App.tsx"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "application"
+        },
+        {
+          "id": "project.maintenance",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1264n88"
+          ],
+          "title": "Corpus and release tooling",
+          "modelRef": "project.maintenance",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Maintains source decks and installed desktop artifacts without participating in interactive scheduling."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "scripts/check-decks.py",
+              "desktop/linux/install.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/scripts/check-decks.py",
+              "title": "scripts/check-decks.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/linux/install.py",
+              "title": "desktop/linux/install.py"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.transport",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "dtfoz9"
+          ],
+          "outEdges": [
+            "1de72rx",
+            "gm0b2e"
+          ],
+          "title": "Native and development adapters",
+          "modelRef": "project.transport",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Typed JSON calls cross from UI to Python through Tauri subprocess orchestration or a local development server."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/bridge.ts",
+              "desktop/src-tauri/src/lib.rs",
+              "desktop/vite.config.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts",
+              "title": "desktop/src/bridge.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+              "title": "desktop/src-tauri/src/lib.rs"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts",
+              "title": "desktop/vite.config.ts"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.backend",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1xb5776",
+            "1de72rx"
+          ],
+          "outEdges": [
+            "e71x68",
+            "1xqx68q"
+          ],
+          "title": "Workspace backend",
+          "modelRef": "project.backend",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Python dispatcher handles filesystem, derived caches, package provenance, conversion and diagram work."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/backend.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+              "title": "desktop/backend.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "application"
+        },
+        {
+          "id": "project.analyses",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "e71x68"
+          ],
+          "outEdges": [
+            "1iuf1nf"
+          ],
+          "title": "Independent read-only analyses",
+          "modelRef": "project.analyses",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "pkgutil discovers catalog modules; Pydantic validates their metadata/table shape. A read-only SQLite URI limited to the Study record directory opens a consistent read transaction. Calibration groups scheduler retrievability and self-grades; recall-by-folder groups presentation/reveal/grade observations by folder/month."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/analysis/__init__.py",
+              "desktop/analysis/catalog/calibration.py",
+              "desktop/analysis/catalog/recall_by_folder.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/__init__.py",
+              "title": "desktop/analysis/__init__.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/catalog/calibration.py",
+              "title": "desktop/analysis/catalog/calibration.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/catalog/recall_by_folder.py",
+              "title": "desktop/analysis/catalog/recall_by_folder.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "library"
+        },
+        {
+          "id": "project.study",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "gm0b2e",
+            "1iuf1nf",
+            "1264n88"
+          ],
+          "outEdges": [
+            "1r5wcpd"
+          ],
+          "title": "Permanent Study core",
+          "modelRef": "project.study",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Single retained Python host owns collection scheduling and learning-data writes."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/host.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+              "title": "desktop/study/host.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "application"
+        },
+        {
+          "id": "project.diagnostics",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1xqx68q",
+            "1r5wcpd"
+          ],
+          "outEdges": [],
+          "title": "Operational diagnostics",
+          "modelRef": "project.diagnostics",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Backend/Study operations write source/runtime fingerprints, timed structured events and cProfile output to XDG state. These operational files are separate from permanent learning data."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/diagnostics.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/diagnostics.py",
+              "title": "desktop/diagnostics.py"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        }
+      ],
+      "hash": "1_F09MUQakq618bXxkvH7kLq2UTeaRNwfDzHMjgNiCQ"
+    },
+    "workbench": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Editing and conversion",
+      "id": "workbench",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "14i36a0",
+          "parent": "project.ui",
+          "source": "project.ui.workspace",
+          "target": "project.ui.cards",
+          "label": "parses/mutates selected card source",
+          "relations": [
+            "1906pm0"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "d95c4b",
+          "parent": "project.ui",
+          "source": "project.ui.editor",
+          "target": "project.ui.math",
+          "label": "renders equations with configured MathJax runtime",
+          "relations": [
+            "11w6n90"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1aaorl1",
+          "parent": "project.ui",
+          "source": "project.ui.workspace",
+          "target": "project.ui.discovery",
+          "label": "feeds saved-source revisions and coverage",
+          "relations": [
+            "s6xgqs"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "187zp78",
+          "parent": "project.ui",
+          "source": "project.ui.workspace",
+          "target": "project.ui.organization",
+          "label": "publishes drag/drop/rename/merge actions",
+          "relations": [
+            "9relbu"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1mk4f8t",
+          "parent": "project.ui",
+          "source": "project.ui.editor",
+          "target": "project.ui.diagrams",
+          "label": "opens diagram target/preview controls",
+          "relations": [
+            "16qd8pm"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "14yzlsi",
+          "parent": null,
+          "source": "project.ui.diagrams",
+          "target": "project.backend.diagrams",
+          "label": "cache-only preview plus separate compile job",
+          "relations": [
+            "15skina"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1xigffp",
+          "parent": "project.backend",
+          "source": "project.backend.packages",
+          "target": "project.backend.diagrams",
+          "label": "replaces temporary raw diagrams with rendered SVG",
+          "relations": [
+            "10awd4n"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "907c8j",
+          "parent": "project.backend",
+          "source": "project.backend.files",
+          "target": "project.backend.cache",
+          "label": "loads/stores revision-keyed derived results",
+          "relations": [
+            "1qhfuqr"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "xu24r3",
+          "parent": "project.backend",
+          "source": "project.backend.packages",
+          "target": "project.backend.cache",
+          "label": "records exact input/output fingerprints and built source",
+          "relations": [
+            "16d5pju"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project.ui",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.ui.workspace",
+            "project.ui.editor",
+            "project.ui.cards",
+            "project.ui.discovery",
+            "project.ui.organization",
+            "project.ui.math",
+            "project.ui.diagrams"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "14yzlsi"
+          ],
+          "title": "Workbench presentation",
+          "modelRef": "project.ui",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "React workspace editing and Study interface."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/src/App.tsx",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+              "title": "desktop/src/App.tsx"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "application",
+          "depth": 1
+        },
+        {
+          "id": "project.ui.workspace",
+          "parent": "project.ui",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "14i36a0",
+            "1aaorl1",
+            "187zp78"
+          ],
+          "title": "Workspace discovery and lifecycle",
+          "modelRef": "project.ui.workspace",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "App owns selected workspace/deck/card, generation tokens, saved/draft state, staged discovery and batches of eight reads/checks. Watches external changes, loads cached manifests before reconciliation, keeps per-source/package coverage and flushes edits before navigation/window close."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/App.tsx",
+              "desktop/src/bridge.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+              "title": "desktop/src/App.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts",
+              "title": "desktop/src/bridge.ts"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.ui.editor",
+          "parent": "project.ui",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "d95c4b",
+            "1mk4f8t"
+          ],
+          "title": "Card editor and media preview",
+          "modelRef": "project.ui.editor",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "CodeMirror/Pandoc editor extensions render Markdown and MathJax with side-specific state, distinguish emitted edits from external-value echoes, overlay scoped image widgets and separate diagram blocks from prose editing."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/editor.tsx",
+              "desktop/src/card-images.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/editor.tsx",
+              "title": "desktop/src/editor.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/card-images.ts",
+              "title": "desktop/src/card-images.ts"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.ui.cards",
+          "parent": "project.ui",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "14i36a0"
+          ],
+          "outEdges": [],
+          "title": "Source-preserving card model",
+          "modelRef": "project.ui.cards",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Lezer Pandoc parsing pairs top-level front/back Divs by card-id, validates one side of each kind and preserves exact source ranges. Mutations replace fields/attributes, create/remove/reorder pairs and transfer cards while rewriting relative media paths."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/src/cards.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/cards.ts",
+              "title": "desktop/src/cards.ts"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "library"
+        },
+        {
+          "id": "project.ui.discovery",
+          "parent": "project.ui",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "1aaorl1"
+          ],
+          "outEdges": [],
+          "title": "Search and problem checks",
+          "modelRef": "project.ui.discovery",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Idle-scheduled hooks parse saved sources, build source-revision/parser-keyed search summaries, check card structure/empty answers/duplicate IDs/TeX and store cache results. Problem drawer tracks coverage, failed checks and navigation to affected fields."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/search.ts",
+              "desktop/src/problems.ts",
+              "desktop/src/problem-drawer.tsx",
+              "desktop/src/background.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/search.ts",
+              "title": "desktop/src/search.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/problems.ts",
+              "title": "desktop/src/problems.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/problem-drawer.tsx",
+              "title": "desktop/src/problem-drawer.tsx"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.ui.organization",
+          "parent": "project.ui",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "187zp78"
+          ],
+          "outEdges": [],
+          "title": "Deck organization and package review",
+          "modelRef": "project.ui.organization",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Drag/drop cards/decks, folder tree forms, multiselection and keyboard actions feed expected-hash multi-file changes. Package review compares current cards with the source recorded at the previous successful build and queues generation."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/organize.tsx",
+              "desktop/src/review.tsx",
+              "desktop/src/packages.ts",
+              "desktop/src/App.tsx"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/organize.tsx",
+              "title": "desktop/src/organize.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/review.tsx",
+              "title": "desktop/src/review.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/packages.ts",
+              "title": "desktop/src/packages.ts"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.ui.math",
+          "parent": "project.ui",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "d95c4b"
+          ],
+          "outEdges": [],
+          "title": "MathJax assets and validation",
+          "modelRef": "project.ui.math",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Loads immutable installed macro/stmaryrd/renderer assets, configures MathJax packages, preloads dynamic font data and exposes TeX conversion/error capture. AST-aware equation extraction excludes unrelated code."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/src/math.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/math.ts",
+              "title": "desktop/src/math.ts"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.ui.diagrams",
+          "parent": "project.ui",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "1mk4f8t"
+          ],
+          "outEdges": [
+            "14yzlsi"
+          ],
+          "title": "Diagram previews and editor protocol",
+          "modelRef": "project.ui.diagrams",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "AST-bounded TikZ-cd targets and legacy Quiver URLs are recognized separately. Preview reads compiled SVG/cache only; explicit background jobs populate the shared map. Embedded Quiver sessions exchange validated messages with source/origin/request identity checks and replace the original source span only if still current."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/diagrams.ts",
+              "desktop/src/quiver.tsx",
+              "desktop/public/quiver/convert.mjs"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/diagrams.ts",
+              "title": "desktop/src/diagrams.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/quiver.tsx",
+              "title": "desktop/src/quiver.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/public/quiver/convert.mjs",
+              "title": "desktop/public/quiver/convert.mjs"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.backend",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.backend.packages",
+            "project.backend.files",
+            "project.backend.diagrams",
+            "project.backend.cache"
+          ],
+          "inEdges": [
+            "14yzlsi"
+          ],
+          "outEdges": [],
+          "title": "Workspace backend",
+          "modelRef": "project.backend",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Python dispatcher handles filesystem, derived caches, package provenance, conversion and diagram work."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/backend.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+              "title": "desktop/backend.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "application",
+          "depth": 1
+        },
+        {
+          "id": "project.backend.packages",
+          "parent": "project.backend",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1xigffp",
+            "xu24r3"
+          ],
+          "title": "Pandoc pairing and Anki package generation",
+          "modelRef": "project.backend.packages",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Paired-cards Lua validates Div structure/citations and converts pairs to Ankdown input. Backend renders in scratch, resolves media, invokes ankdown.cli compile with pinned renderer assets and replaces the completed package before saving a build record. Sync status compares current source/media/exporter/assets/package bytes."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/backend.py",
+              "desktop/paired-cards.lua"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+              "title": "desktop/backend.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/paired-cards.lua",
+              "title": "desktop/paired-cards.lua"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.backend.files",
+          "parent": "project.backend",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "907c8j"
+          ],
+          "title": "Workspace discovery and publication",
+          "modelRef": "project.backend.files",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Resolves deck paths under the workspace and outside apkg, returns manifest/source batches, validates through Pandoc and publishes expected-hash changes. Organization stages fsynced replacements/backups, rechecks all hashes, trashes deleted decks and restores already-published paths on an OS failure."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/backend.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+              "title": "desktop/backend.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.backend.diagrams",
+          "parent": "project.backend",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "14yzlsi",
+            "1xigffp"
+          ],
+          "outEdges": [],
+          "title": "Shared TikZ compilation job",
+          "modelRef": "project.backend.diagrams",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Walks Pandoc AST RawBlocks for TikZ-cd, calls the staged pandoc-config filter with styles/template/cache environment and validates SVG. Cache-only preview returns missing rather than compiling; workspace compile jobs collect individual failures and generated SVGs. Package rendering substitutes diagram SVG in temporary input only."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/backend.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+              "title": "desktop/backend.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.backend.cache",
+          "parent": "project.backend",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "907c8j",
+            "xu24r3"
+          ],
+          "outEdges": [],
+          "title": "Derived caches and build provenance",
+          "modelRef": "project.backend.cache",
+          "shape": "cylinder",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "XDG cache builds.sqlite3 stores source/dependency/package hashes and previous built source. derived.sqlite3 separately stores manifests, search summaries, problem checks and package checks keyed by producer/source/assets; FileLock protects updates and rebuild discards derived files."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/backend.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+              "title": "desktop/backend.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "datastore"
+        }
+      ],
+      "hash": "BIguvGJfFjLcyK9BeYL4-Qo6bIOnQiX5vv8fIUEcfko"
+    },
+    "study_flow": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Study state and permanent record",
+      "id": "study_flow",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1y18jq",
+          "parent": "project.study",
+          "source": "project.study.host",
+          "target": "project.study.stores",
+          "label": "opens or attaches workspace store identity",
+          "relations": [
+            "1f68h0w"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "r2j4el",
+          "parent": "project.study",
+          "source": "project.study.host",
+          "target": "project.study.sync",
+          "label": "synchronizes saved card content",
+          "relations": [
+            "1uhaxj0"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1viaqht",
+          "parent": "project.study",
+          "source": "project.study.sync",
+          "target": "project.study.stores",
+          "label": "updates stable Anki notes and deck state",
+          "relations": [
+            "r69gib"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1uel6o7",
+          "parent": "project.study",
+          "source": "project.study.host",
+          "target": "project.study.sessions",
+          "label": "dispatches queue/answer/undo/exposure lifecycle",
+          "relations": [
+            "1ib64dz"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1oskikv",
+          "parent": "project.study",
+          "source": "project.study.host",
+          "target": "project.study.settings",
+          "label": "dispatches preset fitting/application",
+          "relations": [
+            "jjsvng"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "2bkxe3",
+          "parent": "project.study",
+          "source": "project.study.stores",
+          "target": "project.study.record",
+          "label": "recovers revlog gaps and snapshots with backups",
+          "relations": [
+            "1jq4vbv"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1v8khpc",
+          "parent": "project.study",
+          "source": "project.study.sync",
+          "target": "project.study.record",
+          "label": "retains content/media and appends card changes",
+          "relations": [
+            "7495el"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "11fj2i2",
+          "parent": "project.study",
+          "source": "project.study.sessions",
+          "target": "project.study.record",
+          "label": "appends presentation/response/undo/timing facts",
+          "relations": [
+            "1iphptk"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1f5ptnm",
+          "parent": "project.study",
+          "source": "project.study.settings",
+          "target": "project.study.record",
+          "label": "records settings and parameter sets",
+          "relations": [
+            "kvdks4"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1b2frdd",
+          "parent": null,
+          "source": "project.study.stores",
+          "target": "anki",
+          "label": "creates/opens collection and manages backups",
+          "relations": [
+            "19chy9u"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "17bvcj4",
+          "parent": null,
+          "source": "project.study.sessions",
+          "target": "anki",
+          "label": "obtains queued states and answers/undo",
+          "relations": [
+            "6t6pxo"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "a8k4e0",
+          "parent": null,
+          "source": "project.study.settings",
+          "target": "anki",
+          "label": "computes/evaluates FSRS and updates preset",
+          "relations": [
+            "nfrcrt"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "k95p4o",
+          "parent": "project",
+          "source": "project.analyses",
+          "target": "project.study.record",
+          "label": "reads record through mode=ro transaction",
+          "relations": [
+            "1x9qdkf"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.ui.study",
+            "project.analyses",
+            "project.study",
+            "project.ui.statistics"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "1b2frdd",
+            "17bvcj4",
+            "a8k4e0"
+          ],
+          "title": "Math Flashcards",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "A Markdown card collection and local desktop workbench. React edits paired front/back Pandoc Divs, checks and organizes decks, previews mathematics/diagrams and generates Anki packages. A persistent Python Study host maintains an Anki scheduling collection and a separate permanent learning record; independent analyses read that record."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/main.tsx",
+              "desktop/src/App.tsx",
+              "desktop/src-tauri/src/lib.rs",
+              "desktop/backend.py",
+              "desktop/study/host.py"
+            ],
+            "ownership": "Repository-maintained desktop application, Study core, analyses, adapters, corpus maintenance scripts and tests. Anki supplies scheduling/FSRS and collection APIs; Pandoc/Ankdown supply conversion/package generation; MathJax, the sibling Pandoc editor/parser, Quiver and pandoc-config supply rendering/editor dependencies. Authored decks and recorded test-history artifacts are data, separately classified. External installed assets and sibling packages are not presented as tracked implementation.",
+            "sourceRevision": "18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/main.tsx",
+              "title": "desktop/src/main.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+              "title": "desktop/src/App.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+              "title": "desktop/src-tauri/src/lib.rs"
+            }
+          ],
+          "technology": "React/TypeScript/Mantine/CodeMirror; Tauri/Rust; Python/Pydantic/SQLite; Pandoc/Lua; Anki",
+          "kind": "repository",
+          "depth": 2,
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "project.ui.study",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Study interface and synchronization state",
+          "modelRef": "project.ui.study",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Converts saved Markdown and YAML metadata into stable card identities, raw front/back source and resolved media references. Manages attachment/sync readiness, queue navigation, reveal/grade/focus timers, editing interruptions, undo, settings/fit/copy controls and errors. Presentation-end and editor-view exposure are recorded independently of grades."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/study.ts",
+              "desktop/src/study-screen.tsx",
+              "desktop/src/App.tsx"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/study.ts",
+              "title": "desktop/src/study.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/study-screen.tsx",
+              "title": "desktop/src/study-screen.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+              "title": "desktop/src/App.tsx"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.analyses",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "k95p4o"
+          ],
+          "title": "Independent read-only analyses",
+          "modelRef": "project.analyses",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "pkgutil discovers catalog modules; Pydantic validates their metadata/table shape. A read-only SQLite URI limited to the Study record directory opens a consistent read transaction. Calibration groups scheduler retrievability and self-grades; recall-by-folder groups presentation/reveal/grade observations by folder/month."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/analysis/__init__.py",
+              "desktop/analysis/catalog/calibration.py",
+              "desktop/analysis/catalog/recall_by_folder.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/__init__.py",
+              "title": "desktop/analysis/__init__.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/catalog/calibration.py",
+              "title": "desktop/analysis/catalog/calibration.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/analysis/catalog/recall_by_folder.py",
+              "title": "desktop/analysis/catalog/recall_by_folder.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "library"
+        },
+        {
+          "id": "project.study",
+          "parent": "project",
+          "level": 1,
+          "children": [
+            "project.study.host",
+            "project.study.sync",
+            "project.study.sessions",
+            "project.study.settings",
+            "project.study.stores",
+            "project.study.record"
+          ],
+          "inEdges": [
+            "k95p4o"
+          ],
+          "outEdges": [
+            "1b2frdd",
+            "17bvcj4",
+            "a8k4e0"
+          ],
+          "title": "Permanent Study core",
+          "modelRef": "project.study",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Single retained Python host owns collection scheduling and learning-data writes."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/host.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+              "title": "desktop/study/host.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "application",
+          "depth": 1
+        },
+        {
+          "id": "project.study.host",
+          "parent": "project.study",
+          "level": 2,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1y18jq",
+            "r2j4el",
+            "1uel6o7",
+            "1oskikv"
+          ],
+          "title": "Line-oriented Study dispatcher",
+          "modelRef": "project.study.host",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Validates each JSON line, resolves the workspace, opens/attaches stores and dispatches sync, session, settings, fitting, copy and observation operations. Structured StudyFailure values are returned; finally closes every store."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/host.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+              "title": "desktop/study/host.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.study.sync",
+          "parent": "project.study",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "r2j4el"
+          ],
+          "outEdges": [
+            "1viaqht",
+            "1v8khpc"
+          ],
+          "title": "Stable card synchronization",
+          "modelRef": "project.study.sync",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Checks saved source and renderer identities, retains content-addressed media/assets, detects duplicate card owners and maps card-id to Anki note GUID/CardId. Updates/moves/restores notes while recording content/tag/deck changes. Removed cards are suspended/moved to Removed, with history retained."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/sync.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/sync.py",
+              "title": "desktop/study/sync.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.study.sessions",
+          "parent": "project.study",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "1uel6o7"
+          ],
+          "outEdges": [
+            "11fj2i2",
+            "17bvcj4"
+          ],
+          "title": "Scheduling, grading and observation",
+          "modelRef": "project.study.sessions",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Uses Anki queued cards/state offers; records shown content, scheduler state/intervals/settings before presentation. Grade requests recheck session/presentation/content/current card and reject repeats/stale content, then call Anki and append revlog-linked response facts. Undo delegates to Anki and appends a correction; end/exposure calls add lifecycle facts."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/session.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/session.py",
+              "title": "desktop/study/session.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.study.settings",
+          "parent": "project.study",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "1oskikv"
+          ],
+          "outEdges": [
+            "1f5ptnm",
+            "a8k4e0"
+          ],
+          "title": "Preset and FSRS fit operations",
+          "modelRef": "project.study.settings",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Updates the shared Anki preset and records changed settings. Fit asks Anki to compute/evaluate candidate parameters against history; applying requires the current pending candidate and records both parameter set and setting change. Invalidates undo/fit state after relevant changes."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/settings.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/settings.py",
+              "title": "desktop/study/settings.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.study.stores",
+          "parent": "project.study",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "1y18jq",
+            "1viaqht"
+          ],
+          "outEdges": [
+            "2bkxe3",
+            "1b2frdd"
+          ],
+          "title": "Store identity, Anki collection and backups",
+          "modelRef": "project.study.stores",
+          "shape": "cylinder",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "XDG data study/UUID stores keep store.json attachment history, collection.anki2, record.sqlite3 and retained media/assets. Creates FSRS-enabled collections, recovers missing record responses from Anki revlog, counts decks via scheduler and supports store copies. Shutdown pairs Anki backups with SQLite record snapshots and closes sessions/collections."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/store.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/store.py",
+              "title": "desktop/study/store.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "datastore"
+        },
+        {
+          "id": "project.study.record",
+          "parent": "project.study",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "2bkxe3",
+            "1v8khpc",
+            "11fj2i2",
+            "1f5ptnm",
+            "k95p4o"
+          ],
+          "outEdges": [],
+          "title": "Append-oriented learning record",
+          "modelRef": "project.study.record",
+          "shape": "cylinder",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "SQLite WAL tables record writers/schema additions, content versions/media references, card changes, presentations, responses, undo, settings, parameter sets, exposures and lifecycle events. Corrections append undo records; a review view joins facts with any undo timestamp. Schema upgrades add tables and schema entries."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/record.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/record.py",
+              "title": "desktop/study/record.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "datastore"
+        },
+        {
+          "id": "anki",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1b2frdd",
+            "17bvcj4",
+            "a8k4e0"
+          ],
+          "outEdges": [],
+          "title": "Anki library and FSRS",
+          "modelRef": "anki",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "External collection, scheduling state machine, review log, backups and parameter fitting."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Python API/Rust backend",
+          "kind": "library"
+        },
+        {
+          "id": "project.ui.statistics",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Analysis chooser and tables",
+          "modelRef": "project.ui.statistics",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Lists independently discovered analyses, requests a selected analysis for a record, validates its typed table and ignores superseded asynchronous results. Presentation contains no learning-record mutation path."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/src/statistics.tsx",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/statistics.tsx",
+              "title": "desktop/src/statistics.tsx"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        }
+      ],
+      "hash": "s21fZY39BRfvcj_PH8CHL0EFWb6H01z31UKqNoRqLnA"
+    },
+    "processes": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Native and development processes",
+      "id": "processes",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1h0h4k9",
+          "parent": "project.transport",
+          "source": "project.transport.contract",
+          "target": "project.transport.native",
+          "label": "invokes the request command in packaged app",
+          "relations": [
+            "bie0ix"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "18b7pyj",
+          "parent": "project.transport",
+          "source": "project.transport.contract",
+          "target": "project.transport.development",
+          "label": "POSTs dev request and subscribes HMR watches",
+          "relations": [
+            "7ulvg4"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "bgpx4p",
+          "parent": "project",
+          "source": "project.transport.native",
+          "target": "project.backend.files",
+          "label": "spawns one-request installed Python child",
+          "relations": [
+            "q21dtz"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "tz6scr",
+          "parent": "project",
+          "source": "project.transport.development",
+          "target": "project.backend.files",
+          "label": "dispatches equivalent one-request child",
+          "relations": [
+            "1qs9ie7"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1uop8nb",
+          "parent": "project",
+          "source": "project.transport.native",
+          "target": "project.study.host",
+          "label": "serializes JSON lines through persistent child",
+          "relations": [
+            "19a1qs2"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1vd6alx",
+          "parent": "project",
+          "source": "project.transport.development",
+          "target": "project.study.host",
+          "label": "retains dev Study child and closes stdin on server stop",
+          "relations": [
+            "wops0z"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "q9do1t",
+          "parent": "project",
+          "source": "project.backend.files",
+          "target": "project.diagnostics",
+          "label": "wraps request operation",
+          "relations": [
+            "unm0ez"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "x49hgf",
+          "parent": "project",
+          "source": "project.study.host",
+          "target": "project.diagnostics",
+          "label": "records operation timing/profiles and shutdown",
+          "relations": [
+            "1e13gyy"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "6lxlz5",
+          "parent": null,
+          "source": "project.backend.files",
+          "target": "workspace_files",
+          "label": "validates paths, reads decks and publishes staged edits",
+          "relations": [
+            "8ngwd2"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.transport",
+            "project.backend",
+            "project.study",
+            "project.diagnostics"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "6lxlz5"
+          ],
+          "title": "Math Flashcards",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "A Markdown card collection and local desktop workbench. React edits paired front/back Pandoc Divs, checks and organizes decks, previews mathematics/diagrams and generates Anki packages. A persistent Python Study host maintains an Anki scheduling collection and a separate permanent learning record; independent analyses read that record."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/main.tsx",
+              "desktop/src/App.tsx",
+              "desktop/src-tauri/src/lib.rs",
+              "desktop/backend.py",
+              "desktop/study/host.py"
+            ],
+            "ownership": "Repository-maintained desktop application, Study core, analyses, adapters, corpus maintenance scripts and tests. Anki supplies scheduling/FSRS and collection APIs; Pandoc/Ankdown supply conversion/package generation; MathJax, the sibling Pandoc editor/parser, Quiver and pandoc-config supply rendering/editor dependencies. Authored decks and recorded test-history artifacts are data, separately classified. External installed assets and sibling packages are not presented as tracked implementation.",
+            "sourceRevision": "18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/main.tsx",
+              "title": "desktop/src/main.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/App.tsx",
+              "title": "desktop/src/App.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+              "title": "desktop/src-tauri/src/lib.rs"
+            }
+          ],
+          "technology": "React/TypeScript/Mantine/CodeMirror; Tauri/Rust; Python/Pydantic/SQLite; Pandoc/Lua; Anki",
+          "kind": "repository",
+          "depth": 2,
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "project.transport",
+          "parent": "project",
+          "level": 1,
+          "children": [
+            "project.transport.contract",
+            "project.transport.native",
+            "project.transport.development"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "bgpx4p",
+            "tz6scr",
+            "1uop8nb",
+            "1vd6alx"
+          ],
+          "title": "Native and development adapters",
+          "modelRef": "project.transport",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Typed JSON calls cross from UI to Python through Tauri subprocess orchestration or a local development server."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/bridge.ts",
+              "desktop/src-tauri/src/lib.rs",
+              "desktop/vite.config.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts",
+              "title": "desktop/src/bridge.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+              "title": "desktop/src-tauri/src/lib.rs"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts",
+              "title": "desktop/vite.config.ts"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem",
+          "depth": 1
+        },
+        {
+          "id": "project.transport.contract",
+          "parent": "project.transport",
+          "level": 2,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1h0h4k9",
+            "18b7pyj"
+          ],
+          "title": "Request and result schemas",
+          "modelRef": "project.transport.contract",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Zod defines frontend paths, source/asset digests, workspace generations, package/problemlist/search states and Study messages. Pydantic validates backend and Study requests and results. A unified request helper selects Tauri or same-origin dev HTTP."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src/bridge.ts",
+              "desktop/backend.py",
+              "desktop/study/values.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src/bridge.ts",
+              "title": "desktop/src/bridge.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+              "title": "desktop/backend.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/values.py",
+              "title": "desktop/study/values.py"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "library"
+        },
+        {
+          "id": "project.transport.native",
+          "parent": "project.transport",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "1h0h4k9"
+          ],
+          "outEdges": [
+            "bgpx4p",
+            "1uop8nb"
+          ],
+          "title": "Tauri process lifecycle and scopes",
+          "modelRef": "project.transport.native",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "One semaphore each bounds foreground, background, diagram preview and compile-job work. Study requests share one persistent child. Responses that open roots/stores extend asset and watch scopes; configured CSP and capabilities limit the webview. Singleton activation focuses the existing window; logs use the state directory."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "desktop/src-tauri/src/lib.rs",
+              "desktop/src-tauri/capabilities/default.json",
+              "desktop/src-tauri/tauri.conf.json"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/src/lib.rs",
+              "title": "desktop/src-tauri/src/lib.rs"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/capabilities/default.json",
+              "title": "desktop/src-tauri/capabilities/default.json"
+            },
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/src-tauri/tauri.conf.json",
+              "title": "desktop/src-tauri/tauri.conf.json"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.transport.development",
+          "parent": "project.transport",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "18b7pyj"
+          ],
+          "outEdges": [
+            "tz6scr",
+            "1vd6alx"
+          ],
+          "title": "Vite development bridge",
+          "modelRef": "project.transport.development",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Equivalent action queues and retained Study child serve /api/request; POST routes require x-flashcards. Media routes require opened directory roots and recheck realpath containment. Watch requests publish HMR changes. Build config hashes checker/parser inputs and copies external renderer/editor assets."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/vite.config.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts",
+              "title": "desktop/vite.config.ts"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.backend",
+          "parent": "project",
+          "level": 1,
+          "children": [
+            "project.backend.files"
+          ],
+          "inEdges": [
+            "bgpx4p",
+            "tz6scr"
+          ],
+          "outEdges": [
+            "q9do1t",
+            "6lxlz5"
+          ],
+          "title": "Workspace backend",
+          "modelRef": "project.backend",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Python dispatcher handles filesystem, derived caches, package provenance, conversion and diagram work."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/backend.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+              "title": "desktop/backend.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "application",
+          "depth": 1
+        },
+        {
+          "id": "project.study",
+          "parent": "project",
+          "level": 1,
+          "children": [
+            "project.study.host"
+          ],
+          "inEdges": [
+            "1uop8nb",
+            "1vd6alx"
+          ],
+          "outEdges": [
+            "x49hgf"
+          ],
+          "title": "Permanent Study core",
+          "modelRef": "project.study",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Single retained Python host owns collection scheduling and learning-data writes."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/host.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+              "title": "desktop/study/host.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "application",
+          "depth": 1
+        },
+        {
+          "id": "project.backend.files",
+          "parent": "project.backend",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "bgpx4p",
+            "tz6scr"
+          ],
+          "outEdges": [
+            "q9do1t",
+            "6lxlz5"
+          ],
+          "title": "Workspace discovery and publication",
+          "modelRef": "project.backend.files",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Resolves deck paths under the workspace and outside apkg, returns manifest/source batches, validates through Pandoc and publishes expected-hash changes. Organization stages fsynced replacements/backups, rechecks all hashes, trashes deleted decks and restores already-published paths on an OS failure."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/backend.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/backend.py",
+              "title": "desktop/backend.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.study.host",
+          "parent": "project.study",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "1uop8nb",
+            "1vd6alx"
+          ],
+          "outEdges": [
+            "x49hgf"
+          ],
+          "title": "Line-oriented Study dispatcher",
+          "modelRef": "project.study.host",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Validates each JSON line, resolves the workspace, opens/attaches stores and dispatches sync, session, settings, fitting, copy and observation operations. Structured StudyFailure values are returned; finally closes every store."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/study/host.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/study/host.py",
+              "title": "desktop/study/host.py"
+            }
+          ],
+          "technology": "Python/SQLite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "workspace_files",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "6lxlz5"
+          ],
+          "outEdges": [],
+          "title": "Deck workspace",
+          "modelRef": "workspace_files",
+          "shape": "cylinder",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Authored Markdown front/back pairs, referenced media and generated apkg packages."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Filesystem",
+          "kind": "datastore"
+        },
+        {
+          "id": "project.diagnostics",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "q9do1t",
+            "x49hgf"
+          ],
+          "outEdges": [],
+          "title": "Operational diagnostics",
+          "modelRef": "project.diagnostics",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Backend/Study operations write source/runtime fingerprints, timed structured events and cProfile output to XDG state. These operational files are separate from permanent learning data."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "desktop/diagnostics.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/diagnostics.py",
+              "title": "desktop/diagnostics.py"
+            }
+          ],
+          "technology": "React/Tauri/tooling",
+          "kind": "subsystem"
+        }
+      ],
+      "hash": "JtNF5goVITKsk7XQ_8AVwtiTFeM_ucGEMGW7kHGc45M"
+    }
+  },
+  "deployments": {
+    "elements": {},
+    "relations": {}
+  },
+  "imports": {},
+  "manualLayouts": {}
+}
