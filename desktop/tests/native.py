@@ -17,7 +17,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
-from contextlib import closing, suppress
+from contextlib import ExitStack, closing, suppress
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -25,7 +25,7 @@ import cyclopts
 import mss
 import mss.tools
 import psutil
-from installation import prepare_asset_update
+from installation import offline_container, prepare_asset_update
 from selenium import webdriver
 from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
@@ -37,19 +37,13 @@ from selenium.webdriver.webkitgtk.service import Service
 @dataclass
 class StartupSample:
     condition: str
-    # Actual release-process launch to usable painted tree, native click to
-    # painted editor, and native keydown to glyph pixels. These exclude the
-    # automation driver's session, command dispatch and xdotool startup.
     tree_seconds: float
     selection_seconds: float
     input_paint_seconds: float
     background_running: bool
-    # Diagnostics and conservative end-to-end automation upper bounds.
     driver_tree_seconds: float
     driver_selection_seconds: float
     driver_input_seconds: float
-    # In-page components: WebView navigation start to published navigation,
-    # and keydown dispatch to the second following animation frame.
     page_tree_seconds: float
     page_input_seconds: float
     page_start_seconds: float
@@ -184,8 +178,6 @@ def measure_quiver_native(entry: Path | None) -> None:
                         By.CSS_SELECTOR, ".side-editor.front .cm-content"
                     )
                 )
-                # The diagram is on the limit/colimit card, not the first
-                # card selected when this deck opens.
                 wait.until(
                     lambda browser: (
                         browser.find_element(
@@ -221,16 +213,12 @@ def measure_quiver_native(entry: Path | None) -> None:
                         flush=True,
                     )
                     raise
-                # The side editor presents the diagram instead of 1,889 bytes
-                # of opaque URL or 1,076 bytes of LaTeX.
                 assert not any(
                     r"\begin{tikzcd}" in editor.text
                     for editor in driver.find_elements(
                         By.CSS_SELECTOR, ".side-editor.back .cm-content"
                     )
                 )
-                # The read-only view must contain a single compiled SVG image,
-                # not Quiver's CSS-zoomed grid/arrow/label SVG layers.
                 preview = wait.until(
                     lambda browser: browser.find_element(
                         By.CSS_SELECTOR,
@@ -283,8 +271,6 @@ def measure_quiver_native(entry: Path | None) -> None:
                         and enlarged.size["height"] > 400
                     )
                 )
-                # The enlarged image exists during the modal entrance fade.
-                # Only capture and accept the actually painted fullscreen view.
                 time.sleep(0.55)
                 assert driver.execute_script(
                     "const d=document.querySelector('[role=dialog]');"
@@ -352,7 +338,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
     else:
         configuration = configparser.ConfigParser(interpolation=None)
         configuration.read(entry)
-        # Desktop entry escaping: https://specifications.freedesktop.org/desktop-entry-spec/latest/exec-variables.html
         binary = Path(
             shlex.split(configuration["Desktop Entry"]["Exec"])[0].replace("%%", "%")
         )
@@ -380,8 +365,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
             "XDG_DATA_HOME": str(root / "data"),
         }
         options = Options()
-        # Tauri supplies its application identity, rather than MiniBrowser's.
-        # https://v2.tauri.app/develop/tests/webdriver/example/selenium/
         options.capabilities.pop("browserName")
         options.binary_location = str(binary)
         with (artifacts / "native-timings.log").open("w") as log:
@@ -396,8 +379,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
                 )
 
             def native_start() -> float:
-                # The driver launches the real release binary as its child.
-                # WebDriver's session handshake is not part of the app launch.
                 children = psutil.Process(service.process.pid).children(recursive=True)
                 candidates = [
                     child.create_time()
@@ -423,7 +404,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
             try:
                 driver = launch()
                 try:
-                    # The first complete analysis is setup, not a measured endpoint.
                     wait = WebDriverWait(driver, 900, poll_frequency=0.02)
                     wait.until(
                         lambda d: d.find_elements(By.CSS_SELECTOR, "[data-deck]")
@@ -516,12 +496,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
                                 "The usable tree was not marked."
                             )
                             tree_seconds = tree_clock - process_started
-                            # WebKit's performance.timeOrigin and psutil's
-                            # kernel process creation timestamp are separate
-                            # wall-clock estimates. In particular a usable
-                            # paint can follow WebDriver's earlier DOM-ready
-                            # observation; their measured difference is not
-                            # a validity assertion. Retain both measurements.
                             assert tree_seconds > 0
                             page_start_seconds = (
                                 tree_clock
@@ -568,9 +542,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
                                     }
                                   };
                                 """)
-                            # Observe the actual native click and the editor's
-                            # second painted frame inside the WebView, not the
-                            # Selenium request/response round trip.
                             driver.execute_script("""
                               window.nativeSelection = null;
                               const deck = document.querySelector('[data-deck="Analysis/Precalculus.md"]');
@@ -629,9 +600,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
                                 ).get_attribute("textContent")
                                 != "Workspace checks complete"
                             )
-                            # innerText alone loses trailing empty lines, so
-                            # it can claim Undo restored a field while a new
-                            # blank line remains in the saved Markdown.
                             front_text = """return {
                               text: document.querySelector('.side-editor.front .cm-content').innerText,
                               lines: document.querySelectorAll('.side-editor.front .cm-line').length
@@ -653,9 +621,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
                                     "return document.querySelector('.side-editor.front .cm-line:last-child').textContent.trim() === ''"
                                 )
                             )
-                            # Math above the new line can still be laying out;
-                            # sample the line only once its position holds
-                            # across consecutive animation frames.
                             left, top = driver.execute_async_script("""
                               const done = arguments[arguments.length - 1];
                               const place = () => {
@@ -759,8 +724,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
                                 )
                                 == "m"
                             )
-                            # CodeMirror groups history entries by input timing:
-                            # https://codemirror.net/docs/ref/#commands.history^config.newGroupDelay
                             for _ in range(4):
                                 if driver.execute_script(front_text) == unedited:
                                     break
@@ -839,7 +802,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
     report = {
         "binary": str(binary),
         "background_seconds": background_seconds,
-        # Samples taken under external CPU load are not acceptance samples.
         "load_average": os.getloadavg(),
         "samples": [asdict(sample) for sample in samples],
         "p95": {
@@ -926,7 +888,6 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
 
 def wait_for_text(text: str) -> None:
     """Wait for rendered native state before sending the next input."""
-    # Tesseract CLI: https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html
     deadline = time.monotonic() + 30
     observed = ""
     with mss.MSS() as screen:
@@ -972,8 +933,6 @@ def close_native(window: str, launcher: subprocess.Popen[bytes]) -> None:
     """Wait for this window's renderer processes before removing their cache."""
     pid = int(subprocess.check_output(["xdotool", "getwindowpid", window], text=True))
     native = psutil.Process(pid)
-    # Capture descendants before closing their parent, as in psutil's recipe:
-    # https://psutil.io/recipes/#controlling-processes
     children = native.children(recursive=True)
     subprocess.run(["xdotool", "windowclose", window], check=True)
     _, alive = psutil.wait_procs([native, *children], timeout=10)
@@ -1025,7 +984,10 @@ def main(
     trace = artifacts / "native-offline.trace"
     if offline:
         trace.write_text("")
-    with tempfile.TemporaryDirectory(prefix="flashcards-native-") as directory:
+    with (
+        tempfile.TemporaryDirectory(prefix="flashcards-native-") as directory,
+        ExitStack() as cleanup,
+    ):
         environment = Path(directory)
         build = desktop / "src-tauri" / "target" / "release"
         if updates:
@@ -1063,12 +1025,22 @@ def main(
             command = [str(desktop / "src-tauri" / "target" / "release" / "desktop")]
             if entry is not None:
                 command = ["gio", "launch", str(entry.resolve(strict=True))]
+            session = {
+                "GDK_BACKEND": "x11",
+                "XDG_CONFIG_HOME": str(environment / "config"),
+                "XDG_CACHE_HOME": str(environment / "cache"),
+                "XDG_DATA_HOME": str(environment / "data"),
+                "XDG_STATE_HOME": str(environment / "state"),
+                "UV_CACHE_DIR": uv_cache,
+            }
+            runtime_environment = os.environ | session
             if offline:
+                display = {
+                    name: os.environ[name]
+                    for name in ("DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS")
+                }
                 command = [
-                    "unshare",
-                    "--user",
-                    "--map-root-user",
-                    "--net",
+                    *offline_container(session | display, cleanup),
                     "strace",
                     "-f",
                     "-A",
@@ -1080,16 +1052,6 @@ def main(
                     str(trace),
                     *command,
                 ]
-            # GTK prefers WAYLAND_DISPLAY over Xvfb's DISPLAY; GDK_BACKEND selects X11:
-            # https://docs.gtk.org/gtk3/running.html#gdk_backend
-            runtime_environment = os.environ | {
-                "GDK_BACKEND": "x11",
-                "XDG_CONFIG_HOME": str(environment / "config"),
-                "XDG_CACHE_HOME": str(environment / "cache"),
-                "XDG_DATA_HOME": str(environment / "data"),
-                "XDG_STATE_HOME": str(environment / "state"),
-                "UV_CACHE_DIR": uv_cache,
-            }
             process = subprocess.Popen(
                 command,
                 stdout=log,
@@ -1192,7 +1154,6 @@ def main(
                     mss.tools.to_png(
                         shot.rgb, shot.size, output=str(artifacts / "native-empty.png")
                     )
-                # xdotool is the native input owner: https://www.semicomplete.com/projects/xdotool/
                 subprocess.run(
                     [
                         "xdotool",
@@ -1205,8 +1166,6 @@ def main(
                         "1",
                         "sleep",
                         "0.5",
-                        # The folder field is below the Study and Statistics
-                        # buttons: two 36 px Mantine buttons with 12 px gaps.
                         "mousemove",
                         "--window",
                         window,
@@ -1236,8 +1195,6 @@ def main(
                         shot.size,
                         output=str(artifacts / "native-workspace.png"),
                     )
-                # The first launch made a store for the default workspace, so
-                # the app asks which store this workspace uses (FR-041).
                 wait_for_text("or start a new store")
                 subprocess.run(
                     [
@@ -1252,8 +1209,6 @@ def main(
                     ],
                     check=True,
                 )
-                # The dialog closes with a transition; a click during it
-                # lands on its overlay.
                 time.sleep(1)
                 subprocess.run(
                     [
@@ -1336,9 +1291,6 @@ def main(
                 assert package.is_file(), (artifacts / "native.log").read_text()
                 assert zipfile.is_zipfile(package)
                 if offline:
-                    # Study and a grade run inside the traced, offline
-                    # process tree; its trace must show no network
-                    # connection (FR-043).
                     command_action("Study")
                     wait_for_text("Return to editor")
                     subprocess.run(
@@ -1350,7 +1302,6 @@ def main(
                             "math-flashcards/study/*/record.sqlite3"
                         )
                     )
-                    # One store for the default workspace, one for this one.
                     assert len(records) == 2, records
                     for _ in range(120):
                         graded = 0
@@ -1456,8 +1407,6 @@ def main(
                         output=str(artifacts / "native-generated.png"),
                     )
                 package.write_bytes(b"external package edit")
-                # Bursts of build writes must leave the app responsive and bounded.
-                # xdotool owns window PID lookup; ps observes actual native children.
                 app_pid = subprocess.check_output(
                     ["xdotool", "getwindowpid", window], text=True
                 ).strip()
@@ -1474,8 +1423,6 @@ def main(
                         if line.split()[0] == app_pid
                         and line.split()[1].startswith(("uv", "python"))
                     ]
-                    # One process per request queue of RequestSlots in
-                    # src-tauri/src/lib.rs (4), and the study host.
                     assert len(backend_children) <= 5, backend_children
                     time.sleep(0.05)
                 time.sleep(2)
@@ -1578,7 +1525,6 @@ def main(
                     text=True,
                     timeout=30,
                 ).splitlines()[0]
-                # The bridge logs each request in its XDG state directory.
                 native_log = (
                     environment
                     / "state"
