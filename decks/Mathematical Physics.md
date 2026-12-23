@@ -160,7 +160,7 @@ An irreducible connection $A$ satisfies $\operatorname{Stab}_{\mathcal G}(A)=Z(G
 Orientation reversal exchanges self-dual and anti-self-dual forms. The star on two-forms in real dimension four is conformally invariant, so ASD depends on the conformal class of the metric. Since $d_AF_A=0$, ASD implies $d_A*F_A=0$, hence Yang–Mills.
 :::
 
-::: {.front card-id="gauge-asd-energy-and-charge" tags="formula application" cite="[@Lot22, §6.3]"}
+::: {.front card-id="gauge-asd-energy-and-charge" tags="formula application" cite="[@Lot22, §6.3, Lemma 6.12]"}
 For an $\mathrm{SU}(2)$ connection on a closed oriented Riemannian four-manifold, relate instanton number, Yang–Mills energy, and ASD. Fix all sign and energy conventions.
 :::
 

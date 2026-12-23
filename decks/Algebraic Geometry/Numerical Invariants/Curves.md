@@ -34,7 +34,7 @@ The vector space of cubics has dimension $10$.
 In the last case the ideal in degree three is spanned by the two defining cubics. Cayley–Bacharach says every cubic through any eight of the nine points passes through the ninth. Thus the ninth condition is dependent. Nine points arising as the base locus of a cubic pencil are not nine independently general points.
 :::
 
-::: {.front card-id="numerical-theta-characteristics-bitangents" tags="formula application" cite="[@Kai19]"}
+::: {.front card-id="numerical-theta-characteristics-bitangents" tags="formula application" cite="[@Kai19, Proposition 2.7, Corollaries 4.12 and 4.13]"}
 For a smooth complex curve of genus $g\ge1$, count theta characteristics and their even and odd parts. What does this give for bitangents of a smooth plane quartic?
 :::
 

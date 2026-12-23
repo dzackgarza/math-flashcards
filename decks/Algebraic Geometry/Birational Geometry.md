@@ -80,7 +80,7 @@ For the Zariski decomposition $K_S+D=P+N$ of a big divisor, $\operatorname{vol}(
 Example: $(\mathbb C^\times)^2=\mathbb P^2\setminus$ three coordinate lines has $K+D=0$, so $\overline\kappa=0$ and volume zero. The complement of four lines with no three concurrent has $K+D=H$, hence $\overline\kappa=2$ and volume one.
 :::
 
-::: {.front card-id="cones-nonpolyhedral-abelian-example" tags="example application" cite="[@Tot12]"}
+::: {.front card-id="cones-nonpolyhedral-abelian-example" tags="example application" cite="[@Tot12, Examples 3.1 and 3.2, §4.1; @KM98, Example 1.23(2) and (4)]"}
 Give a concrete nonpolyhedral nef cone and distinguish irrational boundary rays from merely having infinitely many rational extremal rays.
 :::
 
@@ -90,7 +90,9 @@ $$\begin{pmatrix}a&b\\b&c\end{pmatrix}\text{ nef}\quad\Longleftrightarrow\quad
 a\ge0,\ c\ge0,\ ac-b^2\ge0.$$
 The rank-one rays $vv^t$ are extremal. They form a continuous family; choosing $v=(1,\sqrt2)$ gives an irrational ray. Thus the cone is not polyhedral.
 
-Infinite rational extremal rays can instead occur for plane blowups at very general points. Neither behavior contradicts the cone theorem: it controls the $K$-negative region, and here $K_A=0$.
+Infinitely many *rational* extremal rays occur instead on the blowup $X$ of $\mathbb P^2$ at $n\ge9$ very general points: each of its infinitely many $(-1)$-curves $C$ spans an extremal ray of $\overline{\mathrm{NE}}(X)$.
+
+Neither example contradicts the cone theorem, which says that the extremal rays are rational and discrete only in the region $K<0$. On $X$ the rays $[C]$ satisfy $K_X\cdot C=-1$, so they are isolated there and accumulate only at $K_X^\perp$. On $A$ we have $K_A=0$, so the theorem gives no condition.
 :::
 
 ::: {.front card-id="cones-mori-chamber-surface-example" tags="application"}

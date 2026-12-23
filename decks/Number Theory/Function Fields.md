@@ -261,7 +261,7 @@ $\zeta_A(i)$ is transcendental over $k$ for every positive integer $i$. If $r-1\
 - Here $\zeta_A(s) = \sum_{I\subseteq A} I^{-s}$.
 :::
 
-::: {.front card-id="card-370ac2c151e43eba" cite="[@Wan96; @Gos98, Theorem 8.24.5]"}
+::: {.front card-id="card-370ac2c151e43eba" cite="[@Wan96, Corollary 2.5; @Gos98, Theorem 8.24.5]"}
 Define the completed Riemann zeta function and its entire normalization. State RH and compare its zero-location assertion with Wan's function-field result.
 :::
 
@@ -272,8 +272,8 @@ $$\widehat{\xi}(s) \coloneqq s(1-s)\xi(s)$$
 to get an entire function with $\widehat{\xi}(s) = \widehat{\xi}(1-s)$.
 
 - RH: the zeroes of $\widehat{\xi}$ are of the form ${1\over 2} + i\beta$ for $\beta\in {\mathbf{R}}$; can shift and rotate to get a function $\theta(u)$ and equivalently ask that the zeros of $\theta$ are real.
-- Relate to Wan's theorem: Let $y\in { \ZZ_{\widehat{p}} }$ where each $r\dash$adic digit of $-y$ is less than $p$ or equal to $r-1$. Then the zeros of $\zeta_A(x, y)$ are in $K$ and simple.
-- ${\mathbf{R}}$ is a "small" local field and the zeros of $\theta(u)$ are either in ${\mathbf{R}}$ or $\CC$, a degree 2 extension. Compare to zeros of $\zeta_A(s)$ which could be in an extension of $K$ of arbitrary (even infinite) degree but are in $K$ itself.
+- Relate to Wan's theorem: Let $A=\FF_r[t]$, let $K$ be its completion at $\infty$, and let $y\in { \ZZ_{\widehat{p}} }$ where each $r\dash$adic digit of $-y$ is less than $p$ or equal to $r-1$. Then the zeros of $\zeta_A(x, y)$ are in $K$ and simple.
+- ${\mathbf{R}}$ is a "small" local field and the zeros of $\theta(u)$ are either in ${\mathbf{R}}$ or $\CC$, a degree 2 extension. Compare to zeros of $\zeta_A(s)$ which could be in an extension of $K$ of arbitrary finite degree but are in $K$ itself.
 :::
 
 ::: {.front card-id="card-ae19b5ca76b254e2" tags="definition"}

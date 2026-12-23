@@ -62,7 +62,7 @@ Remove the component met by the zero section. The remaining component classes fo
 The full fiber intersection matrix is negative semidefinite and has the fiber multiplicity vector in its kernel. Removing the identity component makes the matrix negative definite and gives rank one less than the component count. It is this finite root rank that enters Shioda–Tate.
 :::
 
-::: {.front card-id="kodaira-scope-models" tags="definition" cite="[@SS10, §§4–6]"}
+::: {.front card-id="kodaira-scope-models" tags="definition" cite="[@SS10, §§3.5, 4.1–4.5 and 6.4–6.5]"}
 What does Kodaira classify for a relatively minimal complex elliptic surface with section? Which surface should a fiber picture depict?
 :::
 
@@ -306,7 +306,7 @@ $$\operatorname{contr}_v(P)=\frac{i(n-i)}n.$$
 For $I_5$ and $i=2$ this is $6/5$. At $I_0^*$, deleting an outer identity component gives $D_4(-1)$; the inverse Cartan diagonal at each of the other outer vertices is one. Thus a section meeting any nonidentity component contributes one. It cannot meet the central multiplicity-two component.
 :::
 
-::: {.front card-id="kodaira-monodromy-table" tags="formula" cite="[@BT03]"}
+::: {.front card-id="kodaira-monodromy-table" tags="formula" cite="[@BHPV04, §V.10, Table 6; @Mir89, Table (VI.2.1)]"}
 Give local monodromy representatives for Kodaira fibers. Fix the positive-loop convention with $I_1$ represented by $T=\begin{pmatrix}1&1\\0&1\end{pmatrix}$.
 :::
 

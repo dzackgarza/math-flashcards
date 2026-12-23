@@ -111,3 +111,46 @@ with \(d\in\{\pm1,\pm2,\pm7,\pm14\}\). Silverman's Proposition 6.2 gives \(S^{(\
 - **Cox and toric computations**: Sage verified that the irrelevant ideal generated from cones \(12,23,34,41\) equals \((x_1,x_3)(x_2,x_4)\). For \(a=3,b=7\), rays \((1,0),(0,1),(-3,-7)\) have determinant orders \(1,3,7\), matching the general formulas \(1,a,b\). The relation \(b\rho_1+a\rho_2+\rho_3=0\) was checked directly.
 - **MMP on \(\operatorname{Bl}_p\mathbf P^3\)**: With \(H\) the hyperplane pullback and \(E\) exceptional, \(H^3=E^3=1\) and \(H^2E=HE^2=0\). Since \(E|_E=\mathcal O(-1)\), a line \(\ell\subset E\) has \(H\ell=0,E\ell=-1\), while the strict transform \(c\) of a line through the point has \(Hc=Ec=1\). Thus \((-4H+2E)\ell=(-4H+2E)c=-2\), verifying both extremal contraction signs. The projectivized bundle has rank two, hence \(\mathbf P^1\)-fibers; together with the two-dimensional base this has dimension three.
 - **The \(p=7\) two-isogeny descent**: Sage exhaustively checked that \(2W^2=1-7Z^4\) has no solution modulo \(16\), and \(2W^2=4+7Z^4\) has no solution modulo \(8\). It also checked that \(-1\) and \(-2\) are nonsquares modulo \(7\). Together with the real-place exclusions and torsion classes, these are the local inputs for \(S^{(\phi)}=\{1,-7\}\) and \(S^{(\widehat\phi)}=\{1,7\}\) in the conventions of Silverman X.6.
+
+## Citation verification for older cards (issue #6)
+
+Each row gives a card, the source read, the exact edition or copy, the locator, and the result. "Supported" means that the source states the claim of the card at the locator. A deduction of the card from the source is named as such.
+
+### Read in full text at the locator
+
+| Card | Source | Copy read | Locator | Result |
+| --- | --- | --- | --- | --- |
+| `card-c6daf2e47c2b6cf7` | BDST01 | author version, Harvard DASH 3637096 | Theorem A | The card was wrong: the conjecture concerns irreducible representations of a Galois group, and it is known for every odd irreducible two-dimensional representation over \(\mathbf Q\). Corrected. The last fact follows from Serre's modularity conjecture (Kisin, *Current Developments in Mathematics* 2005, Corollary 0.4, read as an excerpt; no Zotero item). |
+| `cones-nonpolyhedral-abelian-example` | Tot12 | arXiv:1008.3825v1 | Examples 3.1 and 3.2, §4.1 | The last paragraph was wrong: it did not say that the infinitely many rational rays lie in the \(K\)-negative region. Corrected. |
+| `cones-nonpolyhedral-abelian-example` | KM98 | attached PDF | Example 1.23(2) and (4), p. 22 | Supports the round cone of \(E\times E\), and infinitely many \((-1)\)-curves for nine special points. |
+| `kodaira-monodromy-table` | BHPV04 | attached PDF | §V.10, Table 6, p. 210 | Supported: each matrix agrees, on \(H_1\). Replaces BT03, which does not contain the table. |
+| `kodaira-monodromy-table` | Mir89 | attached PDF | Table (VI.2.1), p. 60 | Supported: each matrix agrees. The table identifies \(H^1\) with the period lattice. |
+| `deformation-kuranishi-equations` | MK06 | attached PDF | Chapter 4, §3, p. 165 | Supports the equations \(H[\varphi(t),\varphi(t)]=0\) in the harmonic space of \(H^2(T_X)\). They have order at least two in \(t\), so \(d\kappa_0=0\) is a deduction. |
+| `deformation-kuranishi-equations` | Kod06 | attached PDF | Theorem 6.5 and (6.61), p. 318 | Supports existence, the number of equations and the lower bound of the dimension. |
+| `deformation-kuranishi-equations` | Huy05 | attached PDF | Theorem 6.2.13 and the remarks after it, p. 273; Proposition 6.1.11, p. 265 | Supports the tangent space, universality for \(H^0(T_X)=0\), and smoothness for a compact Kähler manifold with trivial canonical bundle. Replaces Tia87 (not read) and Tod89, whose Theorem 1.2 covers only holonomy \(SU(n)\), \(n\ge3\). The remark on finite automorphisms and the coarse space has no located source. |
+| `kodaira-scope-models` | SS10 | arXiv:0907.0298v3 | §§3.5, 4.1–4.5, 6.4–6.5 | Supported. |
+| `construction-k3-weierstrass` | SS10 | arXiv:0907.0298v3 | §§4.8, 4.10, 8.3, 12.7 | Supported. |
+| `construction-k3-quadratic-base-change` | SS10 | arXiv:0907.0298v3 | §§5.1–5.2, Example 12.5 | Supported. |
+| `intersection-3264-complete-conics` | EH16 | attached PDF | §8.2, pp. 293–309 | Supported. |
+| `intersection-3264-complete-conics` | Koc02 | author page, *enum-intersec-expo* | Lemmas 2.3, 2.5 and 2.11, §§4.4–4.5 and 5.1 | Supported. |
+| `numerical-theta-characteristics-bitangents` | Kai19 | author page, *quart28-fin* | Proposition 2.7, Corollaries 4.12 and 4.13 | Supported. |
+| `numerical-del-pezzo-general-position` | Lui08 | author's lecture notes, *delpezzo* | Theorem 1.6 | Supported. |
+| `definition-log-canonical-threshold` | Pop21 | author page, *DMBG-posted* | Definition 2.6.4, Lemma 2.6.6, Example 2.6.9 | Supported. |
+| `singularity-local-algebra-comparison` | Pop24 | author page, *Math265-notes* | Proposition 1.2.6, Remark 1.2.20, Theorem 1.2.21 | Supports the implications. The class groups of the two nodes and the cone over an Enriques surface are not in it. |
+| `singularity-local-algebra-comparison` | KM98 | attached PDF | (2.17), p. 47; Proposition 5.15, p. 158 | Supports \(\mathbf Q\)-factoriality of quotient singularities, and its dependence on the local ring used. |
+| `singularity-du-bois-definition-use` | KS11 | arXiv:0909.0993v1 | Definition 4.3, Theorem 4.2, Corollaries 5.5 and 8.4, §10 | Supported. |
+| `singularity-seminormal-node-cusp` | Pop24 | as above | Theorem 3.2.4, Examples 3.1.4, 3.2.5 and 3.2.6 | Supported. |
+| `singularity-seminormal-node-cusp` | KS11 | arXiv:0909.0993v1 | Corollary 8.4 | Supported. |
+| `singularities-quotient-age-criterion` | Rei87 | author page, *YPG* | (4.9)(2), (4.11), (5.2) | Supported for canonical singularities; the terminal case is stated for cyclic groups. |
+| `gauge-asd-energy-and-charge` | Lot22 | author's lecture notes, *cggt2022* | §6.3, Lemma 6.12 | Supported. The sign in the card is consistent with its own convention. |
+| `card-04eb0883ac6aed5c` | Ser65 | publisher's open archive, extracted text | Théorème, no. 1 | Supported. |
+| `card-370ac2c151e43eba` | Wan96 | publisher's open archive, extracted text | Corollary 2.5 | The ring \(A=\mathbf F_r[t]\) and the field \(K\) were not named, and "infinite degree" was wrong: for fixed \(y\) the function is an entire power series over a complete field, so Weierstrass preparation makes each zero algebraic. Corrected. |
+| `card-ddf5b9166ecf9426` | CS10 | attached PDF | Chapter 16, §1 and Table 16.1; Chapter 26, §1 | Supports the 24 lattices, the attribution to Niemeier, and \(w^\perp/\langle w\rangle\). Replaces Nie73 (not read). |
+
+### Read only through another text
+
+- `card-bbc73d2319c2d35e`, Gro55, Chapter I, §5: read in Grothendieck's own summary (*Annales de l'Institut Fourier* 4, 1952, 73–112), not in the memoir. The quantifiers of the equivalence were missing in the card. Corrected.
+
+### Not read
+
+No open copy was found for And86, Ati82, BB96a, BV04, Bra47, Cho49, Cor95, DI87, Dri74, Dri87, Elk81, Fal83, Fog68, Gro09, Hit87, Kir85, Kon99, Kul81, Leb09, Loo81a, Mor84a, NS65, Pet83, PS08, SS99, Siu81 and Yu86. OpenAlex lists them as closed; PS08 has no DOI. The claims and locators of the cards that cite them are not verified.

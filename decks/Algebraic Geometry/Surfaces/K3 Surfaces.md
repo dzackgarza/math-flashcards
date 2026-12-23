@@ -105,7 +105,7 @@ $$z^2=f_1(x_1)f_2(x_2).$$
 Compactify as a double cover of $\mathbb P^1\times\mathbb P^1$. The branch divisor consists of the four vertical and four horizontal fibers over the branch points of the elliptic double covers, including infinity. Their crossings give $A_1$ singularities; the minimal resolution is the Kummer K3. Thus a reducible $(4,4)$ branch divisor can produce a K3 after resolution, although the double cover is not smooth.
 :::
 
-::: {.front card-id="construction-k3-weierstrass" tags="construction application" cite="[@SS10]"}
+::: {.front card-id="construction-k3-weierstrass" tags="construction application" cite="[@SS10, §§4.8, 4.10, 8.3 and 12.7]"}
 Construct a complex elliptic K3 surface with section by a Weierstrass equation over $\mathbb P^1$. Specify the coefficient bundles and the conditions to check, including at infinity.
 :::
 
@@ -115,7 +115,7 @@ $$y^2z=x^3+a_4xz^2+a_6z^3,\qquad a_4\in H^0(\mathcal O(8)),\quad a_6\in H^0(\mat
 Require $\Delta=-16(4a_4^3+27a_6^2)\not\equiv0$ and minimality: at no point are both $\operatorname{ord}(a_4)\ge4$ and $\operatorname{ord}(a_6)\ge6$. Check this in local trivializations also at infinity. Resolve the Weierstrass model to its smooth relatively minimal elliptic surface $f:S\to\mathbb P^1$. The canonical bundle formula gives $\omega_S=f^*(\omega_{\mathbb P^1}\otimes L)\cong\mathcal O_S$; Leray gives $q(S)=0$ since $H^1(\mathcal O_{\mathbb P^1})=H^0(L^{-1})=0$. The discriminant is a section of $\mathcal O(24)$.
 :::
 
-::: {.front card-id="construction-k3-quadratic-base-change" tags="construction application" cite="[@SS10, quadratic base change]"}
+::: {.front card-id="construction-k3-quadratic-base-change" tags="construction application" cite="[@SS10, §§5.1–5.2, Example 12.5]"}
 Let $f:R\to\mathbb P^1_{\mathbb C}$ be a relatively minimal rational elliptic surface with section. How can a quadratic base change produce a K3? Choose branch points that make the construction straightforward and describe the singular fibers afterward.
 :::
 
