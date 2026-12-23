@@ -126,7 +126,7 @@ On the normalization $\nu:Y^\nu\to Y$, define $\Theta$ by $K_{Y^\nu}+\Theta=\nu^
 An lc pair gives $\omega=K_X+\Delta$ and strata $X$ together with its lc centers.
 :::
 
-::: {.front card-id="definition-log-canonical-threshold" tags="definition application" cite="[@Pop21, §2.6]"}
+::: {.front card-id="definition-log-canonical-threshold" tags="definition application" cite="[@Pop21, Definition 2.6.4, Lemma 2.6.6, Example 2.6.9]"}
 Define the log canonical threshold of an effective divisor on a smooth complex variety. How do discrepancies compute it? Compare a node and a cusp.
 :::
 
@@ -477,7 +477,7 @@ $$K_{\mathbb A^2_{x,y}}=q^*\bigl(K_{\mathbb A^2_{u,v}}+\tfrac12B\bigr).$$
 The pair $(\mathbb A^2,\frac12B)$ is klt. Without the reflection, $\mu_r$ acting by $(\zeta,\zeta^a)$, $\gcd(a,r)=1$, acts freely in codimension one, so $\frac1r(1,a)$ is klt.
 :::
 
-::: {.front card-id="singularity-local-algebra-comparison" tags="definition application" cite="[@Pop24, rational singularities and Gorenstein comparison]"}
+::: {.front card-id="singularity-local-algebra-comparison" tags="definition application" cite="[@Pop24, Proposition 1.2.6, Remark 1.2.20, Theorem 1.2.21; @KM98, (2.17), Proposition 5.15]"}
 For a normal complex variety, compare Cohen–Macaulay, Gorenstein, $\mathbb Q$-Gorenstein, factorial, and $\mathbb Q$-factorial. How do rational and canonical singularities connect to them? Give counterexamples to tempting converses.
 :::
 
@@ -548,7 +548,7 @@ For these surface bases, CM requires $H^1(V,L^m)=0$ for all integers $m$; Serre 
 This is the same cone construction as the simple elliptic example, with the base replaced by a familiar surface.
 :::
 
-::: {.front card-id="singularity-du-bois-definition-use" tags="definition theorem application" cite="[@KS11, Du Bois survey]"}
+::: {.front card-id="singularity-du-bois-definition-use" tags="definition theorem application" cite="[@KS11, Definition 4.3, Theorem 4.2, Corollaries 5.5 and 8.4, §10]"}
 Define Du Bois singularities. Place them relative to rational, lc/slc, and seminormal singularities, and state a cohomological use for proper varieties.
 :::
 
@@ -573,7 +573,7 @@ $$\operatorname{Gr}_F^0H^i(X^{\mathrm{an}},\mathbb C)\cong H^i(X,\mathcal O_X).$
 In particular, the natural map from singular cohomology to coherent cohomology is surjective. This is a useful bridge when studying cohomology of singular fibers and stable varieties.
 :::
 
-::: {.front card-id="singularity-seminormal-node-cusp" tags="definition application" cite="[@Pop24, §3.2; @KS11, Gorenstein Du Bois criterion]"}
+::: {.front card-id="singularity-seminormal-node-cusp" tags="definition application" cite="[@Pop24, Theorem 3.2.4, Examples 3.1.4, 3.2.5 and 3.2.6; @KS11, Corollary 8.4]"}
 Define seminormality for a reduced complex affine variety. Use a node, a cusp, and a familiar normal cone to distinguish normality, seminormality, and Du Bois singularities.
 :::
 
@@ -625,7 +625,7 @@ The class name supplies only the singularity hypothesis. Projectivity, Cartier c
 :::
 
 
-::: {.front card-id="singularities-quotient-age-criterion" tags="theorem criterion example" cite="[@Rei87, §4; @KM98, Proposition 5.20; @MS84; @Whi64; @Sta79, Corollaries 8.2 and 8.3]"}
+::: {.front card-id="singularities-quotient-age-criterion" tags="theorem criterion example" cite="[@Rei87, (4.9)(2), (4.11) and (5.2); @KM98, Proposition 5.20; @MS84; @Whi64; @Sta79, Corollaries 8.2 and 8.3]"}
 For a finite $G\subset\mathrm{GL}_n(\mathbb C)$, how do you decide whether $\mathbb C^n/G$ is klt, canonical, terminal, or Gorenstein? State the reduction to small groups and the age criterion. Test $\frac12(1,1,1)$, $\frac13(1,1,1)$, and $\frac1r(1,a)$.
 :::
 

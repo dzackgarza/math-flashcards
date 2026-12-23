@@ -802,7 +802,7 @@ The unique even unimodular negative definite lattice with no elements of square 
 Conway's group ${\operatorname{O}}(N)$ the isometries of the Leech lattice, contains the Mathieu group $M_{23}$
 :::
 
-::: {.front card-id="card-ddf5b9166ecf9426" cite="[@Nie73; @CS10, Preface to First Edition]"}
+::: {.front card-id="card-ddf5b9166ecf9426" cite="[@CS10, Chapter 16, §1 and Table 16.1, Chapter 26, §1]"}
 Discuss Niemeier lattices.
 :::
 

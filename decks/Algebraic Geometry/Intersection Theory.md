@@ -156,7 +156,7 @@ $$\int H^5=1,\quad\int H^4E=\int H^3E^2=0,\quad
 The signs come from $\mathcal O_E(E)=\mathcal O_E(-1)$, not from treating $E$ as a positive hyperplane class.
 :::
 
-::: {.front card-id="intersection-3264-complete-conics" tags="application construction" cite="[@EH16, complete conics; @Koc02]"}
+::: {.front card-id="intersection-3264-complete-conics" tags="application construction" cite="[@EH16, §8.2; @Koc02, Lemmas 2.3, 2.5 and 2.11, §§4.4–4.5 and 5.1]"}
 How many smooth plane conics over $\mathbb C$ are tangent to five general smooth conics? Explain the failure of naive Bézout and compute the corrected intersection on the space of complete conics.
 :::
 
