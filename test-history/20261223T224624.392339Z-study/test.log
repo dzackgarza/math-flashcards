@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1371, in <module>
+    ungraded_ends(artifacts)
+    ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1303, in ungraded_ends
+    with second_bridge(
+         ~~~~~~~~~~~~~^
+        Path(directory), os.environ["PATH"], "ungraded", headless=False
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) as page:
+    ^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/bridges.py", line 36, in second_bridge
+    subprocess.run(
+    ~~~~~~~~~~~~~~^
+        ["bunx", "wait-on", "-t", "60000", "http-get://127.0.0.1:1421"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        check=True,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['bunx', 'wait-on', '-t', '60000', 'http-get://127.0.0.1:1421']' returned non-zero exit status 1.

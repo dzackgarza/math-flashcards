@@ -510,7 +510,7 @@ def main(artifacts: Path) -> None:
                     [
                         "bunx",
                         "start-server-and-test",
-                        "bunx vite --host 127.0.0.1 --port 1421 --strictPort",
+                        "bunx vite --host 127.0.0.1 --port 1421 --strictPort --bypass-lock",
                         "http-get://127.0.0.1:1421",
                         "uv run --upgrade tests/study-copy.py restore",
                     ],

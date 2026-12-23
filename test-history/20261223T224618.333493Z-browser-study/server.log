@@ -1,0 +1,67 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.4.5  ready in 706 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Error: Timed out waiting for: http-get://127.0.0.1:1421
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/wait-on/lib/wait-on.js:149:31
+    at doInnerSub (/home/dzack/gitclones/math-flashcards/desktop/node_modules/rxjs/dist/cjs/internal/operators/mergeInternals.js:22:31)
+    at outerNext (/home/dzack/gitclones/math-flashcards/desktop/node_modules/rxjs/dist/cjs/internal/operators/mergeInternals.js:17:70)
+    at OperatorSubscriber._this._next (/home/dzack/gitclones/math-flashcards/desktop/node_modules/rxjs/dist/cjs/internal/operators/OperatorSubscriber.js:33:21)
+    at Subscriber.next (/home/dzack/gitclones/math-flashcards/desktop/node_modules/rxjs/dist/cjs/internal/Subscriber.js:51:18)
+    at AsyncAction.work (/home/dzack/gitclones/math-flashcards/desktop/node_modules/rxjs/dist/cjs/internal/observable/timer.js:28:28)
+    at AsyncAction._execute (/home/dzack/gitclones/math-flashcards/desktop/node_modules/rxjs/dist/cjs/internal/scheduler/AsyncAction.js:79:18)
+    at AsyncAction.execute (/home/dzack/gitclones/math-flashcards/desktop/node_modules/rxjs/dist/cjs/internal/scheduler/AsyncAction.js:67:26)
+    at AsyncScheduler.flush (/home/dzack/gitclones/math-flashcards/desktop/node_modules/rxjs/dist/cjs/internal/scheduler/AsyncScheduler.js:38:33)
+    at listOnTimeout (node:internal/timers:605:17)
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261223T224624.392339Z-study
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1371, in <module>
+    ungraded_ends(artifacts)
+    ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1303, in ungraded_ends
+    with second_bridge(
+         ~~~~~~~~~~~~~^
+        Path(directory), os.environ["PATH"], "ungraded", headless=False
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) as page:
+    ^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/bridges.py", line 36, in second_bridge
+    subprocess.run(
+    ~~~~~~~~~~~~~~^
+        ["bunx", "wait-on", "-t", "60000", "http-get://127.0.0.1:1421"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        check=True,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['bunx', 'wait-on', '-t', '60000', 'http-get://127.0.0.1:1421']' returned non-zero exit status 1.
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 112 by signal 2

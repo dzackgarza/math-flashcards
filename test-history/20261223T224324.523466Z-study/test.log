@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1370, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study.py", line 1048, in main
+    assert not undocumented, undocumented
+           ^^^^^^^^^^^^^^^^
+AssertionError: ['grade_intent.reveal_ms', 'grade_intent.grade_ms', 'grade_intent.unfocused_ms']

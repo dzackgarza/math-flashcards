@@ -26,7 +26,16 @@ def second_bridge(
     }
     with (artifacts / f"{name}-server.log").open("w") as log:
         bridge = subprocess.Popen(
-            ["bunx", "vite", "--host", "127.0.0.1", "--port", "1421", "--strictPort"],
+            [
+                "bunx",
+                "vite",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "1421",
+                "--strictPort",
+                "--bypass-lock",
+            ],
             cwd=desktop,
             env=environment,
             stdout=log,
