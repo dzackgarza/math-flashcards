@@ -345,6 +345,25 @@ def presentation_outcome(study: Study) -> None:
     ]
 
 
+def lost_reply(study: Study) -> None:
+    """A grade whose reply is lost is the only outcome when the user leaves the card."""
+    session, card = study.begin()
+    study.refuse("record.sqlite3", "presentation")
+    assert study.answer(session, card["presentation"]) == ""
+    study.permit("record.sqlite3")
+    study.stop()
+    study.start()
+    study.result(
+        "study-presentation-end",
+        presentation=card["presentation"],
+        reveal_ms=TIMING["reveal_ms"],
+        unfocused_ms=TIMING["unfocused_ms"],
+    )
+    responses = study.rows("select presentation, grade, recovered from response")
+    assert responses == [(card["presentation"], "good", 0)], responses
+    assert study.rows("select * from presentation_end") == []
+
+
 CASES = {
     case.__name__: case
     for case in (
@@ -355,6 +374,7 @@ CASES = {
         grade_not_applied,
         undo,
         presentation_outcome,
+        lost_reply,
     )
 }
 

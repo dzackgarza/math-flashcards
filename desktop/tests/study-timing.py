@@ -85,6 +85,12 @@ def main(artifacts: Path) -> None:
                     page.clock.run_for(16)
                 assert opened.value.ok, opened.value.text()
                 view = opened.value.json()["view"]
+                with closing(sqlite3.connect(record_path)) as record:
+                    started = record.execute(
+                        "select s.card_id, s.deck_path, v.id from editor_view_start s left join editor_view v on v.view_start=s.id where s.id=?",
+                        (view,),
+                    ).fetchone()
+                assert started == ("focus", "Timing/Checks.md", None), started
                 expect(editor).to_contain_text("Measure time without focus.")
                 page.clock.fast_forward(1000)
                 focused = subprocess.check_output(
