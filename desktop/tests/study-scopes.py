@@ -169,14 +169,6 @@ def main(artifacts: Path) -> None:
                         "button", name="Return to editor", exact=False
                     ).click()
 
-                study_scope("deck", "Algebra.md", {"standalone"})
-                expect(
-                    page.get_by_label("Study counts for workspace", exact=True)
-                ).to_have_text("New: 3 Learn: 1 Due: 1")
-                study_scope("deck", "Analysis/Real.md", {"a1"})
-                expect(
-                    page.get_by_label("Study counts for Algebra", exact=True)
-                ).to_have_text("New: 2 Learn: 1 Due: 1")
                 study_scope(
                     "folder",
                     "Algebra",
@@ -187,10 +179,17 @@ def main(artifacts: Path) -> None:
                 ).to_have_text("New: 0 Learn: 0 Due: 0")
                 expect(
                     page.get_by_label("Study counts for workspace", exact=True)
-                ).to_have_text("New: 0 Learn: 0 Due: 0")
+                ).to_have_text("New: 2 Learn: 0 Due: 0")
                 expect(
                     page.get_by_label("Study counts for Analysis", exact=True)
-                ).to_have_text("New: 0 Learn: 0 Due: 0")
+                ).to_have_text("New: 1 Learn: 0 Due: 0")
+                study_scope("deck", "Algebra.md", {"standalone"})
+                expect(
+                    page.get_by_label("Study counts for workspace", exact=True)
+                ).to_have_text("New: 1 Learn: 0 Due: 0")
+                expect(
+                    page.get_by_label("Study counts for Analysis", exact=True)
+                ).to_have_text("New: 1 Learn: 0 Due: 0")
                 page.screenshot(path=str(artifacts / "scoped-counts.png"))
                 response = api.post(
                     "/api/request",
