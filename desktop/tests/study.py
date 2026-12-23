@@ -302,6 +302,9 @@ def main(artifacts: Path) -> None:
                         "setting_change",
                         "parameter_set",
                         "presentation_end",
+                        "editor_view_start",
+                        "reveal",
+                        "grade_intent",
                     } <= tables, tables
                     response_columns = {
                         column[1]
@@ -312,11 +315,11 @@ def main(artifacts: Path) -> None:
                     )
                     assert record.execute(
                         'select version from "schema"'
-                    ).fetchall() == [(1,), (2,), (3,)]
+                    ).fetchall() == [(1,), (2,), (3,), (4,)]
                     writer = record.execute(
                         "select app_release, anki_version, schema_version from writer"
                     ).fetchone()
-                    assert writer[0] and writer[1] and writer[2] == 3, writer
+                    assert writer[0] and writer[1] and writer[2] == 4, writer
                     assert record.execute(
                         "select kind, path from store_event where kind!='backed-up'"
                     ).fetchall() == [("created", str(workspace))]
@@ -1015,7 +1018,7 @@ def main(artifacts: Path) -> None:
                         )
                     ).to_be_visible()
                     expect(study).to_contain_text(
-                        re.compile("Studied ⁨13⁩ cards\\s.*today", re.S)
+                        re.compile("Studied ⁨13⁩ cards\\s.*today", re.DOTALL)
                     )
                     assert {
                         "study-image",
@@ -1208,8 +1211,9 @@ def main(artifacts: Path) -> None:
                 assert response.json()["store"] == str(historical)
                 with closing(sqlite3.connect(historical / "record.sqlite3")) as record:
                     for table, rows in expected_rows.items():
+                        width = len(rows[0]) if rows else None
                         actual = [
-                            list(row)
+                            list(row)[:width]
                             for row in record.execute(
                                 f'SELECT * FROM "{table}" ORDER BY id'
                             )
@@ -1225,7 +1229,7 @@ def main(artifacts: Path) -> None:
                             assert not added, (table, added)
                     assert record.execute(
                         'select version from "schema" order by version'
-                    ).fetchall() == [(1,), (2,), (3,)]
+                    ).fetchall() == [(1,), (2,), (3,), (4,)]
                     assert record.execute(
                         "select count(*) from image_reference"
                     ).fetchone() == (0,)
@@ -1358,7 +1362,7 @@ def ungraded_ends(artifacts: Path) -> None:
             )
             assert record.execute(
                 "select version from schema order by version"
-            ).fetchall() == [(1,), (2,), (3,)]
+            ).fetchall() == [(1,), (2,), (3,), (4,)]
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ browser. `just test-commit` includes it.
 | --- | --- |
 | Open a workspace of fixture decks that was never studied | The tree shows a new count on each deck and folder; no learning or review count. The store directory has `store.json` and `record.sqlite3`. The record has a `card_change` row and a `content` row for each card. |
 | Select **Study** on the workspace | The front of one card shows. The back and the grades are hidden. The record has one `session` row and one `presentation` row. |
-| Wait 2 s, then press Space | The back shows. Four grades show, each with an interval label. |
+| Wait 2 s, then press Space | The back shows. Four grades show, each with an interval label. Before a grade, the record has one `reveal` row for that presentation, with `reveal_ms` within 100 ms of 2000. |
 | Wait 1 s, then press 3 | The next card shows. The store has one review log row. The card's stored interval agrees with the label that Good showed. |
 | Read the `review` view | The first row has every field of FR-028: time and offset, card ID, deck path, folder, deck title, tags, the front and back shown, session and position, kind, scheduler day, `reveal_ms` within 100 ms of 2000, `grade_ms` within 100 ms of 1000, grade, four offered intervals, state before and after, target recall, parameter set, and writer. Its `revlog_*` values equal the store's review log row. |
 | Read the record with a second `sqlite3` connection while the app runs, then grade a card | The connection reads every row. The grade succeeds. |
@@ -38,7 +38,7 @@ browser. `just test-commit` includes it.
 | Press Escape with a card on screen | The `presentation` row has no `response` row. The session has a `session_end` row with cause `left`. |
 | Run the four queries of `contracts/learning-record.md` | Each gives the numbers that the grades of the scenario imply. |
 | Compare the record's schema with `docs/study-record.md` | The document names every table and every column. |
-| Grade a card, then end the bridge host with `SIGKILL` | After the window's next request, the grade is in the store and in the record. The session that had no end has a `session_end` row with cause `recovered`. |
+| Grade a card, then end the bridge host with `SIGKILL` | After the window's next request, the grade is in the store and in the record, with its presentation and its times. The session that had no end has a `session_end` row with cause `recovered`. |
 | Grade a card Again and wait for its learning delay | The same card returns in the session. |
 | Study a card with a macro equation and a TikZ-cd diagram | The equation and the diagram render. A screenshot goes to `desktop/test-artifacts/`. |
 | Stop the app; set several cards due today with the `anki` library; start the app | The tree shows review counts for their decks and folders. The record has one `response` row, with `recovered` set and empty times, for each review log row that the library wrote. |
@@ -52,7 +52,8 @@ browser. `just test-commit` includes it.
 | Put one `card-id` in two decks | The sync result names both decks. The note stays with the first deck. |
 | Set new cards per day to 3 and study the workspace | Exactly 3 new cards are offered. The record has a `setting_change` row with the earlier and the later value. |
 | Set target recall to 1.0 | The field shows its bound; the stored setting is unchanged. |
-| Open a card in the editor for 2 s, then select another card | The record has one `editor_view` row for the first card with `shown_ms` within 100 ms of 2000. |
+| Open a card in the editor for 2 s, then select another card | The record has an `editor_view_start` row for each of the two cards, and one `editor_view` row, for the first card, with `shown_ms` within 100 ms of 2000. |
+| Run `just test-host tests/study-recording.py` | Each fact of Study is in the record after a stop at the moment after it occurred: the start of an editor view, a reveal, a grade that Anki stored, a grade that Anki did not store, and an undo. A presentation has one outcome. **Recall by folder** and **Calibration** count a recovered grade of a review card once. |
 | Open **Statistics** | The two analyses are listed with their titles and summaries. |
 | Run each analysis | `recall_by_folder` gives the numbers that the grades imply. The numbers of grades in the bands of `calibration` sum to the number of review grades that were not undone. |
 | Dump every record row, run each analysis, and dump again | The two dumps are equal. |

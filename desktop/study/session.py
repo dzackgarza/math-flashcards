@@ -9,14 +9,16 @@ from anki.scheduler.v3 import CardAnswer, QueuedCards, SchedulingState
 from pydantic import TypeAdapter
 
 from study.record import Presentation, Response
-from study.store import Store, Stores, deck_name
+from study.store import Store, deck_name
 from study.sync import DeckState
 from study.values import (
     AnswerRequest,
     Begun,
     Counts,
     GradeLabels,
+    PresentationEndRequest,
     Queue,
+    RevealRequest,
     Scope,
     StudyCard,
     StudyError,
@@ -25,8 +27,9 @@ from study.values import (
     StudyNext,
     StudyReady,
     Value,
-    PresentationEndRequest,
     ViewedRequest,
+    ViewStarted,
+    ViewStartRequest,
 )
 
 QUEUES: dict[int, Queue] = {
@@ -282,12 +285,7 @@ def answer(store: Store, request: AnswerRequest) -> StudyNext:
         raise stale()
     queued = queue.cards[0]
     card = collection.get_card(AnkiCardId(queued.card.id))
-    if (
-        card.note().guid != latest[1]
-        or store.record.connection.execute(
-            "select 1 from response where presentation=?", (request.presentation,)
-        ).fetchone()
-    ):
+    if card.note().guid != latest[1] or store.record.outcome(request.presentation):
         raise stale()
     ratings = {
         "again": CardAnswer.AGAIN,
@@ -301,6 +299,14 @@ def answer(store: Store, request: AnswerRequest) -> StudyNext:
     )
     answer.milliseconds_taken = min(
         request.timing.reveal_ms + request.timing.grade_ms, card.time_limit()
+    )
+    store.record.grade_intent(
+        request.presentation,
+        request.grade,
+        request.timing.reveal_ms,
+        request.timing.grade_ms,
+        request.timing.unfocused_ms,
+        answer.answered_at_millis,
     )
     collection.sched.answer_card(answer)
     leech = collection.sched.state_is_leech(answer.new_state)
@@ -347,20 +353,45 @@ def end(store: Store, session: int) -> Value:
     return Value()
 
 
-def presentation_end(store: Store, request: PresentationEndRequest) -> Value:
-    store.record.presentation_end(
-        request.presentation, request.reveal_ms, request.unfocused_ms
-    )
+def reveal(store: Store, request: RevealRequest) -> Value:
+    if (
+        store.record.connection.execute(
+            "select 1 from reveal where presentation=?", (request.presentation,)
+        ).fetchone()
+        is None
+    ):
+        store.record.reveal(request.presentation, request.reveal_ms)
     return Value()
 
 
-def viewed(stores: Stores, request: ViewedRequest, workspace: str) -> Value:
-    store = stores.attached(workspace)
-    if store is not None:
+def presentation_end(store: Store, request: PresentationEndRequest) -> Value:
+    if not store.record.outcome(request.presentation):
+        store.record.presentation_end(
+            request.presentation, request.reveal_ms, request.unfocused_ms
+        )
+    return Value()
+
+
+def view_start(store: Store, request: ViewStartRequest) -> ViewStarted:
+    return ViewStarted(
+        view=store.record.editor_view_start(request.card_id, request.deck)
+    )
+
+
+def viewed(store: Store, request: ViewedRequest) -> Value:
+    connection = store.record.connection
+    started = connection.execute(
+        "select card_id, deck_path from editor_view_start where id=?", (request.view,)
+    ).fetchone()
+    if started is None:
+        raise stale()
+    if (
+        connection.execute(
+            "select 1 from editor_view where view_start=?", (request.view,)
+        ).fetchone()
+        is None
+    ):
         store.record.editor_view(
-            request.card_id,
-            request.deck,
-            request.shown_ms,
-            request.unfocused_ms,
+            *started, request.shown_ms, request.unfocused_ms, request.view
         )
     return Value()

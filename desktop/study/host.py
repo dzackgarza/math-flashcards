@@ -14,7 +14,9 @@ from study.session import (
     finished,
     next_card,
     presentation_end,
+    reveal,
     undo,
+    view_start,
     viewed,
 )
 from study.settings import apply_fit, fit, set_settings
@@ -30,6 +32,7 @@ from study.values import (
     New,
     PresentationEndRequest,
     Request,
+    RevealRequest,
     SessionRequest,
     SettingsRequest,
     StudyError,
@@ -37,6 +40,7 @@ from study.values import (
     SyncRequest,
     Value,
     ViewedRequest,
+    ViewStartRequest,
     WorkspaceRequest,
 )
 
@@ -61,13 +65,14 @@ def main(*, release: str) -> None:
                                 result = stores.attach(workspace, identity)
                             case AttachRequest(choice=New()):
                                 result = stores.create(workspace).opened()
-                            case ViewedRequest():
-                                result = viewed(stores, request, workspace)
                             case (
                                 SyncRequest()
                                 | BeginRequest()
                                 | AnswerRequest()
                                 | PresentationEndRequest()
+                                | RevealRequest()
+                                | ViewStartRequest()
+                                | ViewedRequest()
                                 | SessionRequest()
                                 | SettingsRequest()
                                 | ApplyFitRequest()
@@ -108,6 +113,12 @@ def main(*, release: str) -> None:
                                         result = answer(store, request)
                                     case PresentationEndRequest():
                                         result = presentation_end(store, request)
+                                    case RevealRequest():
+                                        result = reveal(store, request)
+                                    case ViewStartRequest():
+                                        result = view_start(store, request)
+                                    case ViewedRequest():
+                                        result = viewed(store, request)
                                     case SessionRequest(action="study-next"):
                                         result = next_card(store, request.session)
                                     case SessionRequest(action="study-undo"):

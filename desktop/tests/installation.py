@@ -18,7 +18,6 @@ from pathlib import Path
 
 from evidence import evidence
 
-
 SAGE_RUNTIME = [
     "sudo",
     "-n",
@@ -208,10 +207,15 @@ def study_installation(artifacts: Path) -> None:
         requests = [
             {"action": "study-open", "workspace": str(workspace)},
             {
-                "action": "study-viewed",
+                "action": "study-view-start",
                 "workspace": str(workspace),
                 "deck": "Basics.md",
                 "card_id": "study-absolute-value",
+            },
+            {
+                "action": "study-viewed",
+                "workspace": str(workspace),
+                "view": 1,
                 "shown_ms": 2000,
                 "unfocused_ms": 0,
             },

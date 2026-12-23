@@ -440,7 +440,11 @@ record changes, and the earlier analyses give the same results.
   exists.
 - A grade is recorded by the scheduler and the app stops before it writes its own entry:
   at the next start the app writes the missing entry from the scheduler's log and marks
-  it as recovered (FR-036).
+  it as recovered. The entry has the presentation and the measured times of the grade
+  (FR-036).
+- The app stops while a card is open in the editor, after a reveal, or after the
+  scheduler undid a grade: the record holds the start of the view (FR-058) and the reveal
+  (FR-028), and at the next start the app writes the entry of the undo (FR-031).
 - The user's attention leaves the app while a card is on screen: the record gives the time without focus (FR-028), apart from the total time.
 - The date changes during a session: cards due on the new day become available by the scheduler's day boundary: the queue and the counts are those of the new day at
   the next request to the scheduler (the next card, the next reading of the finished
@@ -1045,7 +1049,11 @@ Anki's review log has one row for each grade, with these values (Anki:
   of the four grades offered; the scheduler's state and memory estimate for the card
   before and after; and the scheduling settings and parameter set in effect. The time without focus is the
   time, inside the presentation, in which the page was hidden or the window did not have
-  the input focus; it is one total for the time before and after the reveal. A presentation that ends with no grade records, at its end, whether the back
+  the input focus; it is one total for the time before and after the reveal. The system MUST write each of
+  these facts when it occurs: the reveal, with the time to it, before the grade or the end
+  of the presentation; the grade, with its times, before the scheduler gets it. A
+  presentation has at most one outcome, a grade or one end with no grade; a later report of
+  an outcome adds nothing. A presentation that ends with no grade records, at its end, whether the back
   was shown, the time to the reveal when it was, and its time without focus. The time in which a dialog
   of the app is open over the card counts in the time to reveal or to grade, and not in
   the time without focus. The folder dialog of the desktop (**Choose copy folder**)
@@ -1090,9 +1098,12 @@ Anki's review log has one row for each grade, with these values (Anki:
   (Scheduler settings). The app has no function that makes a manual row (`ease` 0); a
   manual row that the log holds is in the record with an empty grade. An entry that the app writes
   at a later start, for a grade that it did not record when the grade was made, is
-  marked as recovered. In it, the presentation, the time to reveal, the time to grade,
-  the time without focus, and the scheduler's state after the grade are empty, and the
-  time of the grade is Anki's.
+  marked as recovered. In it, the scheduler's state after the grade is empty, and the
+  time of the grade is Anki's. When the app sent the grade, the entry has the
+  presentation, the time to reveal, the time to grade, and the time without focus that the
+  app wrote before it sent the grade (FR-028). The app finds that grade by the identity of
+  the row in Anki's review log. For a row that the app did not send (a grade made outside
+  the app, or by a release that did not write the sent grade), these fields are empty.
 - **FR-037**: The learning record MUST be readable with standard data tools, without
   this app and without Anki, while the app runs and when it does not. It is one SQLite 3
   database file in write-ahead-log mode, with no extension module, no encryption, and no
@@ -1188,6 +1199,9 @@ Anki's review log has one row for each grade, with these values (Anki:
 | Run a fit and reject it | | Not recorded. A rejected fit changes no schedule and no setting, and the same fit can be computed again from the scheduler history. |
 
 - **FR-058**: The system MUST record each time a card is open in the editor: the card, the time, how long it was open, and how long the window was without focus.
+  The start of the view is written when the card opens, and its end, with the two times,
+  when the card leaves the editor. A view that a stop of the app interrupted has its start
+  and no end: its duration is unknown.
   A card is open in the editor while it is the selected card of the card list of the
   open deck file; the place of the text cursor does not count. This includes a card that
   the user opens from Study with **Edit**. The Study screen itself is not an editor
@@ -1207,7 +1221,9 @@ Anki's review log has one row for each grade, with these values (Anki:
 - **FR-055**: Users MUST be able to list the analyses in the app, run one, and see its
   result, under the name **Statistics**. A failure of one analysis MUST NOT affect study
   or another analysis.
-- **FR-056**: The first analyses MUST be these two. Neither counts a recovered entry.
+- **FR-056**: The first analyses MUST be these two. A recovered entry that has its
+  presentation counts once, as each other grade. A recovered entry with no presentation is
+  not counted (FR-036).
   1. **Recall by folder.** One row for each folder and month that has presentations
      whose grade was not undone. The folder is the path, relative to the workspace, of
      the folder that directly holds the deck; it is empty for a deck at the top level,
@@ -1343,8 +1359,8 @@ Anki's review log has one row for each grade, with these values (Anki:
   the text that Anki's formatting gives for the stored interval), and Anki's own database
   check reports no problem in the store.
 - **SC-009**: 100% of presentations, graded or not, are in the learning record with every
-  field of FR-028. Every grade in the scheduler's log has its entry in the learning
-  record.
+  field of FR-028 that occurred and that the app could observe before a stop. Every grade
+  in the scheduler's log has its entry in the learning record.
 - **SC-010**: Across undo, card edits, moves, removals, deck reorganization, the installation of a
   new release,
   **Rebuild cached data**, and a change of the workspace path, zero entries of the

@@ -71,10 +71,20 @@ def main(artifacts: Path) -> None:
                 page.clock.pause_at(
                     page.evaluate("new Date(Date.now() + 1000).toISOString()")
                 )
-                page.locator(".card-row-label").filter(
-                    has_text="Measure time without focus."
-                ).click()
-                page.clock.run_for(16)
+                with page.expect_response(
+                    lambda response: (
+                        response.url.endswith("/api/request")
+                        and response.request.post_data_json.get("action")
+                        == "study-view-start"
+                        and response.request.post_data_json["card_id"] == "focus"
+                    )
+                ) as opened:
+                    page.locator(".card-row-label").filter(
+                        has_text="Measure time without focus."
+                    ).click()
+                    page.clock.run_for(16)
+                assert opened.value.ok, opened.value.text()
+                view = opened.value.json()["view"]
                 expect(editor).to_contain_text("Measure time without focus.")
                 page.clock.fast_forward(1000)
                 focused = subprocess.check_output(
@@ -89,7 +99,7 @@ def main(artifacts: Path) -> None:
                         response.url.endswith("/api/request")
                         and response.request.post_data_json.get("action")
                         == "study-viewed"
-                        and response.request.post_data_json.get("card_id") == "focus"
+                        and response.request.post_data_json["view"] == view
                     )
                 ) as viewed:
                     page.locator(".card-row-label").filter(has_text="Unknown").click()
@@ -97,7 +107,8 @@ def main(artifacts: Path) -> None:
                 assert viewed.value.ok, viewed.value.text()
                 with closing(sqlite3.connect(record_path)) as record:
                     editor_view = record.execute(
-                        "select card_id,deck_path,shown_ms,unfocused_ms from editor_view order by id desc limit 1"
+                        "select card_id,deck_path,shown_ms,unfocused_ms from editor_view where view_start=?",
+                        (view,),
                     ).fetchone()
                 assert editor_view[:2] == ("focus", "Timing/Checks.md"), editor_view
                 assert abs(editor_view[2] - 2000) <= 100, editor_view
@@ -120,9 +131,11 @@ def main(artifacts: Path) -> None:
                     sent: list[str] = []
                     page.on(
                         "request",
-                        lambda request: sent.append(request.post_data_json["action"])
-                        if request.url.endswith("/api/request")
-                        else None,
+                        lambda request: (
+                            sent.append(request.post_data_json["action"])
+                            if request.url.endswith("/api/request")
+                            else None
+                        ),
                     )
                     page.evaluate(
                         """() => {
@@ -204,8 +217,22 @@ def main(artifacts: Path) -> None:
                             page.clock.fast_forward(500)
                         else:
                             page.clock.fast_forward(2000)
-                        page.keyboard.press("Space")
-                        page.clock.run_for(16)
+                        with page.expect_response(
+                            lambda response: (
+                                response.url.endswith("/api/request")
+                                and response.request.post_data_json.get("action")
+                                == "study-reveal"
+                            )
+                        ) as revealed:
+                            page.keyboard.press("Space")
+                            page.clock.run_for(16)
+                        assert revealed.value.ok, revealed.value.text()
+                        with closing(sqlite3.connect(record_path)) as record:
+                            shown, reveal_ms = record.execute(
+                                "select p.card_id, r.reveal_ms from reveal r join presentation p on p.id=r.presentation order by r.id desc limit 1"
+                            ).fetchone()
+                        assert shown == identity, shown
+                        assert abs(reveal_ms - 2000) <= 100, (identity, reveal_ms)
                         expect(
                             study.get_by_role("button", name="Easy", exact=False)
                         ).to_be_visible()

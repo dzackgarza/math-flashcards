@@ -32,6 +32,13 @@ class Study:
         self.artifacts = artifacts
         self.workspace = root / "workspace"
         self.workspace.mkdir()
+        self.environment = os.environ | {
+            "HOME": str(root),
+            "XDG_DATA_HOME": str(root / "data"),
+            "XDG_STATE_HOME": str(root / "state"),
+            "XDG_CACHE_HOME": str(root / "cache"),
+            "XDG_CONFIG_HOME": str(root / "config"),
+        }
         self.start()
         self.store = Path(self.result("study-open")["store"])
         source = self.workspace / "Cards.md"
@@ -73,14 +80,7 @@ class Study:
                     "--release",
                     "study-recording",
                 ],
-                env=os.environ
-                | {
-                    "HOME": str(self.root),
-                    "XDG_DATA_HOME": str(self.root / "data"),
-                    "XDG_STATE_HOME": str(self.root / "state"),
-                    "XDG_CACHE_HOME": str(self.root / "cache"),
-                    "XDG_CONFIG_HOME": str(self.root / "config"),
-                },
+                env=self.environment,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=log,
@@ -147,6 +147,29 @@ class Study:
             sqlite3.connect(f"file:{self.store / 'record.sqlite3'}?mode=ro", uri=True)
         ) as connection:
             return connection.execute(query).fetchall()
+
+    def analysis(self, name: str) -> list[list[Json]]:
+        """Run one analysis as the app does, and return its rows."""
+        completed = subprocess.run(
+            [
+                (DESKTOP / "runtime.txt").read_text().strip(),
+                "-I",
+                str(DESKTOP / "backend.py"),
+            ],
+            input=json.dumps(
+                {
+                    "action": "analysis-run",
+                    "record": str(self.store / "record.sqlite3"),
+                    "name": name,
+                }
+            )
+            + "\n",
+            env=self.environment,
+            stdout=subprocess.PIPE,
+            text=True,
+            check=True,
+        )
+        return json.loads(completed.stdout)["rows"]
 
     def reviews(self) -> int:
         """Count the entries of Anki's review log while no host runs."""
@@ -220,6 +243,26 @@ def grade_applied(study: Study) -> None:
     assert study.rows("select count(*) from response") == [(1,)]
     study.stop()
     assert study.reviews() == 1
+
+
+def recovered_analysis(study: Study) -> None:
+    """Each analysis counts a recovered grade of a review card once."""
+    study.stop()
+    with closing(Collection(str(study.store / "collection.anki2"))) as collection:
+        collection.sched.set_due_date(collection.find_cards(""), "0")
+    study.start()
+    study.result("study-open")
+    session, card = study.begin()
+    study.refuse("record.sqlite3", "response")
+    assert study.answer(session, card["presentation"]) == ""
+    study.permit("record.sqlite3")
+    study.reopen()
+    study.stop()
+    assert study.rows("select kind, recovered from review") == [("review", 1)]
+    recall = study.analysis("recall_by_folder")
+    assert [row[2:] for row in recall] == [[1, 0.0, TIMING["reveal_ms"]]], recall
+    calibration = study.analysis("calibration")
+    assert [(row[1], row[3]) for row in calibration] == [(1, 1.0)], calibration
 
 
 def grade_not_applied(study: Study) -> None:
@@ -308,6 +351,7 @@ CASES = {
         editor_view,
         reveal,
         grade_applied,
+        recovered_analysis,
         grade_not_applied,
         undo,
         presentation_outcome,

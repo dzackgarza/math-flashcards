@@ -475,6 +475,7 @@ export const syncResultSchema = z.strictObject({
     z.strictObject({ card_id: cardIdSchema, paths: z.array(deckPathSchema) }),
   ),
 });
+export const studyViewStartedSchema = z.strictObject({ view: rowIdSchema });
 export const studyBegunSchema = z.strictObject({
   session: rowIdSchema,
   next: studyNextSchema,
@@ -615,10 +616,21 @@ export const studyRequestSchema = z.discriminatedUnion("action", [
     unfocused_ms: millisecondsSchema,
   }),
   z.strictObject({
-    action: z.literal("study-viewed"),
+    action: z.literal("study-reveal"),
+    workspace: z.string(),
+    presentation: rowIdSchema,
+    reveal_ms: millisecondsSchema,
+  }),
+  z.strictObject({
+    action: z.literal("study-view-start"),
     workspace: z.string(),
     card_id: cardIdSchema,
     deck: deckPathSchema,
+  }),
+  z.strictObject({
+    action: z.literal("study-viewed"),
+    workspace: z.string(),
+    view: rowIdSchema,
     shown_ms: millisecondsSchema,
     unfocused_ms: millisecondsSchema,
   }),

@@ -11,7 +11,7 @@ from pathlib import Path
 from time import time_ns
 from typing import Literal
 
-from study.values import Value
+from study.values import Grade, Value
 
 type RecordScalar = str | int | float | None
 
@@ -49,6 +49,10 @@ TABLES = {
 }
 
 IMAGE_REFERENCE = "content integer not null references content(id), label text not null, name text not null"
+EDITOR_VIEW_START = "card_id text not null, deck_path text not null"
+VIEW_START = "view_start integer references editor_view_start(id)"
+REVEAL = "presentation integer not null unique references presentation(id), reveal_ms integer not null"
+GRADE_INTENT = "presentation integer not null references presentation(id), grade text not null, reveal_ms integer not null, grade_ms integer not null, unfocused_ms integer not null, answered_ms integer not null"
 PRESENTATION_END = "presentation integer not null references presentation(id), back_shown integer not null, reveal_ms integer, unfocused_ms integer not null"
 
 
@@ -150,6 +154,24 @@ class Record:
                     f"create table presentation_end ({COMMON}, {PRESENTATION_END})"
                 )
                 self.schema(3, json.dumps({"presentation_end": PRESENTATION_END}))
+        if (
+            self.connection.execute('select 1 from "schema" where version=4').fetchone()
+            is None
+        ):
+            added = {
+                "editor_view_start": EDITOR_VIEW_START,
+                "reveal": REVEAL,
+                "grade_intent": GRADE_INTENT,
+            }
+            with self.connection:
+                for table, fields in added.items():
+                    self.connection.execute(
+                        f"create table {table} ({COMMON}, {fields})"
+                    )
+                self.connection.execute(
+                    f"alter table editor_view add column {VIEW_START}"
+                )
+                self.schema(4, json.dumps(added | {"editor_view": VIEW_START}))
 
     def add_writer(self, release: str, anki_version: str) -> int:
         writer = self.connection.execute(
@@ -159,7 +181,7 @@ class Record:
         with self.connection:
             self.connection.execute(
                 "insert into writer values (?, ?, ?, ?, ?, ?, ?)",
-                (writer, at_ms, offset, writer, release, anki_version, 3),
+                (writer, at_ms, offset, writer, release, anki_version, 4),
             )
         return writer
 
@@ -167,6 +189,35 @@ class Record:
         return self.insert(
             'insert into "schema" (at_ms, utc_offset_min, writer, version, added) values (?, ?, ?, ?, ?)',
             (version, added),
+        )
+
+    def reveal(self, presentation: int, reveal_ms: int) -> int:
+        return self.insert(
+            "insert into reveal (at_ms, utc_offset_min, writer, presentation, reveal_ms) values (?, ?, ?, ?, ?)",
+            (presentation, reveal_ms),
+        )
+
+    def grade_intent(
+        self,
+        presentation: int,
+        grade: Grade,
+        reveal_ms: int,
+        grade_ms: int,
+        unfocused_ms: int,
+        answered_ms: int,
+    ) -> int:
+        return self.insert(
+            "insert into grade_intent (at_ms, utc_offset_min, writer, presentation, grade, reveal_ms, grade_ms, unfocused_ms, answered_ms) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (presentation, grade, reveal_ms, grade_ms, unfocused_ms, answered_ms),
+        )
+
+    def outcome(self, presentation: int) -> bool:
+        return (
+            self.connection.execute(
+                "select 1 from response where presentation=:id union all select 1 from presentation_end where presentation=:id",
+                {"id": presentation},
+            ).fetchone()
+            is not None
         )
 
     def presentation_end(
@@ -202,12 +253,23 @@ class Record:
             (session, cause),
         )
 
+    def editor_view_start(self, card_id: str, deck_path: str) -> int:
+        return self.insert(
+            "insert into editor_view_start (at_ms, utc_offset_min, writer, card_id, deck_path) values (?, ?, ?, ?, ?)",
+            (card_id, deck_path),
+        )
+
     def editor_view(
-        self, card_id: str, deck_path: str, shown_ms: int, unfocused_ms: int
+        self,
+        card_id: str,
+        deck_path: str,
+        shown_ms: int,
+        unfocused_ms: int,
+        view_start: int,
     ) -> int:
         return self.insert(
-            "insert into editor_view (at_ms, utc_offset_min, writer, card_id, deck_path, shown_ms, unfocused_ms) values (?, ?, ?, ?, ?, ?, ?)",
-            (card_id, deck_path, shown_ms, unfocused_ms),
+            "insert into editor_view (at_ms, utc_offset_min, writer, card_id, deck_path, shown_ms, unfocused_ms, view_start) values (?, ?, ?, ?, ?, ?, ?, ?)",
+            (card_id, deck_path, shown_ms, unfocused_ms, view_start),
         )
 
     def session(self, kind: str, path: str | None) -> int:
