@@ -28,6 +28,7 @@ lint-prose-citations:
 
 [private]
 test-push: test
+    @ai-review-ci repo-sweep
 
 [private]
 test-commit: test desktop-boundaries desktop-types desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg")
