@@ -16,6 +16,7 @@ from pathlib import Path
 
 import psutil
 from evidence import evidence
+from image_server import WIDTH, image_server
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as conditions
@@ -72,11 +73,26 @@ def data_home_defaults(artifacts: Path) -> None:
 
 def main(artifacts: Path) -> None:
     desktop = Path(__file__).resolve().parents[1]
-    with tempfile.TemporaryDirectory(prefix="flashcards-native-study-") as temporary:
+    with (
+        tempfile.TemporaryDirectory(prefix="flashcards-native-study-") as temporary,
+        image_server() as remote,
+    ):
         root = Path(temporary) / "home"
         root.mkdir()
         workspace = Path(temporary) / "workspace"
         shutil.copytree(desktop / "tests" / "fixtures" / "study", workspace)
+        basics = workspace / "Basics.md"
+        source = basics.read_text()
+        assert source.count("![A triangle][shape]") == 1, source
+        basics.write_text(
+            source.replace(
+                "![A triangle][shape]",
+                f"![A triangle][shape]\n\n![Remote inline]({remote})\n\n"
+                "![Remote reference][remote]",
+            ).replace(
+                "[shape]: triangle.svg", f"[shape]: triangle.svg\n[remote]: {remote}"
+            )
+        )
         preferences = root / "config" / "dev.math.flashcards" / "preferences.json"
         preferences.parent.mkdir(parents=True)
         preferences.write_text(json.dumps({"workspace": str(workspace)}))
@@ -124,6 +140,24 @@ def main(artifacts: Path) -> None:
                         "Study cards ready",
                     )
                 )
+
+                def remote_pictures(region: str) -> None:
+                    for name in ("Remote inline", "Remote reference"):
+                        shown = wait.until(
+                            conditions.visibility_of_element_located(
+                                (By.CSS_SELECTOR, f'{region} img[alt="{name}"]')
+                            )
+                        )
+                        wait.until(
+                            lambda _, shown=shown: (
+                                driver.execute_script(
+                                    "return arguments[0].naturalWidth", shown
+                                )
+                                == WIDTH
+                            )
+                        )
+                        assert shown.get_attribute("src") == remote, name
+
                 payload = json.dumps(
                     {"action": "study-open", "workspace": str(workspace)}
                 )
@@ -271,6 +305,7 @@ def main(artifacts: Path) -> None:
                         back_picture,
                     )
                 )
+                remote_pictures(".side-editor.front")
                 driver.save_screenshot(str(artifacts / "native-editor-image.png"))
                 driver.find_element(
                     By.CSS_SELECTOR, 'button[aria-label="Workspace"]'
@@ -341,6 +376,7 @@ def main(artifacts: Path) -> None:
                             )
                         )
                         assert picture.get_attribute("src").startswith("blob:")
+                        remote_pictures('section[aria-label="Study session"]')
                         driver.save_screenshot(
                             str(artifacts / "native-study-image.png")
                         )

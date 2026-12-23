@@ -19,6 +19,7 @@ from pathlib import Path
 import psutil
 from anki.collection import Collection
 from evidence import evidence
+from image_server import WIDTH, image_server
 from playwright.sync_api import (
     APIRequestContext,
     Browser,
@@ -141,7 +142,9 @@ def stop_host() -> None:
 def open_workspace(playwright: Playwright, workspace: Path) -> tuple[Browser, Page]:
     browser = playwright.chromium.launch(headless=False)
     page = browser.new_page(
-        viewport={"width": 1280, "height": 720}, color_scheme="light"
+        viewport={"width": 1280, "height": 720},
+        color_scheme="light",
+        ignore_https_errors=True,
     )
     page.clock.install()
     page.goto("http://127.0.0.1:1420")
@@ -1349,6 +1352,13 @@ def core_stops_during_edit(window: Window, workspace: Path, artifacts: Path) -> 
     expect(window.study).to_have_count(0)
 
 
+def remote_images(region: Locator) -> None:
+    for name in ("HTTP inline", "HTTPS reference"):
+        picture = region.get_by_role("img", name=name, exact=True)
+        expect(picture).to_be_visible()
+        expect(picture).to_have_js_property("naturalWidth", WIDTH)
+
+
 def image_texts(window: Window, store: Path, artifacts: Path) -> None:
     gone = store / "record-media" / hashlib.sha256(PNG).hexdigest()
     gone.unlink()
@@ -1360,9 +1370,14 @@ def image_texts(window: Window, store: Path, artifacts: Path) -> None:
         "Image preview unavailable: URIError: URI malformed",
     ):
         expect(window.study.get_by_text(text, exact=True)).to_be_visible()
+    remote_images(window.study)
     window.screenshot(artifacts, "image-texts")
     window.button("Return to editor").click()
     expect(window.study).to_have_count(0)
+    window.page.locator(".tree-label").get_by_text("Images", exact=True).click()
+    window.page.locator(".card-row-label").first.click()
+    remote_images(window.page.locator(".side-editor.front"))
+    window.screenshot(artifacts, "remote-images-editor")
 
 
 def long_card(window: Window, artifacts: Path) -> None:
@@ -1440,6 +1455,11 @@ def main(artifacts: Path) -> None:
         tempfile.TemporaryDirectory(
             prefix="flashcards-study-interface-prepared-"
         ) as prepared,
+        tempfile.TemporaryDirectory(
+            prefix="flashcards-study-interface-certificate-"
+        ) as certificate,
+        image_server() as http,
+        image_server(Path(certificate) / "server.key") as https,
     ):
         workspace = Path(directory)
         other = Path(elsewhere)
@@ -1462,7 +1482,11 @@ def main(artifacts: Path) -> None:
         (workspace / "figure.xyz").write_bytes(b"unknown bytes")
         (workspace / "bad%zz.png").write_bytes(b"malformed name")
         (workspace / "Images.md").write_text(
-            card_markdown("images", IMAGES, "Images answer.")
+            card_markdown(
+                "images",
+                f"{IMAGES}\n\n![HTTP inline]({http})\n\n![HTTPS reference][remote]",
+                f"Images answer.\n\n[remote]: {https}",
+            )
         )
         (workspace / "Long.md").write_text(
             card_markdown(
