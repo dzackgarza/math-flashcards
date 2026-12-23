@@ -24,8 +24,6 @@ def main() -> None:
     manifest = tomllib.loads((fork / "PROVENANCE.toml").read_text())
     commit = manifest["upstream_commit"]
     assert len(commit) == 40 and all(ch in "0123456789abcdef" for ch in commit)
-    # Match the TeX exporter to the *same* Quiver revision as the local editor,
-    # including its 2-cell "nfold" and "between" options.
     url = f"https://raw.githubusercontent.com/varkor/quiver/{commit}/package/quiver.sty"
     with urlopen(url, timeout=40) as response:
         package = response.read()
@@ -47,7 +45,6 @@ def main() -> None:
         stage.mkdir()
         shutil.copytree(shared / "styles", stage / "styles")
         shutil.copy2(shared / "filters" / "tikzcd.lua", stage / "tikzcd.lua")
-        shutil.copy2(shared / "filters" / "utilities.lua", stage / "utilities.lua")
         shutil.copy2(
             shared / "templates" / "standalone-tikz.tex",
             stage / "standalone-tikz.tex",

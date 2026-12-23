@@ -1050,9 +1050,7 @@ def producer_files() -> dict[str, Path]:
 @cache
 def tikz_renderer_identity() -> str:
     files = sorted(file for file in TIKZ_ASSETS.rglob("*") if file.is_file())
-    if not all(
-        (TIKZ_ASSETS / name).is_file() for name in ("tikzcd.lua", "utilities.lua")
-    ):
+    if not (TIKZ_ASSETS / "tikzcd.lua").is_file():
         raise InstallationError(
             "The prepared TikZ-cd renderer is missing. Run just desktop-install."
         )
@@ -1085,8 +1083,6 @@ def render_tikzcd_svg(source: str, path: Path, cache_only: bool = False) -> str 
     tex_cache = user_cache_path("math-flashcards") / "texmf"
     tex_cache.mkdir(parents=True, exist_ok=True)
     env = os.environ | {
-        "LUA_PATH_5_4": str(TIKZ_ASSETS / "?.lua") + ";;",
-        "LUA_PATH": str(TIKZ_ASSETS / "?.lua") + ";;",
         "TEXMFVAR": str(tex_cache),
         "TEXMFCACHE": str(tex_cache),
         "FIGURE_STYLES_DIR": str(TIKZ_ASSETS / "styles"),

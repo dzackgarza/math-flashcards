@@ -43,8 +43,6 @@ def cache_key(
         cwd=deck.parent,
         env=os.environ
         | {
-            "LUA_PATH": str(assets / "?.lua") + ";;",
-            "LUA_PATH_5_4": str(assets / "?.lua") + ";;",
             "FIGURE_STYLES_DIR": str(assets / "styles"),
             "FIGURE_TEMPLATE_FILE": str(template),
             "FIGURES_SOURCE_DIR": str(deck.parent),
