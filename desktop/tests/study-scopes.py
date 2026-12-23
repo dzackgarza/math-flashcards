@@ -173,20 +173,24 @@ def main(artifacts: Path) -> None:
                 expect(
                     page.get_by_label("Study counts for workspace", exact=True)
                 ).to_have_text("New: 3 Learn: 1 Due: 1")
-                study_scope("deck", "Algebra/Rings.md", {"r1"})
+                study_scope("deck", "Analysis/Real.md", {"a1"})
                 expect(
                     page.get_by_label("Study counts for Algebra", exact=True)
-                ).to_have_text("New: 1 Learn: 1 Due: 1")
-                study_scope("folder", "Algebra", set(decks["Algebra/Groups.md"]))
+                ).to_have_text("New: 2 Learn: 1 Due: 1")
+                study_scope(
+                    "folder",
+                    "Algebra",
+                    {*decks["Algebra/Groups.md"], *decks["Algebra/Rings.md"]},
+                )
                 expect(
                     page.get_by_label("Study counts for Algebra", exact=True)
                 ).to_have_text("New: 0 Learn: 0 Due: 0")
                 expect(
                     page.get_by_label("Study counts for workspace", exact=True)
-                ).to_have_text("New: 1 Learn: 0 Due: 0")
+                ).to_have_text("New: 0 Learn: 0 Due: 0")
                 expect(
                     page.get_by_label("Study counts for Analysis", exact=True)
-                ).to_have_text("New: 1 Learn: 0 Due: 0")
+                ).to_have_text("New: 0 Learn: 0 Due: 0")
                 page.screenshot(path=str(artifacts / "scoped-counts.png"))
                 response = api.post(
                     "/api/request",

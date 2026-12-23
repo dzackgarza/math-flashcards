@@ -152,7 +152,7 @@ editor views.
 | `media.digest` | SHA-256 of the retained bytes, stored as `record-media/<digest>`. |
 | `image_reference.content` | Foreign key to the content version that uses the reference. |
 | `image_reference.label` | Normalized Markdown reference label. |
-| `image_reference.name` | Authored URL of the reference definition; names a `media` row for this content. |
+| `image_reference.name` | Authored URL of the reference definition. A local name is the `name` of a `media` row for this content. A remote name (`http://` or `https://`) has no `media` row, because the bytes of a remote image are not kept. |
 | `card_change.card_id` | Native card identity; content edits do not change it. |
 | `card_change.kind` | Change name: `added`, `content`, `tags`, `moved`, `removed`, or `restored`. |
 | `card_change.from_deck` | Earlier relative deck path; `NULL` for a newly added card. |

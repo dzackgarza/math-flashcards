@@ -104,7 +104,7 @@ are only inserted. `docs/study-record.md` is the field reference for the user.
 | `session_end` | `session`, `cause` (left, finished, host-stopped, recovered) |
 | `content` | `digest` (`ContentDigest`, unique), `front` and `back` (native Markdown source), `assets` (renderer asset identity) |
 | `media` | `content` (the `content` row that refers to the file), `name` (the file name in the card), `digest` (the file is `record-media/<digest>`, stored once for all rows with that digest) |
-| `image_reference` | `content`, `label` (normalized reference label), `name` (authored URL in that content's media mapping); added by schema version 2 |
+| `image_reference` | `content`, `label` (normalized reference label), `name` (authored URL of the reference definition: a local file has a `media` row of that name for this content, and a remote image has none, FR-030); added by schema version 2 |
 | `card_change` | `card_id`, `kind` (added, content, tags, moved, removed, restored), `from_deck`, `to_deck`, `content`, `tags` |
 | `presentation` | `session`, `position`, `card_id`, `content`, `deck_path`, `folder`, `deck_title`, `tags`, `kind` (new, learning, review, relearning), `scheduler_day`, `before_interval_days`, `before_due`, `before_reps`, `before_lapses`, `before_stability`, `before_difficulty`, `before_retrievability`, `offer_again_s`, `offer_hard_s`, `offer_good_s`, `offer_easy_s`, `labels`, `desired_retention`, `parameter_set`, `new_per_day`, `reviews_per_day` |
 | `reveal` | `presentation` (unique), `reveal_ms` (one row for each presentation whose back was shown, written at the reveal); added by schema version 4 |
@@ -236,13 +236,13 @@ StudyCard     = { presentation: PresentationId, card_id: CardId, deck: DeckPath,
                   media: { authored_url: retained_file_path }, references: { label: authored_url },
                   labels: GradeLabels, counts: Counts,
                   queue: "new" | "learning" | "review",          # the count that the card on screen belongs to
-                  leech: bool,                                   # the grade before this card made its card a leech
+                  leech: bool,                                   # the answer immediately before this card was a leech event
                   undoable: bool }
 Timing        = { reveal_ms: int, grade_ms: int, unfocused_ms: int }   # measured by the window
 StudyFinished = { studied_today: str, next_learning_seconds: int | null,   # studied_today: Anki's Collection.studied_today()
                   learning_later: int,                           # learning cards due later today
                   review_limit_reached: bool, new_limit_reached: bool,   # Anki's congrats information
-                  leech: bool,
+                  leech: bool,                                   # the answer immediately before this result was a leech event
                   counts: Counts, undoable: bool }
 StudyNext     = { state: "Card", ...StudyCard } | { state: "Finished", ...StudyFinished }
 
