@@ -139,7 +139,11 @@ No action updates or deletes a row of the learning record.
 - `Finished.learning_later`, `review_limit_reached`, and `new_limit_reached` are the
   values of Anki's `congrats_info`: `learn_remaining`, and `review_remaining` and
   `new_remaining` with their limits reached.
-- `leech` is true in the result of a `study-answer` whose grade made the card a leech.
+- `leech` is true in the result of a `study-answer` whose grade is a leech event of Anki:
+  `state_is_leech` of the new state, which is true at the leech threshold and at each
+  half threshold after it (8, 12, 16 lapses). It is false in each other result. It says
+  nothing about the card in that result, and it does not follow the tag `leech`, which
+  the card keeps between events. A `Card` and a `Finished` result carry it alike.
 - `study-end` writes a `session_end` row with cause `left` or `finished`. A session that
   is not open returns `StaleCard`.
 

@@ -6,13 +6,17 @@
 import hashlib
 import json
 import os
+import sqlite3
 import subprocess
 import tempfile
+import time
+from contextlib import closing
 from pathlib import Path
 
+from anki.cards_pb2 import FsrsMemoryState
 from anki.collection import Collection
 from anki.deck_config_pb2 import DeckConfig
-from anki.decks import DeckId
+from anki.decks import DeckConfigId, DeckId
 from evidence import evidence
 
 PARAMETERS = [
@@ -85,45 +89,161 @@ def new_store(desktop: Path, root: Path, artifacts: Path) -> Path:
     return Path(opened["store"])
 
 
+def sync_request(
+    desktop: Path, workspace: Path, name: str, cards: list[dict[str, Json]]
+) -> dict[str, Json]:
+    return {
+        "action": "study-sync",
+        "workspace": str(workspace),
+        "assets": json.loads((desktop / "assets.json").read_text())["identity"],
+        "paths": [name],
+        "decks": [
+            {
+                "path": name,
+                "source_hash": hashlib.sha256(
+                    (workspace / name).read_bytes()
+                ).hexdigest(),
+                "title": Path(name).stem,
+                "tags": [],
+                "cards": cards,
+            }
+        ],
+    }
+
+
 def remote_image(desktop: Path, root: Path, artifacts: Path) -> None:
     workspace = root / "workspace"
     image = "https://i.imgur.com/8H2HQKO.png"
-    deck = workspace / "Remote.md"
-    deck.write_text(f"Recall ![Diagram]({image})\n")
-    _, synced = host(
+    front = f"Recall ![Diagram]({image}) and ![Figure][shape]"
+    (workspace / "Remote.md").write_text(f"{front}\n\n[shape]: {image}\n")
+    opened, synced = host(
+        desktop,
+        root,
+        artifacts,
+        [
+            {"action": "study-open", "workspace": str(workspace)},
+            sync_request(
+                desktop,
+                workspace,
+                "Remote.md",
+                [
+                    {
+                        "id": "remote-image",
+                        "front": front,
+                        "back": "Answer",
+                        "tags": [],
+                        "media": [image],
+                        "references": {"SHAPE": image},
+                    }
+                ],
+            ),
+        ],
+    )
+    assert synced["failed"] == [], synced
+    assert synced["changed_cards"] == ["remote-image"], synced
+    with closing(sqlite3.connect(opened["record"])) as record:
+        references = record.execute(
+            "select label, name from image_reference"
+        ).fetchall()
+        retained = record.execute("select name from media").fetchall()
+    assert references == [("SHAPE", image)], references
+    assert retained == [], retained
+
+
+def leech_event(desktop: Path, root: Path, artifacts: Path) -> None:
+    """`leech` is Anki's event for one grade, not the tag that the card keeps."""
+    root.mkdir()
+    store = new_store(desktop, root, artifacts)
+    workspace = root / "workspace"
+    (workspace / "Leech.md").write_text("Six cards.\n")
+    lapses = {
+        "nine": 8,
+        "ten": 9,
+        "eleven": 10,
+        "eight": 7,
+        "thirteen": 12,
+        "twelve": 11,
+    }
+    host(
+        desktop,
+        root,
+        artifacts,
+        [
+            {"action": "study-open", "workspace": str(workspace)},
+            sync_request(
+                desktop,
+                workspace,
+                "Leech.md",
+                [
+                    {
+                        "id": name,
+                        "front": name,
+                        "back": "Answer",
+                        "tags": [],
+                        "media": [],
+                        "references": {},
+                    }
+                    for name in lapses
+                ],
+            ),
+        ],
+    )
+    with closing(Collection(str(store / "collection.anki2"))) as collection:
+        preset = collection.decks.get_config(DeckConfigId(1))
+        preset["lapse"]["delays"] = []
+        collection.decks.update_config(preset)
+        for card_id in collection.find_cards(""):
+            card = collection.get_card(card_id)
+            note = card.note()
+            elapsed = 60 - 10 * list(lapses).index(note.guid)
+            card.type = card.queue = 2
+            card.ivl = 10
+            card.due = collection.sched.today
+            card.reps = 20
+            card.lapses = lapses[note.guid]
+            card.memory_state = FsrsMemoryState(stability=10, difficulty=5)
+            card.last_review_time = int(time.time()) - elapsed * 86400
+            collection.update_card(card)
+            if card.lapses >= 8:
+                note.tags = ["leech"]
+                collection.update_note(note)
+    _, begun, *following = host(
         desktop,
         root,
         artifacts,
         [
             {"action": "study-open", "workspace": str(workspace)},
             {
-                "action": "study-sync",
+                "action": "study-begin",
                 "workspace": str(workspace),
-                "assets": json.loads((desktop / "assets.json").read_text())["identity"],
-                "paths": ["Remote.md"],
-                "decks": [
-                    {
-                        "path": "Remote.md",
-                        "source_hash": hashlib.sha256(deck.read_bytes()).hexdigest(),
-                        "title": "Remote",
-                        "tags": [],
-                        "cards": [
-                            {
-                                "id": "remote-image",
-                                "front": f"Recall ![Diagram]({image})",
-                                "back": "Answer",
-                                "tags": [],
-                                "media": [image],
-                                "references": {},
-                            }
-                        ],
-                    }
-                ],
+                "scope": {"kind": "workspace"},
             },
+        ]
+        + [
+            {
+                "action": "study-answer",
+                "workspace": str(workspace),
+                "session": 1,
+                "presentation": presentation,
+                "grade": "again",
+                "timing": {"reveal_ms": 1000, "grade_ms": 1000, "unfocused_ms": 0},
+            }
+            for presentation in range(1, len(lapses) + 1)
         ],
     )
-    assert synced["failed"] == [], synced
-    assert synced["changed_cards"] == ["remote-image"], synced
+    offered = [reply["card_id"] for reply in [begun["next"], *following[:-1]]]
+    assert offered == list(lapses), offered
+    assert begun["next"]["leech"] is False, begun
+    assert following[-1]["state"] == "Finished", following[-1]
+    events = dict(zip(offered, [reply["leech"] for reply in following], strict=True))
+    assert events == {
+        "nine": False,
+        "ten": False,
+        "eleven": False,
+        "eight": True,
+        "thirteen": False,
+        "twelve": True,
+    }, events
 
 
 def scheduler_settings(collection: Collection) -> None:
@@ -175,6 +295,7 @@ def main(artifacts: Path) -> None:
         finally:
             collection.close()
         remote_image(desktop, Path(directory), artifacts)
+        leech_event(desktop, Path(directory) / "leech", artifacts)
 
 
 if __name__ == "__main__":

@@ -677,7 +677,8 @@ The interval text has this form (Anki: `rslib/src/scheduler/timespan.rs:23-32,13
 | Zero | `(end)` |
 | Examples | `<1m`, `<10m`, `4d`, `1.2mo` |
 
-A grade that makes the card a leech shows the message `Card was a leech.`, in the same
+A grade that is a leech event of Anki (at 8, 12, 16 lapses and so on, also for a card
+that already has the tag `leech`) shows the message `Card was a leech.`, in the same
 kind of notification, for 3 seconds (Anki:
 `qt/aqt/reviewer.py:956-961`, `ftl/core/studying.ftl:10`).
 
