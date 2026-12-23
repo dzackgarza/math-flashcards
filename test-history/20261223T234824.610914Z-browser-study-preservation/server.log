@@ -1,0 +1,15 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-preservation.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+7:48:25 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.5  ready in 206 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Installed 16 packages in 8ms
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261223T234829.270913Z-study-preservation
+error: recipe `desktop-web` was terminated on line 112 by signal 2
