@@ -427,7 +427,7 @@ The integral sum can have nontrivial finite index, killed by two.
 For a nonsymplectic involution, $L^+$ equals $\operatorname{NS}(X)$ only on the locus without extra algebraic classes. An invariant lattice and the full Picard lattice are different objects.
 :::
 
-::: {.front card-id="card-f6dea11f91a6b646" cite="[@Nik80, Theorem 3.6.2; @Nik79a, §4]"}
+::: {.front card-id="card-f6dea11f91a6b646" cite="[@Nik80, Theorem 3.6.2; @Nik83, §4]"}
 Classify $(X, \sigma)$ with $\sigma$ a nonsymplectic involution, up to deformation.
 :::
 
