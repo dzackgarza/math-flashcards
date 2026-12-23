@@ -12,7 +12,7 @@ compile-diagrams workspace="decks":
 
 [private]
 test: check-math lint-prose-citations
-    uv run --upgrade scripts/check-decks.py
+    sage-docker-python scripts/check-decks.py
 
 [private]
 check-math:
@@ -24,13 +24,13 @@ check-citations:
 
 [private]
 lint-prose-citations:
-    uv run --upgrade scripts/lint-prose-citations.py
+    uv run --offline scripts/lint-prose-citations.py
 
 [private]
 test-push: test
 
 [private]
-test-commit: test desktop-boundaries desktop-frontend desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg")
+test-commit: test desktop-boundaries desktop-types desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg")
 
 [doc("Run one test file under desktop/, as tests/NAME.test.ts, or one exact case of it")]
 [working-directory("desktop")]
@@ -44,7 +44,7 @@ test-host file:
 
 [doc("Run tier 1: the commit checks and one browser scenario for each user story")]
 [private]
-test-tier1: test-commit desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
+test-tier1: test-commit desktop-offline-test desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
 
 [doc("Build the native release and run the native and installation checks once at the feature-release milestone")]
 [private]
@@ -52,7 +52,7 @@ test-release: desktop-build desktop-native-test desktop-native-study-test deskto
 
 [doc("Run the browser scenarios once at a delivery milestone")]
 [private]
-test-acceptance: test-tier1 desktop-corpus-test desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-duplicates") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
+test-acceptance: test-tier1 desktop-frontend desktop-corpus-test desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-duplicates") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
 
 [private]
 desktop-browser:
@@ -71,6 +71,7 @@ desktop-dependencies:
     uv run --upgrade desktop/backend.py prepare
     "$(cat desktop/runtime.txt)" -I desktop/scripts/anki-release.py
     uv run --upgrade desktop/scripts/prepare-diagrams.py
+    uvx --refresh --from import-linter lint-imports --help
 
 [private]
 desktop-install: desktop-dependencies desktop-build desktop-deploy
@@ -103,13 +104,16 @@ desktop-web:
     cd desktop && bunx vite --host 127.0.0.1
 
 [private]
-desktop-build:
-    cd desktop && bunx tsc --noEmit
+desktop-build: desktop-types
     cd desktop && bunx tauri build --no-bundle
+    @just -f ~/ai-review-ci/justfiles/rust.just -d . _rust-sweep
 
 [private]
-desktop-frontend:
+desktop-types:
     cd desktop && bunx tsc --noEmit
+
+[private]
+desktop-frontend: desktop-types
     cd desktop && bunx vite build
 
 [private]
@@ -182,7 +186,7 @@ desktop-analysis-test:
 
 [private]
 desktop-boundaries:
-    uv run --no-project desktop/tests/evidence.py boundaries desktop/tests/fixtures -- uv run --no-project desktop/tests/boundaries.py
+    UV_OFFLINE=1 uv run --no-project desktop/tests/evidence.py boundaries desktop/tests/fixtures -- uv run --no-project desktop/tests/boundaries.py
 
 [private]
 desktop-organization-test: desktop-browser
@@ -196,6 +200,9 @@ desktop-corpus-test:
 desktop-source-test:
     uv run --no-project desktop/tests/evidence.py source desktop/tests/fixtures -- bun test --cwd desktop tests/paired-cards.test.ts tests/organization.test.ts tests/workspace.test.ts tests/cache-lock.test.ts
 
+[private]
+desktop-offline-test:
+    uv run --no-project desktop/tests/evidence.py offline desktop/tests/fixtures -- bun test --cwd desktop tests/offline.test.ts
 
 [private]
 desktop-native-test *arguments:

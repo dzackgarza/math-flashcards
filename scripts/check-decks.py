@@ -19,7 +19,6 @@ deck_count = card_count = 0
 
 
 def check_images(node, directory):
-    # Pandoc owns image syntax and URLs: https://pandoc.org/lua-filters.html#type-image
     if isinstance(node, list):
         for child in node:
             check_images(child, directory)
@@ -40,7 +39,6 @@ def display_math(inline):
 
 
 def check_math(node, rel):
-    # Pandoc math needs no space inside $ delimiters: https://pandoc.org/MANUAL.html#math
     if isinstance(node, list):
         blocks = [child for child in node if isinstance(child, dict)]
         for before, after in zip(blocks, blocks[1:]):
