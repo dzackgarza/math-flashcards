@@ -1,6 +1,6 @@
 # Feature Specification: Remediate Mathematical Coverage Gaps
 
-**Feature Branch**: `master`
+**Feature Branch**: `main`
 
 **Created**: 2026-11-23
 

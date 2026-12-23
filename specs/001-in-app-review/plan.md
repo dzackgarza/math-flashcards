@@ -1,6 +1,6 @@
 # Implementation Plan: In-App Review
 
-**Branch**: `master` (no feature branch; feature directory `specs/001-in-app-review`) | **Date**: 2026-11-16 | **Spec**: [spec.md](./spec.md)
+**Branch**: `main` (no feature branch; feature directory `specs/001-in-app-review`) | **Date**: 2026-11-16 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/001-in-app-review/spec.md`
 

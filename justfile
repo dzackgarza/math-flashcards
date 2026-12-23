@@ -55,6 +55,13 @@ test-release: desktop-build desktop-native-test desktop-native-study-test deskto
 test-acceptance: test-tier1 desktop-frontend desktop-corpus-test desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-duplicates") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
 
 [private]
+_prepare-test: desktop-dependencies
+
+[doc("Run the release and acceptance checks of a delivered milestone, then install the app. The workflow runs it after its last push.")]
+[private]
+install: desktop-dependencies test-acceptance test-release desktop-deploy
+
+[private]
 desktop-browser:
     uv run --upgrade --no-project --with playwright playwright install chromium
 

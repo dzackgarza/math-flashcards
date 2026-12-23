@@ -330,6 +330,7 @@ See [Anki's packaged deck documentation](https://docs.ankiweb.net/manual/importi
 | `just desktop-native-test --timings --profile` | Short native selection profile with actual MathJax call durations |
 | `just desktop-installed-test --timings` | The same timing case using the dispatcher from the installed desktop entry |
 | `just desktop-install-test` | Installation and update in temporary XDG directories |
+| `just install` | The delivery of a milestone: `desktop-dependencies`, `test-acceptance`, `test-release`, then `desktop-deploy`. The Spec Kit workflow runs it after its last push |
 | `just test-release` | The native release build, then the native, native Study, update, installation, and installed Study checks |
 | `just desktop-update-test` | Running temporary installation, update notice, and exports before and after restart with network access disabled |
 | `just desktop-format` | Canonical Python, TypeScript, CSS, and Rust formatting |

@@ -15,6 +15,7 @@
 | `just test-push` (push gate) | `test` | none stated |
 | `just test-tier1` (private) | `test-commit`, `desktop-offline-test` (two cases in a Sage container with no network), the study scenario and six study browser scenarios, the analysis test | constitution V: under five minutes; 265.8 s on 2026-12-05 ([001 plan](../001-in-app-review/plan.md), Timing triage) |
 | `just test-acceptance` (private, delivery milestone) | `test-tier1`, `desktop-frontend` (`vite build`) and the remaining browser scenarios | none stated |
+| `just install` (private, delivery milestone) | `desktop-dependencies`, `test-acceptance`, `test-release` and `desktop-deploy`; the Spec Kit workflow runs it after the last push of a run | none stated |
 | `just test-release` (private, release milestone) | native build (`tauri build`) and native, update and installation checks | none stated |
 
 No CI workflow runs a recipe. `.github/workflows/issue-completion.yml` checks the closure of issues. `desktop/tests/evidence.py` writes each wrapped run to `test-history/<timestamp>-<label>/`, which is tracked (1,384 run directories at 92b390412, 1.8 GB).
