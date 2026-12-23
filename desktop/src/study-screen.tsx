@@ -35,7 +35,7 @@ import {
   type StudyOpen,
 } from "./bridge";
 import { SideEditor } from "./editor";
-import { endPresentation } from "./study";
+import { endPresentation, recordReveal } from "./study";
 import type { MathJaxRuntime } from "./math";
 import { isTauri } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -699,8 +699,14 @@ function Presentation({
   }, [revealed]);
   function reveal(at: number) {
     if (clock.current.revealed !== null || sending.current) return;
-    clock.current.revealed = Math.max(clock.current.started, at);
+    const revealed = Math.max(clock.current.started, at);
+    clock.current.revealed = revealed;
     setRevealed(true);
+    void recordReveal(
+      workspace,
+      card.presentation,
+      Math.round(revealed - clock.current.started),
+    ).catch((failure) => onRecordFailed(String(failure)));
   }
   async function grade(value: Grade, at: number) {
     const timing = clock.current;

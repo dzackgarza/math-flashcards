@@ -25,7 +25,9 @@ for the user is `docs/study-record.md`.
    is one `response` row. Each grade in Anki's review log has a `response` row with
    Anki's nine values (FR-036). Each presentation that ended with no grade is one
    `presentation_end` row (FR-028). Each time a card was open in the editor is one
-   `editor_view` row (FR-058).
+   `editor_view_start` row and, when the view ended while the app ran, one `editor_view`
+   row that refers to it (FR-058). A reveal and a sent grade are rows of their own
+   (`reveal`, `grade_intent`), written before the outcome of the presentation.
 2. **Permanent.** A row, once committed, never changes and never disappears. An undo is
    an `undo` row; the undone `response` row stays.
 3. **Self-contained.** Each `presentation` row holds the deck path, folder, deck title,
@@ -51,8 +53,9 @@ One row for each presentation, for the common case of analysis. Columns: every c
 `presentation`; the columns of its `response`, empty when the card was not graded;
 `undone_at_ms`, empty when the grade was not undone; `front` and `back` of its content.
 
-A recovered `response` row has no presentation and is not in the view. It is in the
-`response` table with `recovered` set.
+A recovered `response` row has its presentation when a `grade_intent` row names it, and is
+then in the view with `recovered` set. A recovered row with no presentation is only in the
+`response` table.
 
 ## Research format
 

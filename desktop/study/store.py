@@ -123,53 +123,67 @@ class Store:
             self.record.store_event("created", metadata.paths[-1].path)
             self.record.parameter_set(preset["fsrsParams6"], "anki-default")
         else:
-            recorded = {
-                row[0]
-                for row in self.record.connection.execute(
-                    "select revlog_id from response"
-                )
-            }
-            for row in self.collection.db.all(
-                "select r.id,r.cid,r.usn,r.ease,r.ivl,r.lastIvl,r.factor,r.time,r.type,n.guid "
-                "from revlog r join cards c on c.id=r.cid join notes n on n.id=c.nid order by r.id"
-            ):
-                if row[0] in recorded:
-                    continue
-                self.record.response(
-                    Response(
-                        presentation=None,
-                        card_id=row[9],
-                        grade={1: "again", 2: "hard", 3: "good", 4: "easy"}.get(row[3]),
-                        reveal_ms=None,
-                        grade_ms=None,
-                        unfocused_ms=None,
-                        after_interval_days=None,
-                        after_due=None,
-                        after_stability=None,
-                        after_difficulty=None,
-                        recovered=True,
-                        revlog_id=row[0],
-                        revlog_cid=row[1],
-                        revlog_usn=row[2],
-                        revlog_ease=row[3],
-                        revlog_ivl=row[4],
-                        revlog_last_ivl=row[5],
-                        revlog_factor=row[6],
-                        revlog_time_ms=row[7],
-                        revlog_type=row[8],
-                    )
-                )
-            unfinished = self.record.connection.execute(
-                "select id from session where id not in (select session from session_end)"
-            ).fetchall()
-            for (session,) in unfinished:
-                self.record.session_end(session, "recovered")
+            self.recover()
         try:
             self.backup()
         except Exception:
             self.collection.close()
             self.record.close()
             raise
+
+    def recover(self) -> None:
+        """Write the facts that the last run of the host did not (data-model.md)."""
+        connection = self.record.connection
+        standing = connection.execute(
+            "select id, revlog_id from response where id not in (select response from undo) order by id desc"
+        ).fetchall()
+        logged = set(self.collection.db.list("select id from revlog"))
+        absent = [response for response, revlog in standing if revlog not in logged]
+        if len(absent) == 1 and absent[0] == standing[0][0]:
+            self.record.undo(absent[0])
+        recorded = {
+            row[0] for row in connection.execute("select revlog_id from response")
+        }
+        for row in self.collection.db.all(
+            "select r.id,r.cid,r.usn,r.ease,r.ivl,r.lastIvl,r.factor,r.time,r.type,n.guid "
+            "from revlog r join cards c on c.id=r.cid join notes n on n.id=c.nid order by r.id"
+        ):
+            if row[0] in recorded:
+                continue
+            presentation, reveal_ms, grade_ms, unfocused_ms = connection.execute(
+                "select i.presentation, i.reveal_ms, i.grade_ms, i.unfocused_ms from grade_intent i "
+                "join presentation p on p.id=i.presentation where i.answered_ms=? and p.card_id=?",
+                (row[0], row[9]),
+            ).fetchone() or (None, None, None, None)
+            self.record.response(
+                Response(
+                    presentation=presentation,
+                    card_id=row[9],
+                    grade={1: "again", 2: "hard", 3: "good", 4: "easy"}.get(row[3]),
+                    reveal_ms=reveal_ms,
+                    grade_ms=grade_ms,
+                    unfocused_ms=unfocused_ms,
+                    after_interval_days=None,
+                    after_due=None,
+                    after_stability=None,
+                    after_difficulty=None,
+                    recovered=True,
+                    revlog_id=row[0],
+                    revlog_cid=row[1],
+                    revlog_usn=row[2],
+                    revlog_ease=row[3],
+                    revlog_ivl=row[4],
+                    revlog_last_ivl=row[5],
+                    revlog_factor=row[6],
+                    revlog_time_ms=row[7],
+                    revlog_type=row[8],
+                )
+            )
+        unfinished = connection.execute(
+            "select id from session where id not in (select session from session_end)"
+        ).fetchall()
+        for (session,) in unfinished:
+            self.record.session_end(session, "recovered")
 
     def opened(self) -> Open:
         preset = self.collection.decks.get_config(DeckConfigId(1))

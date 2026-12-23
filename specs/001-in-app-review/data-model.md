@@ -30,7 +30,8 @@ ordered. The core declares the study types as Pydantic models in
 | `Grade` | `"again"` \| `"hard"` \| `"good"` \| `"easy"` | Maps to Anki's `CardAnswer` ratings in that order. |
 | `StoreId` | string | A UUID made when the store is created. Names the store directory. Independent of the workspace path. |
 | `SessionId` | integer | The row ID of a `session` row. Returned by `study-begin`. |
-| `PresentationId` | integer | The row ID of a `presentation` row. Returned with each card and sent back with its grade. |
+| `PresentationId` | integer | The row ID of a `presentation` row. Returned with each card and sent back with its reveal, its grade, or its end. |
+| `ViewId` | integer | The row ID of an `editor_view_start` row. Returned by `study-view-start` and sent back with the end of the view. |
 | `ContentDigest` | `Digest` | The existing digest type, applied to a card's native front and back source, asset identity, and media digests. |
 
 ## Entities
@@ -97,7 +98,8 @@ are only inserted. `docs/study-record.md` is the field reference for the user.
 | `writer` | `app_release`, `anki_version`, `schema_version` |
 | `schema` | `version`, `added` (the tables and columns that the version added) |
 | `store_event` | `kind` (created, attached, backed-up, copied), `path` |
-| `editor_view` | `card_id`, `deck_path`, `shown_ms`, `unfocused_ms` (one row for each time a card was open in the editor, written when it leaves the editor) |
+| `editor_view_start` | `card_id`, `deck_path` (one row for each time a card opens in the editor, written when it opens); added by schema version 4 |
+| `editor_view` | `card_id`, `deck_path`, `shown_ms`, `unfocused_ms`, `view_start` (the `editor_view_start` row; added by schema version 4, empty in an earlier row) (one row for each view that ended, written when the card leaves the editor) |
 | `session` | `scope_kind`, `scope_path` |
 | `session_end` | `session`, `cause` (left, finished, host-stopped, recovered) |
 | `content` | `digest` (`ContentDigest`, unique), `front` and `back` (native Markdown source), `assets` (renderer asset identity) |
@@ -105,8 +107,10 @@ are only inserted. `docs/study-record.md` is the field reference for the user.
 | `image_reference` | `content`, `label` (normalized reference label), `name` (authored URL in that content's media mapping); added by schema version 2 |
 | `card_change` | `card_id`, `kind` (added, content, tags, moved, removed, restored), `from_deck`, `to_deck`, `content`, `tags` |
 | `presentation` | `session`, `position`, `card_id`, `content`, `deck_path`, `folder`, `deck_title`, `tags`, `kind` (new, learning, review, relearning), `scheduler_day`, `before_interval_days`, `before_due`, `before_reps`, `before_lapses`, `before_stability`, `before_difficulty`, `before_retrievability`, `offer_again_s`, `offer_hard_s`, `offer_good_s`, `offer_easy_s`, `labels`, `desired_retention`, `parameter_set`, `new_per_day`, `reviews_per_day` |
-| `response` | `presentation` (empty for a recovered row), `card_id`, `grade`, `reveal_ms`, `grade_ms`, `unfocused_ms`, `after_interval_days`, `after_due`, `after_stability`, `after_difficulty`, `recovered`, and Anki's row: `revlog_id`, `revlog_cid`, `revlog_usn`, `revlog_ease`, `revlog_ivl`, `revlog_last_ivl`, `revlog_factor`, `revlog_time_ms`, `revlog_type` |
-| `presentation_end` | `presentation`, `back_shown`, `reveal_ms` (empty when the back was not shown), `unfocused_ms` (one row for each presentation that ended with no grade, written at its end); added by schema version 3 |
+| `reveal` | `presentation` (unique), `reveal_ms` (one row for each presentation whose back was shown, written at the reveal); added by schema version 4 |
+| `grade_intent` | `presentation`, `grade`, `reveal_ms`, `grade_ms`, `unfocused_ms`, `answered_ms` (the time of the answer that the core gives Anki, which is the ID of Anki's review log row) (one row for each grade that the core sends to Anki, written before Anki gets it); added by schema version 4 |
+| `response` | `presentation` (empty for a recovered row that no `grade_intent` row names), `card_id`, `grade`, `reveal_ms`, `grade_ms`, `unfocused_ms`, `after_interval_days`, `after_due`, `after_stability`, `after_difficulty`, `recovered`, and Anki's row: `revlog_id`, `revlog_cid`, `revlog_usn`, `revlog_ease`, `revlog_ivl`, `revlog_last_ivl`, `revlog_factor`, `revlog_time_ms`, `revlog_type` |
+| `presentation_end` | `presentation`, `back_shown`, `reveal_ms` (empty when the back was not shown), `unfocused_ms` (one row for each presentation that ended with no grade, written at its end; none when the presentation has a `response` or a `presentation_end` row); added by schema version 3 |
 | `undo` | `response` |
 | `setting_change` | `key`, `before`, `after` |
 | `parameter_set` | `parameters`, `source` (anki-default, fit), `reviews`, `log_loss`, `rmse_bins` |
@@ -118,8 +122,10 @@ are only inserted. `docs/study-record.md` is the field reference for the user.
 Rules for fields:
 
 - A field that the app could not observe is empty (SQL `NULL`), never zero. A recovered
-  `response` row has empty `presentation`, `reveal_ms`, `grade_ms`, `unfocused_ms`,
-  `after_interval_days`, `after_due`, `after_stability`, and `after_difficulty`.
+  `response` row has empty `after_interval_days`, `after_due`, `after_stability`, and
+  `after_difficulty`. Its `presentation`, `reveal_ms`, `grade_ms`, and `unfocused_ms` are
+  those of the `grade_intent` row whose `answered_ms` is its `revlog_id`, for the same card;
+  they are empty when there is no such row.
 - `before_stability`, `before_difficulty`, and `before_retrievability` are empty for a
   card that has no memory state yet (a new card).
 - `tags`, `labels`, and `parameters` are JSON text. Times are integers in the unit that
@@ -165,7 +171,11 @@ Rules for fields:
 9. Each card that the window shows has one `presentation` row, written before the
    user can grade it.
 10. Each `revlog` row in the collection has one `response` row with the same nine
-    values. Each `response` row whose grade was not undone has its `revlog` row.
+    values. Each `response` row whose grade was not undone has its `revlog` row. At the
+    open of a store, one `response` row that is the latest not undone and is the only one
+    with no `revlog` row is a grade whose undo was interrupted: the host writes its `undo`
+    row. A stop can also leave the `leech` tag of Anki's note without its `card_change` row;
+    the next grade of that card writes that row.
 11. Each `presentation` row refers to a `content` row that holds the front and back
     shown.
 12. A store is created only when no store exists, or when the user chose a new one.
@@ -200,12 +210,18 @@ Rules for fields:
 | An analysis runs while a session is open | Valid. The analysis reads the rows committed so far. The next grade is recorded. |
 | An analysis tries to write to the record | Invalid. Its connection is read-only; SQLite rejects the statement, and the analysis fails alone. |
 | The user saves a copy of the store during a session | Valid. The copy holds every row committed before it. Undo is unavailable until the next grade. |
-| A card is open in the editor for 40 s | Valid. One `editor_view` row with `shown_ms` near 40000, written when the card leaves the editor. |
+| A card is open in the editor for 40 s | Valid. One `editor_view_start` row, written when the card opens, and one `editor_view` row that refers to it, with `shown_ms` near 40000, written when the card leaves the editor. |
+| The app stops while a card is open in the editor | Valid. The `editor_view_start` row has no `editor_view` row. The duration is unknown. |
+| The host stops after the user showed the back and before a grade or an end | Valid. The presentation has its `reveal` row, and no `response` and no `presentation_end` row. |
+| The host stops after it wrote a `grade_intent` row and before Anki stored the grade | Valid. The `grade_intent` row has no `response` row. The card is offered again. |
+| The host stops after Anki undid a grade and before the `undo` row | Valid at the next open: the host writes the `undo` row. |
+| The window reports the end of a presentation that has a grade or an end | Valid. Nothing is written. |
+| A grade arrives for a presentation that has an end | Invalid. `StaleCard` error. |
 | `desired_retention` of 1.0 | Invalid. Rejected at the boundary. |
 | The user takes 200 s to grade | Valid. The record holds 200 s; Anki's `revlog` holds its own limited value. |
 | The user undoes a grade | Valid. Anki deletes its `revlog` row. The `response` row stays, and an `undo` row refers to it. |
 | The user leaves a session with a card on screen | Valid. The `presentation` row has no `response` row. |
-| The host stops after Anki stored a grade and before the `response` row | Valid at the next open: the host writes the `response` row from `revlog`, marked recovered, with the unobserved fields empty. |
+| The host stops after Anki stored a grade and before the `response` row | Valid at the next open: the host writes the `response` row from `revlog` and the `grade_intent` row, marked recovered, with the state after the grade empty. |
 | A card is reviewed, edited, and reviewed again | Valid. Two `presentation` rows refer to two `content` rows. |
 | The workspace folder is renamed and opened | No store has the new path and one store exists: the host returns `Unattached`. Nothing is created. |
 | A request tries to change or delete a record row | Invalid. The host has no such operation. |

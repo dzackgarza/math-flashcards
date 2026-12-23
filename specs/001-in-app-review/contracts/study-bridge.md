@@ -35,7 +35,7 @@ Every request has `action` and `workspace`. Unknown fields are rejected.
 | `study-begin` | `scope: Scope` | `{ session: SessionId, next: StudyNext }` | No | `session`; `presentation` |
 | `study-finished` | `scope: Scope` | `Finished`, or `{ state: "Ready" }` when the scope has a card to offer | No | No |
 | `study-next` | `session: SessionId` | `StudyNext` | No | `presentation` |
-| `study-answer` | `session: SessionId`, `presentation: PresentationId`, `grade: Grade`, `timing: Timing` | `StudyNext` for the card after the grade | Grade | `response`; `presentation` |
+| `study-answer` | `session: SessionId`, `presentation: PresentationId`, `grade: Grade`, `timing: Timing` | `StudyNext` for the card after the grade | Grade | `grade_intent`; `response`; `presentation` |
 | `study-undo` | `session: SessionId` | `StudyNext` for the restored card; `StaleCard` exactly when `undoable` is false | Undo | `undo`; `presentation` |
 | `study-end` | `session: SessionId` | `{}` | No | `session_end` |
 | `study-set-settings` | `settings: Settings` | `Settings` | Preset | `setting_change` |
@@ -43,7 +43,9 @@ Every request has `action` and `workspace`. Unknown fields are rejected.
 | `study-close-fit` | | `{}` | No | No |
 | `study-apply-fit` | `parameters: float[]` | `Settings` | Preset parameters | `parameter_set`, `setting_change` |
 | `study-copy` | `directory: str` | `StoreCopy` | Closed, copied, opened again | `store_event` |
-| `study-viewed` | `card_id: CardId`, `deck: DeckPath`, `shown_ms: int`, `unfocused_ms: int` | `{}` | No | `editor_view` |
+| `study-view-start` | `card_id: CardId`, `deck: DeckPath` | `{ view: ViewId }` | No | `editor_view_start` |
+| `study-viewed` | `view: ViewId`, `shown_ms: int`, `unfocused_ms: int` | `{}` | No | `editor_view` |
+| `study-reveal` | `presentation: PresentationId`, `reveal_ms: int` | `{}` | No | `reveal` |
 | `study-presentation-end` | `presentation: PresentationId`, `reveal_ms: int \| null`, `unfocused_ms: int` | `{}` | No | `presentation_end` |
 
 No action updates or deletes a row of the learning record.
@@ -68,8 +70,10 @@ No action updates or deletes a row of the learning record.
 - A new store gets the settings in R9 before its first queue is built, and the first
   `parameter_set` row with source `anki-default`.
 - At each open the host writes the rows that the record lacks: a recovered `response`
-  row for each review log row with none, and a `session_end` row with cause `recovered`
-  for each session with none.
+  row for each review log row with none, an `undo` row for a grade whose undo was
+  interrupted, and a `session_end` row with cause `recovered` for each session with none.
+  A recovered `response` row has the presentation and the times of the `grade_intent` row
+  whose `answered_ms` is the ID of the review log row.
 - An existing directory whose collection or record does not open returns
   `StoreUnreadable`. The host creates nothing in it.
 
@@ -145,8 +149,8 @@ No action updates or deletes a row of the learning record.
   its card is at the top of the queue. Otherwise it returns `StaleCard` and records
   nothing.
 - `timing` is measured by the window. The host sends `reveal_ms + grade_ms` to Anki as
-  the answer time and writes the three values, with no limit, to the `response` row
-  (FR-029).
+  the answer time. It writes the three values, with no limit (FR-029), to the
+  `grade_intent` row, then calls Anki, then writes them to the `response` row.
 - The grade is durable in the collection, and the `response` row is durable in the
   record, when the response is written.
 - The result is the next card, as `study-next` would give it.
@@ -204,13 +208,27 @@ session's finished screen. The completed session remains in the record.
 - Writes one `presentation_end` row for a presentation that ended with no grade
   (FR-028). `reveal_ms` is `null` when the back was not shown; `back_shown` is 1
   exactly when it is not `null`. The window measures both times.
+- Writes nothing for a presentation that has a `response` or a `presentation_end` row.
+  `study-answer` for a presentation that has a `presentation_end` row returns `StaleCard`.
+
+### `study-reveal`
+
+- Writes one `reveal` row when the user shows the back (FR-028). A second reveal of the
+  same presentation writes nothing.
+
+### `study-view-start`
+
+- Writes one `editor_view_start` row for a card that opened in the editor (FR-058) and
+  returns its ID.
+- A card ID that the store does not hold is recorded as given: the card can be new and
+  not yet saved.
 
 ### `study-viewed`
 
 - Writes one `editor_view` row for a card that was open in the editor and has left it
-  (FR-058). The window measures both times.
-- A card ID that the store does not hold is recorded as given: the card can be new and
-  not yet saved.
+  (FR-058), with the card and the deck of its `editor_view_start` row. The window measures
+  both times.
+- An unknown view returns `StaleCard`. A second end of the same view writes nothing.
 
 ## Errors
 
@@ -219,7 +237,7 @@ session's finished screen. The completed session remains in the record.
 | `CopyFailed` | The copy could not be written, or the destination is inside the directory of the store (`spec.md`, FR-050). | The cause, with the directory. |
 | `StoreUnreadable` | The store exists and its collection or record cannot be opened. | The error, with the store path. |
 | `UnknownStore` | The store ID is not on disk. | The error; the list of stores refreshes. |
-| `StaleCard` | The request names a presentation, a session, or an undo that is no longer current. | The current card, fetched again. |
+| `StaleCard` | The request names a presentation, a session, or an undo that is no longer current, or a view that the record does not hold. | The current card, fetched again. In the editor, for `study-viewed`, the error. |
 | `InvalidSettings` | A setting is outside its bound. | The bound, beside the field. |
 | `UnknownScope` | The folder or deck is not in the store. | The error; the tree refreshes. |
 | `NotEnoughHistory` | Anki's fitting code needs more reviews. | That statement; nothing changes. |
@@ -250,9 +268,9 @@ window. This table gives the rules that tie the window to the bridge.
 | --- | --- |
 | Entry points | **Study** on the workspace, on each folder, and on each deck in the tree; a **Study** command in the Ctrl-K menu. |
 | Card | The native `front` source; after reveal, the `back` source below it. Both use the shared editor renderer in read-only mode, with the active macro set and recorded media. |
-| Timing | The window measures, with its monotonic clock, the time from the card on screen to the reveal, the time from the reveal to the grade, and the time in both that the window was hidden or without focus. The time with a dialog of the app open over the card is not time without focus (`spec.md`, FR-028). It sends the three values with the grade. When a presentation leaves the screen with no grade (the user leaves the session or edits the card, or a new presentation replaces it), the window sends `study-presentation-end` with the time to the reveal, `null` when the back was not shown, and the time without focus. |
+| Timing | The window measures, with its monotonic clock, the time from the card on screen to the reveal, the time from the reveal to the grade, and the time in both that the window was hidden or without focus. The time with a dialog of the app open over the card is not time without focus (`spec.md`, FR-028). It sends `study-reveal` with the first value at the reveal, and the three values with the grade. When a presentation leaves the screen with no grade (the user leaves the session or edits the card, or a new presentation replaces it), the window sends `study-presentation-end` with the time to the reveal, `null` when the back was not shown, and the time without focus. |
 | Undo | Enabled when `undoable` is true. When false, its tooltip gives the reason. |
 | Session end | The window sends `study-end` when the user leaves the session and when the queue is finished. The Finished state stays on screen after that end. A card that returns, and Undo from the Finished state, start a new session on the same scope (`spec.md`, FR-032). |
 | Attach | For `Unattached`, the window lists each store with its paths, whether its current path exists, its last use, and its numbers of cards and grades. The user attaches one or starts a new one. Study is unavailable until the choice; the editor keeps working. |
-| Editor views | When a card leaves the editor (another card is selected, the deck closes, a study session starts, the user returns to Study, or the window closes), the window sends `study-viewed` with the time the card was open and the time without focus. With no open store, it sends nothing. |
+| Editor views | When a card opens in the editor, the window sends `study-view-start`. When it leaves the editor (another card is selected, the deck closes, a study session starts, the user returns to Study, or the window closes), the window sends `study-viewed` with the ID of the view, the time the card was open and the time without focus. With no open store, it sends nothing. |
 | No scheduling logic | The window shows the labels, counts, and states that the host returns. It computes no interval, no due date, and no order. |

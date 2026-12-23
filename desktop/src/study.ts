@@ -7,6 +7,7 @@ import { cards, deckParser } from "./cards";
 import {
   request,
   studyOpenSchema,
+  studyViewStartedSchema,
   syncResultSchema,
   manifestSchema,
   sourcesSchema,
@@ -126,6 +127,17 @@ function nativeDecks(sources: SourceResult[]) {
     }
   }
   return { decks, failed };
+}
+
+export async function recordReveal(
+  workspace: string,
+  presentation: number,
+  reveal_ms: number,
+) {
+  await request(
+    { action: "study-reveal", workspace, presentation, reveal_ms },
+    z.strictObject({}),
+  );
 }
 
 export async function endPresentation(
@@ -347,6 +359,23 @@ export function useEditorViews(
     window.addEventListener("focus", focus);
     window.addEventListener("blur", focus);
     document.addEventListener("visibilitychange", focus);
+    const view = Promise.allSettled([writing.current]).then(async () =>
+      (await ready).state === "Unattached"
+        ? null
+        : (
+            await request(
+              {
+                action: "study-view-start",
+                workspace,
+                deck,
+                card_id: cardId,
+              },
+              studyViewStartedSchema,
+            )
+          ).view,
+    );
+    writing.current = view.then(() => undefined);
+    void writing.current.catch((failure) => reportError(String(failure)));
     let ended = false;
     const end = () => {
       if (ended) return;
@@ -358,14 +387,13 @@ export function useEditorViews(
       if (away !== null) unfocused += now - away;
       const shown_ms = Math.round(now - started);
       const unfocused_ms = Math.round(unfocused);
-      writing.current = writing.current.then(async () => {
-        if ((await ready).state === "Unattached") return;
+      writing.current = view.then(async (id) => {
+        if (id === null) return;
         await request(
           {
             action: "study-viewed",
             workspace,
-            deck,
-            card_id: cardId,
+            view: id,
             shown_ms,
             unfocused_ms,
           },

@@ -554,7 +554,10 @@ Anki's review log does not give one:
 | `card_change` | Card added, content changed, tags changed, moved, removed, or restored |
 | `setting_change`, `parameter_set` | Change of a scheduling setting; set of scheduler parameters with its source |
 | `store_event` | Store created, attached to a path, backed up, copied to a directory (R18) |
-| `editor_view` | Card open in the editor: the card, how long, and how long without focus (R18) |
+| `editor_view_start`, `editor_view` | Card that opened in the editor; its end, with how long it was open and how long without focus (R18) |
+| `reveal` | Back shown in a presentation, with the time to it |
+| `grade_intent` | Grade that the core sends to Anki, with its presentation, its times, and the ID that Anki's review log row gets |
+| `presentation_end` | Presentation that ended with no grade |
 | `writer` | App release and Anki version that wrote rows |
 
 A view, `review`, joins each presentation with its response and its undo, so that one
@@ -564,11 +567,29 @@ query gives one row for each showing of a card.
 
 - No row is updated or deleted. A correction is a new row that refers to the earlier
   row. An ungraded presentation is a `presentation` row with no `response` row.
-- The `presentation` row is written when the card is shown and the `response` row when
-  Anki has stored the grade. Both survive the end of the process.
+- Each fact is a row that is written when the fact occurs. The `presentation` row is
+  written when the card is shown, the `reveal` row when the back is shown, the
+  `grade_intent` row before Anki gets the grade, and the `response` row when Anki has
+  stored it. Each survives the end of the process.
 - The record and Anki's collection are two databases and have no common transaction. At
   each open, the host writes a `response` row, marked as recovered, for each `revlog` row
-  that has none (FR-036).
+  that has none (FR-036). Anki uses the time of the answer, which the core supplies, as the
+  ID of the `revlog` row (`rslib/src/scheduler/answering/mod.rs`,
+  `rslib/src/scheduler/answering/revlog.rs`). The `grade_intent` row holds that time, so
+  the recovered row gets the presentation and the times of the grade that the app sent. A
+  `revlog` row that no `grade_intent` row names was made outside the app or by an earlier
+  release, and its presentation and times stay empty.
+- An interval has a row for its start and a row for its end. An interval that a stop
+  interrupted has no end row, and its duration is unknown. The `session` and `session_end`
+  tables have the same form. The reference is cmi5: an `Initialized` statement at the start,
+  a `Terminated` statement at the end, and an `Abandoned` statement that the learning
+  management system writes later (cmi5 specification, 9.3.2, 9.3.8, 9.3.6). cmi5 computes a
+  duration for an abandoned session from the last statement; this record does not, because
+  FR-029 records times as measured.
+- At each open, one `response` row that is the latest not undone and is the only one with no
+  `revlog` row is a grade whose undo a stop interrupted. The host writes its `undo` row.
+- An outcome of a presentation is decided from the rows in the record, not from the reply
+  that the window received. An end that arrives after a grade or after an end writes nothing.
 - The schema only grows: new tables and new nullable columns. A `schema` table holds the
   version and the release that added each part (FR-039).
 - `docs/study-record.md` documents each field with its meaning, unit, and empty case
@@ -584,6 +605,9 @@ query gives one row for each showing of a card.
 | --- | --- |
 | Tables added to `collection.anki2` | Rejected. Anki owns that schema; what its database check, format upgrades, and backups do with foreign tables is not specified. |
 | Anki's `revlog` alone, with `maxTaken` at 9999 | Rejected. The table above lists what it does not store. |
+| One row for each view, reveal, and grade, written at the end of the interval or after Anki's commit (schema versions 1 to 3) | Rejected. A stop before the end loses the fact, and a recovered grade loses its presentation and its times. |
+| Rows that are updated as the interval continues | Rejected. No row of the record is updated (FR-031). |
+| One transaction over the record and the collection through SQLite `ATTACH` | Rejected. In write-ahead-log mode a commit over two files is not atomic after a crash of the machine (https://www.sqlite.org/lang_attach.html), and Anki's library owns the connection of its collection. |
 | An append-only JSON Lines file | Rejected. No index, no transaction, and no safe concurrent read during a write. SQLite is read directly by pandas, R, and DuckDB. |
 | xAPI statements in a learning record store | Rejected as the store, kept as the reference for the rules. An xAPI statement is a JSON object (actor, verb, object, result, context) that a learning record store keeps behind an HTTP interface; it is an interchange format between systems. The app has one writer on one machine, and analysis reads tables. The record follows the xAPI rule for permanence: a statement is never changed, and an undo is a new statement that refers to the earlier one (xAPI Data, sections 2.3.1 and 2.3.2, https://github.com/adlnet/xAPI-Spec/blob/IEEE/xAPI-Data.md, read 2026-11-16). An xAPI export can be derived from the record. |
 

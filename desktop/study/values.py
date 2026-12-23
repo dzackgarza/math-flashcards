@@ -299,11 +299,28 @@ class PresentationEndRequest(Value):
     unfocused_ms: Milliseconds
 
 
-class ViewedRequest(Value):
-    action: Literal["study-viewed"]
+class RevealRequest(Value):
+    action: Literal["study-reveal"]
+    workspace: str
+    presentation: RowId
+    reveal_ms: Milliseconds
+
+
+class ViewStartRequest(Value):
+    action: Literal["study-view-start"]
     workspace: str
     card_id: CardId
     deck: DeckPath
+
+
+class ViewStarted(Value):
+    view: RowId
+
+
+class ViewedRequest(Value):
+    action: Literal["study-viewed"]
+    workspace: str
+    view: RowId
     shown_ms: Milliseconds
     unfocused_ms: Milliseconds
 
@@ -318,6 +335,8 @@ type Request = Annotated[
     | SettingsRequest
     | ApplyFitRequest
     | CopyRequest
+    | RevealRequest
+    | ViewStartRequest
     | ViewedRequest
     | PresentationEndRequest,
     Field(discriminator="action"),

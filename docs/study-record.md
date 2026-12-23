@@ -92,7 +92,7 @@ attention or learning.
 | --- | --- |
 | `writer.app_release` | Application release string. |
 | `writer.anki_version` | Version of the Anki Python distribution used by this writer. |
-| `writer.schema_version` | Record schema version understood by this writer. The current schema is version 3. A writer row's common `writer` column refers to itself. |
+| `writer.schema_version` | Record schema version understood by this writer. The current schema is version 4. A writer row's common `writer` column refers to itself. |
 | `schema.version` | Unique integer schema version. |
 | `schema.added` | Text describing the additions. Version 1 stores a JSON object from table names to their SQL field definitions. |
 | `store_event.kind` | Store event name: `created`, `attached`, `backed-up`, or `copied`, as applicable to the operation. |
@@ -111,10 +111,18 @@ Version 3 adds `presentation_end`. Opening an earlier record creates this table
 and appends a schema row. Existing rows remain unchanged. A presentation that
 ended with no grade before version 3 has no `presentation_end` row.
 
+Version 4 adds `editor_view_start`, `reveal`, `grade_intent`, and the nullable
+column `editor_view.view_start`. Opening an earlier record creates the tables, adds the
+column, and appends a schema row. The values of existing rows remain unchanged. Views,
+reveals, and grades from before version 4 have no row in the new tables.
+
 ## Editor views and sessions
 
 | Table.column | Meaning, unit, and empty case |
 | --- | --- |
+| `editor_view_start.card_id` | Native `card-id` of the card that opened in the editor. The row's common `at_ms` is the time at which it opened. |
+| `editor_view_start.deck_path` | Markdown path relative to the workspace at that time. |
+| `editor_view.view_start` | Foreign key to the `editor_view_start` row of the view that ended. `NULL` in a row from before schema version 4. |
 | `editor_view.card_id` | Native `card-id` of the card displayed in the editor. |
 | `editor_view.deck_path` | Markdown path relative to the workspace at that time. |
 | `editor_view.shown_ms` | Total time the card remained selected, in milliseconds. |
@@ -123,6 +131,9 @@ ended with no grade before version 3 has no `presentation_end` row.
 | `session.scope_path` | Relative folder or deck path. `NULL` for a workspace session. |
 | `session_end.session` | Foreign key to the session that ended. |
 | `session_end.cause` | `left` for leaving a session with queued cards; `finished` for an empty queue; `host-stopped` for a normal host shutdown; `recovered` when store open finds a session without an end row. |
+
+An `editor_view_start` row with no `editor_view` row is a view that a stop of the app
+interrupted. How long the card was open is not known.
 
 An ungraded presentation remains in the record. A session end does not imply that
 every card was graded. An unattached workspace has no store in which to record
@@ -193,11 +204,20 @@ The offer fields convert Anki's review-day intervals to seconds. Learning and
 relearning offers already use seconds. A new card has no prior FSRS memory state;
 empty memory fields must not be interpreted as a measured value of zero.
 
+When the user shows the back, the presentation gets one `reveal` row. The common
+`at_ms` column of the row is the time of the reveal.
+
+| Column in `reveal` | Meaning, unit, and empty case |
+| --- | --- |
+| `presentation` | Foreign key to the presentation. Unique: a presentation has at most one reveal. |
+| `reveal_ms` | Milliseconds from showing the front to the reveal. |
+
 A presentation that ends with no grade gets one `presentation_end` row at its
 end: the user left the session, edited the card, or the window replaced the
 presentation (an undo, a change of the card in the store, a changed setting, an
 applied fit, or a copy of the store). A graded presentation has a `response` row
-instead. The common `at_ms` column of the row is the time of the end.
+instead, never both. A presentation with neither is one that a stop of the app
+interrupted, or the card on screen now. The common `at_ms` column of the row is the time of the end.
 
 | Column in `presentation_end` | Meaning, unit, and empty case |
 | --- | --- |
@@ -208,19 +228,33 @@ instead. The common `at_ms` column of the row is the time of the end.
 
 ## Responses and undo
 
-A normal response follows Anki's committed answer operation. The two databases
-do not share a transaction. On store open, the host copies any Anki review-log
-row whose ID has no response. Recovery does not guess the missing presentation,
-window timings, or historical after-state from the card's current state.
+The two databases do not share a transaction. The host writes a `grade_intent` row,
+then Anki stores the grade, then the host writes the `response` row. On store open, the
+host copies any Anki review-log row whose ID has no response, and marks the response as
+recovered. When a `grade_intent` row of the same card has that ID in `answered_ms`, the
+recovered response gets its presentation and its times from that row. Anki's row alone
+does not give them: a grade that was made outside the app, or by a release before schema
+version 4, has no presentation and no times. Recovery does not guess these, or the
+historical after-state, from the card's current state.
+
+A `grade_intent` row with no `response` for its presentation is a grade that Anki did not
+store.
+
+| Column in `grade_intent` | Meaning, unit, and empty case |
+| --- | --- |
+| `presentation` | Foreign key to the presentation that the user graded. |
+| `grade` | `again`, `hard`, `good`, or `easy`. |
+| `reveal_ms`, `grade_ms`, `unfocused_ms` | The three measured times of the response, with the meaning below. |
+| `answered_ms` | Time of the answer that the host gave Anki, in milliseconds since the Unix epoch. Anki uses it as `revlog.id`. |
 
 | Column in `response` | Meaning, unit, and empty case |
 | --- | --- |
-| `presentation` | Foreign key to the graded presentation; `NULL` for recovery. |
+| `presentation` | Foreign key to the graded presentation; `NULL` for a recovered response with no `grade_intent` row. |
 | `card_id` | Native card identity. |
 | `grade` | `again`, `hard`, `good`, or `easy`. `NULL` when a recovered Anki operation has no rating, such as setting a due date. |
-| `reveal_ms` | Milliseconds from showing the front to revealing the back; `NULL` for recovery. |
-| `grade_ms` | Milliseconds from reveal to grade; `NULL` for recovery. |
-| `unfocused_ms` | Milliseconds without focus or visibility across both intervals; `NULL` for recovery. |
+| `reveal_ms` | Milliseconds from showing the front to revealing the back; `NULL` when `presentation` is `NULL`. |
+| `grade_ms` | Milliseconds from reveal to grade; `NULL` when `presentation` is `NULL`. |
+| `unfocused_ms` | Milliseconds without focus or visibility across both intervals; `NULL` when `presentation` is `NULL`. |
 | `after_interval_days` | Observed interval after Anki applies the answer, in days; `NULL` for recovery. |
 | `after_due` | Observed raw Anki due value after the answer, with the state-dependent units above; `NULL` for recovery. |
 | `after_stability` | Observed FSRS stability in days after the answer; `NULL` for recovery or an absent memory state. |
@@ -235,7 +269,7 @@ window timings, or historical after-state from the card's current state.
 | `revlog_factor` | Raw Anki `factor`. Its interpretation depends on the scheduler and row type; retain it as recorded rather than treating it as an app-defined measure. |
 | `revlog_time_ms` | Anki's stored answer time in milliseconds. It can be capped even when the window's duration is longer. |
 | `revlog_type` | Raw Anki review kind: 0 learning, 1 review, 2 relearning, 3 filtered, 4 manual, 5 rescheduled. Use the row's recorded Anki version when interpreting it. |
-| `undo.response` | Foreign key to the response that was undone. The undo row's common timestamp gives when it was undone. |
+| `undo.response` | Foreign key to the response that was undone. The undo row's common timestamp gives when it was undone. When the host stopped after Anki undid the grade and before this row, the next store open writes the row, and the timestamp is the time of that open. |
 
 The nine `revlog_*` values preserve Anki's row without conversion. The two window
 durations preserve the full observed time. They serve different questions.
@@ -272,8 +306,8 @@ all presentation columns, including their common columns. It also exposes:
 | `recovered` and every `revlog_*` column | Response values, or `NULL` when ungraded. |
 | `undone_at_ms` | Undo insertion time, or `NULL` when no undo refers to the response. |
 
-Recovered responses have no presentation and therefore do not appear in this
-view. Query `response` to include them. The view's `id`, `at_ms`,
+A recovered response with a presentation is in this view with `recovered` set to 1. A
+recovered response with no presentation is not in it. Query `response` to include it. The view's `id`, `at_ms`,
 `utc_offset_min`, and `writer` always refer to the presentation.
 
 ## Example queries
@@ -323,6 +357,6 @@ the app's measured durations are not. See the source assessment in
 | `elapsed_seconds` | Difference between those presentation `at_ms` values divided by 1000. |
 | Card/deck/parent relationships | `card_id`, historical `deck_path`, and `folder` at each presentation. |
 
-A recovered response lacks the presentation facts needed for some of these
+A recovered response with no presentation lacks the facts needed for some of these
 derivations. Keep those values empty or define a separate analysis of Anki's raw
 rows. Do not silently manufacture a complete presentation from current card data.
