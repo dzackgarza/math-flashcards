@@ -704,7 +704,7 @@ Discuss classification of lattices.
 - Indefinite, $\mathop{\mathrm{len}}\Lambda \leq\operatorname{rank}\Lambda - 2$: determined by $(\operatorname{sgn}\Lambda, q_\Lambda)$.
 :::
 
-::: {.front card-id="card-3a514cb7f54c1e95" cite="[@AE22, §2; @AEGS25, §3; @Nik80, Theorem 3.6.2; @Nik79a, §4 and Remark 4.5.3]"}
+::: {.front card-id="card-3a514cb7f54c1e95" cite="[@AE22, §2; @AEGS25, §3; @Nik80, Theorem 3.6.2; @Nik83, §4 and Remark 4.5.3]"}
 Discuss classification of 2-elementary lattices.
 :::
 
