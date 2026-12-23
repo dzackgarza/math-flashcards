@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-recording.py", line 334, in <module>
+    main(artifacts, sys.argv[1:] or list(CASES))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-recording.py", line 325, in main
+    CASES[name](study)
+    ~~~~~~~~~~~^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-recording.py", line 177, in reveal
+    study.result("study-reveal", presentation=card["presentation"], reveal_ms=1500)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-recording.py", line 101, in result
+    assert line, f"The host stopped at {action}."
+           ^^^^
+AssertionError: The host stopped at study-reveal.

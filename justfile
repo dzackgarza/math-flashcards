@@ -38,10 +38,10 @@ test-commit: test desktop-boundaries desktop-types desktop-source-test (machine 
 test-file file case="":
     ai-test-focus --runner bun --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
 
-[doc("Run one host test script under desktop/ that needs no browser, as tests/study-core.py")]
+[doc("Run one host test script under desktop/ that needs no browser, as tests/study-core.py, or one named case of it")]
 [working-directory("desktop")]
-test-host file:
-    timeout 60 uv run {{quote(file)}}
+test-host file case="":
+    timeout 60 uv run {{quote(file)}} {{if case == "" { "" } else { quote(case) }}}
 
 [doc("Run tier 1: the commit checks and one browser scenario for each user story")]
 [private]
@@ -187,6 +187,7 @@ desktop-test scenario="full": desktop-browser
 [private]
 desktop-study-test: (desktop-test "study")
     uv run --upgrade desktop/tests/study-core.py
+    uv run --upgrade desktop/tests/study-recording.py
 
 [private]
 desktop-analysis-test:

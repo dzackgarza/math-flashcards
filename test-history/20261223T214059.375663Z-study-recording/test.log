@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-recording.py", line 334, in <module>
+    main(artifacts, sys.argv[1:] or list(CASES))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-recording.py", line 325, in main
+    CASES[name](study)
+    ~~~~~~~~~~~^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-recording.py", line 238, in grade_not_applied
+    intended = study.rows(
+        "select presentation, grade, reveal_ms, grade_ms, unfocused_ms from grade_intent"
+    )
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-recording.py", line 149, in rows
+    return connection.execute(query).fetchall()
+           ~~~~~~~~~~~~~~~~~~^^^^^^^
+sqlite3.OperationalError: no such table: grade_intent

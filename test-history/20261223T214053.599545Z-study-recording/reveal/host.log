@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 54, in <module>
+    app()
+    ~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/backend-bd261e903a9711ce/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/home/dzack/.cache/uv/environments-v2/backend-bd261e903a9711ce/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/dzack/gitclones/math-flashcards/desktop/study/host.py", line 53, in main
+    request = requests.validate_json(line)
+  File "/home/dzack/.cache/uv/environments-v2/backend-bd261e903a9711ce/lib/python3.14/site-packages/pydantic/type_adapter.py", line 466, in validate_json
+    return self.validator.validate_json(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        data,
+        ^^^^^
+    ...<5 lines>...
+        by_name=by_name,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for tagged-union[WorkspaceRequest,WorkspaceRequest,WorkspaceRequest,WorkspaceRequest,AttachRequest,SyncRequest,BeginRequest,BeginRequest,SessionRequest,SessionRequest,SessionRequest,AnswerRequest,SettingsRequest,ApplyFitRequest,CopyRequest,ViewedRequest,PresentationEndRequest]
+  Input tag 'study-reveal' found using 'action' does not match any of the expected tags: 'study-open', 'study-counts', 'study-fit', 'study-close-fit', 'study-attach', 'study-sync', 'study-begin', 'study-finished', 'study-next', 'study-undo', 'study-end', 'study-answer', 'study-set-settings', 'study-apply-fit', 'study-copy', 'study-viewed', 'study-presentation-end' [type=union_tag_invalid, input_value={'action': 'study-reveal'...': 1, 'reveal_ms': 1500}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid
