@@ -935,16 +935,59 @@ material.
 | Learning decision | Requirement | Sources | Status |
 | --- | --- | --- | --- |
 | The person recalls the answer before the app shows it | FR-002 | `roediger2006`, `karpicke2008`, `rowland2014`, `adesope2017`, `dunlosky2013`. Qualifications: `soderstrom2015` finds that restudy also improves learning when spacing is controlled. In `rowland2014` the benefit depends on the answer shown after the attempt: without feedback and with initial recall of 50% or less, g = 0.03. | Supported |
-| Reviews of a card are spread over increasing intervals | FR-005 | `cepeda2006`, `cepeda2008`, `bahrick1993`, `latimier2021`, `storm2010`; for mathematics with university students, `rohrer2006`, `hopkins2016`, `lyle2020`, `lyle2022`, and the contrary `ebersbach2020` | Spacing: supported up to 1 year (`cepeda2008`). Beyond that, only `bahrick1993`: 4 people who were the authors, fixed intervals, no statistical test. `bahrick1991` does not test spacing; its design confounds the amount of practice with its spacing. For first-year mathematics, spacing helped procedures over 1 to 4.5 months (`hopkins2016`, `lyle2020`, `lyle2022`, g_av = 0.32), and `ebersbach2020` found no effect for one procedure at 1 and 5 weeks. Increasing intervals: no advantage found. `latimier2021` finds no difference between expanding and uniform schedules (g = 0.032 [−0.10, 0.17], 16 studies, mostly adults), and `cepeda2006` agrees (p = .61). `storm2010` finds an advantage only when similar material comes between tests without feedback, at 1 week. The increase comes from the scheduler's memory model (`ye2022`), not from an experiment on learning outcomes (#7). |
+| Reviews of a card are spread over increasing intervals | FR-005 | `cepeda2006`, `cepeda2008`, `bahrick1993`, `latimier2021`, `kang2014`, `toppino2018`, `gerbier2015`, `maddox2011`, `karpicke2011`, `storm2010`; for mathematics with university students, `rohrer2006`, `hopkins2016`, `lyle2020`, `lyle2022`, and the contrary `ebersbach2020` | Spacing: supported up to 1 year (`cepeda2008`). Beyond that, only `bahrick1993`: 4 people who were the authors, fixed intervals, no statistical test. `bahrick1991` does not test spacing; its design confounds the amount of practice with its spacing. For first-year mathematics, spacing helped procedures over 1 to 4.5 months (`hopkins2016`, `lyle2020`, `lyle2022`, g_av = 0.32), and `ebersbach2020` found no effect for one procedure at 1 and 5 weeks. Increasing intervals: inference, with the evidence below under **Expanding intervals** |
 | The schedule adapts to each card and to this person, and the person can fit it to their own history | FR-005, FR-046 | `mettler2016` shows the gain of adaptation to item and learner, with a different algorithm. `ye2022` and `su2023` evaluate their scheduler on logs and in simulation, with vocabulary. | Inference. No experiment on learning outcomes with FSRS is in the register |
 | A card graded Again comes back in the same session and at short intervals | FR-005, User Story 1 scenario 7 | `rawson2011`, `rawson2013`: relearning to a correct recall in later sessions gives better retention, up to about 4 months in `rawson2011` and 1 month in `rawson2013`, for 2.7 to 7.5 minutes of practice per item. A failed item returns at the end of the list in the same session. Their first-session criterion is 1 to 4 correct recalls, with no interval in minutes; Anki's steps are not tested. | Supported in direction. The steps are Anki's defaults |
 | A new card has the learning steps 1 minute and 10 minutes | Scheduler settings (spec.md) | No source tests steps of minutes with feedback. `storm2010` tests minutes without feedback and finds a gain only when similar material intervenes. In `lyle2022`, three repetitions in one sitting did worse than three repetitions two weeks apart. The source of the values is the default of Anki. | Default, the value of Anki |
 | The app has no action that sets a card aside for the rest of a session | Assumptions | `kornell2008` | Inference from vocabulary experiments with short delays. Effects were not significant in every comparison; the paper does not establish a general prohibition on postponing mathematics cards. |
 | The answer is recalled in thought, and the person grades the recall | FR-003, Assumptions | `smith2013` finds no difference between retrieval in thought and a produced response. `tauber2017` finds a produced response better for definitions (d = 0.43), which is the material of many cards. `dunlosky2010` finds that students grade their own recalled definitions too high. | Contrary evidence for definition cards. See the consequences below |
-| Target probability of recall of 0.9 | R9 | `ye2022` uses 90% as a comparison policy taken from SuperMemo; its model-based simulation does not establish an optimal target for adult mathematical learning. The search of 2026-12-05 found no learning-outcome study of a target value (`docs/learning-research.md`, Topics with no entry). | Default of Anki |
+| Target probability of recall of 0.9 | R9 | `ye2022` uses 90% as a comparison policy taken from SuperMemo; its model-based simulation does not establish an optimal target for adult mathematical learning. `eglington2020` is the one learning-outcome experiment on a threshold: in one 22-minute session with a test after 3 to 5 days, the thresholds .70, .86, and .94 did not differ, and .40 and .98 were worse. It has no arm at .90 and no reviews over days. | Default of Anki. The nearest evidence does not contradict it and does not establish it |
 | Reviews in order of ascending retrievability | FR-044, R9 | None in the register; the search of 2026-12-05 found no study. The source is the Anki manual. | Default, chosen in R9 from the manual |
-| A session mixes the cards of all subjects in its scope | FR-005 | `rohrer2007`, `brunmair2019`. Both test the learning of similar categories in immediate succession: `rohrer2007` taught four solid types in one session, and `brunmair2019` excludes spaced review of the same items. The interleaving effect grows with similarity between categories and was not significant with items 10–30 s apart. For mathematical tasks g = 0.34, I² = 76.9%, and the authors are "reluctant to recommend interleaving". A review of cards of unrelated subjects is a different task. | Default, the behaviour of Anki. The cited studies do not test it (#8) |
+| A session on a scope takes cards from every subject in it, in Anki's order | FR-001, FR-005, FR-044 | `rohrer2007`, `brunmair2019`. Both test the learning of similar categories in immediate succession: `rohrer2007` taught four solid types in one session, and `brunmair2019` excludes spaced review of the same items. The interleaving effect grows with similarity between categories and was not significant with items 10–30 s apart. For mathematical tasks g = 0.34, I² = 76.9%, and the authors are "reluctant to recommend interleaving". A review of cards of unrelated subjects is a different task. | Default, the behaviour of Anki. The cited studies do not test it. See **Subjects in a session** below |
 | The record holds the time from the front to the reveal | FR-028 | `mettler2016`: response time with accuracy carries enough information about learning strength to set a schedule | Supported |
+
+**Expanding intervals**
+
+- Pooled, expanding and uniform schedules give the same retention: `latimier2021`
+  g = 0.034 [−0.10, 0.17]; `cepeda2006` p = .61; `karpicke2011` F < 1.
+- Under conditions, expansion can help. `latimier2021` estimates a larger benefit with
+  more exposures, not significant and called tentative. `toppino2018` finds it after low
+  initial training (d = 0.591) and not after high training. `storm2010` finds it when
+  similar material comes between tests without feedback. `maddox2011` finds it in one of
+  two experiments, and `gerbier2015` for vocabulary (abstract only). In `toppino2018` and
+  `gerbier2015` the later sessions are restudy, not retrieval.
+- `kang2014` finds equal recall at day 84, and a higher estimated recall during the
+  training weeks with the expanding schedule (.49 against .41).
+- These schedules are fixed before practice and have the same number of repetitions. The
+  app's schedule is not of this kind. FSRS sets each interval from the grades of the card
+  and the target recall. Intervals usually grow after successful recall, but a lapse
+  shortens the next interval, and an interval stops at 36,500 days. Expansion is a
+  possible course of a card, not a rule of the schedule. No study in the register compares
+  such a schedule with a uniform one over months or years.
+- Decision: the evidence does not warrant a change of the app. No study in the
+  register shows a reliable loss from expansion against a uniform schedule. A uniform schedule needs an interval that no
+  source gives for years and mathematics, and it does not react to a lapse, while
+  `mettler2016` supports adaptation to the item and the person. The app and its
+  documents claim no advantage of increasing intervals. A comparison of an adaptive with a
+  uniform schedule for adults over months, or a study of mathematics with many exposures,
+  would reopen this decision.
+
+**Subjects in a session**
+
+- The scope (workspace, folder, or deck) decides which cards are eligible. It does not
+  order them.
+- Anki gathers the cards under the daily limits. It takes due reviews from all decks of the
+  scope in one list, by ascending retrievability, until the review limit. It takes new
+  cards deck by deck, in the order of the deck names, until the new-card limit, so the
+  first decks can fill the limit of the day. It then mixes the new cards evenly among the
+  reviews (Anki: `rslib/src/scheduler/queue/builder/gathering.rs` and `mod.rs`).
+- Two consecutive cards are of different subjects only when this order happens to put them
+  so. The app does not guarantee that subjects alternate, and it does not group them.
+- Decision: the evidence does not warrant a change of the grouping or the order.
+  `rohrer2007` and `brunmair2019` concern the choice between similar categories while they
+  are learned. They give no reason to interleave unrelated subjects and none to block
+  them. A person who wants one subject starts the session on its deck or folder. A study of
+  spaced review of different subjects, mixed against grouped, would reopen this decision.
 
 **Consequences for this feature**
 
