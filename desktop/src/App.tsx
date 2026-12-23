@@ -88,6 +88,7 @@ import {
   type CardChange,
   type CardRange,
 } from "./cards";
+import { REMOTE_IMAGE } from "./image-source";
 import type { Side } from "./editor";
 import { replaceDiagram, type DiagramTarget } from "./diagrams";
 import {
@@ -423,20 +424,25 @@ export default function App() {
       const base = new URL("file:///");
       base.pathname =
         document.session.root + "/" + dirname(document.path) + "/";
-      const media = Object.fromEntries(
-        card.media.map((name) => {
+      const media: Record<string, string> = {};
+      const errors: string[] = [];
+      for (const name of card.media) {
+        if (REMOTE_IMAGE.test(name)) continue;
+        try {
           const url = new URL(name, base);
           if (url.protocol !== "file:" || url.hostname)
             throw new Error(`Images must refer to local files: ${name}`);
-          return [name, decodeURIComponent(url.pathname)];
-        }),
-      );
-      return { media, references: card.references, error: "" };
+          media[name] = decodeURIComponent(url.pathname);
+        } catch (failure) {
+          errors.push(`${name}: ${String(failure)}`);
+        }
+      }
+      return { media, references: card.references, errors };
     } catch (failure) {
       return {
         media: undefined,
         references: undefined,
-        error: String(failure),
+        errors: [String(failure)],
       };
     }
   }, [
@@ -3326,9 +3332,13 @@ export default function App() {
                         </Button>
                       </Group>
                       <Suspense fallback={<Text>Loading card editors…</Text>}>
-                        {previewImages?.error && (
+                        {!!previewImages?.errors.length && (
                           <Alert color="red" title="Image preview unavailable">
-                            {previewImages.error}
+                            {previewImages.errors.map((message) => (
+                              <Text key={message} size="sm">
+                                {message}
+                              </Text>
+                            ))}
                           </Alert>
                         )}
                         <div className="side-editors">

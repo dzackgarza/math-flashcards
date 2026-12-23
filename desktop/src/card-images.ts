@@ -3,8 +3,7 @@ import { renderBlockWidgets } from "@dzack/pandoc-editor/renderers/base-renderer
 import { decodeString } from "micromark-util-decode-string";
 import { convertFileSrc, isTauri } from "@tauri-apps/api/core";
 import { lookup } from "mrmime";
-
-const REMOTE = /^https?:\/\//i;
+import { REMOTE_IMAGE } from "./image-source";
 
 class CardImage extends WidgetType {
   constructor(
@@ -34,7 +33,7 @@ class CardImage extends WidgetType {
       container.setAttribute("role", "alert");
       view.requestMeasure();
     };
-    if (REMOTE.test(this.url)) {
+    if (REMOTE_IMAGE.test(this.url)) {
       image.src = this.url;
       return container;
     }
@@ -106,7 +105,7 @@ export function cardImages(
           );
           name = references[reference];
         }
-        if (name !== undefined && REMOTE.test(name))
+        if (name !== undefined && REMOTE_IMAGE.test(name))
           return new CardImage(name, alt, "");
         if (name === undefined || media[name] === undefined)
           return new ImageError(
