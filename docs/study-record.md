@@ -244,7 +244,9 @@ store.
 | --- | --- |
 | `presentation` | Foreign key to the presentation that the user graded. |
 | `grade` | `again`, `hard`, `good`, or `easy`. |
-| `reveal_ms`, `grade_ms`, `unfocused_ms` | The three measured times of the response, with the meaning below. |
+| `reveal_ms` | Milliseconds from showing the front to revealing the back. |
+| `grade_ms` | Milliseconds from reveal to grade. |
+| `unfocused_ms` | Milliseconds without focus or visibility across both intervals. |
 | `answered_ms` | Time of the answer that the host gave Anki, in milliseconds since the Unix epoch. Anki uses it as `revlog.id`. |
 
 | Column in `response` | Meaning, unit, and empty case |
