@@ -312,11 +312,13 @@ See [Anki's packaged deck documentation](https://docs.ankiweb.net/manual/importi
 | `just desktop-dev` | Native Tauri development window |
 | `just desktop-run` | The built native executable in `desktop/src-tauri/target/release` |
 | `just desktop-web` | Browser editor with the real backend on localhost |
+| `just desktop-types` | TypeScript check |
 | `just desktop-frontend` | TypeScript check and frontend build |
 | `just test-file tests/NAME.test.ts [CASE]` | One bun test file, or one exact case of it |
 | `just test-host tests/NAME.py` | One host test script that needs no browser |
 | `just desktop-editor-test` | Shared editor rendering, wrapping, and source edits in a browser |
 | `just desktop-source-test` | Side preservation and pair validation |
+| `just desktop-offline-test` | Package history and package generation in a Sage container with no network |
 | `just desktop-corpus-test` | Each card range of `decks/` preserves its source and agrees with Pandoc |
 | `just desktop-diagram-test` | Local Quiver import, diagram creation/reimport, autosave and offline SVG in an actual Anki package |
 | `just desktop-installed-test --diagrams` | Real installed WebKit offline Quiver view/edit, asserting against clipped or illegibly small previews |
@@ -333,10 +335,11 @@ See [Anki's packaged deck documentation](https://docs.ankiweb.net/manual/importi
 | `just desktop-format` | Canonical Python, TypeScript, CSS, and Rust formatting |
 | `just check-math` | The Problems list for every deck in the repository; fails when it is not empty |
 
-`just test-commit` runs the deck check, math check, boundary checks, frontend build,
-source check, and the TLC model check. `just test-tier1` adds one browser scenario for
-each user story, `just test-acceptance` adds the other browser scenarios and the corpus
-check, and `just test-release` runs the native and installation checks. The browser checks
+`just test-commit` runs the deck check, math check, boundary checks, TypeScript check,
+source check, and the TLC model check. It uses the runtime that `just desktop-dependencies`
+prepared, and builds and fetches nothing. `just test-tier1` adds the offline checks and one
+browser scenario for each user story, `just test-acceptance` adds the frontend build, the other browser scenarios
+and the corpus check, and `just test-release` runs the native and installation checks. The browser checks
 install the Chromium build of the Playwright version they resolve.
 Native capture requires Xvfb, xdotool, and Tesseract with its English data. The
 update case also uses a session D-Bus, `unshare`, and `strace`. Tesseract waits

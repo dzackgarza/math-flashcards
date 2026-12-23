@@ -114,7 +114,7 @@ def main() -> None:
         with (directory / "command.log").open("w") as log:
             started = time.perf_counter()
             status = subprocess.run(
-                command, stdout=log, stderr=subprocess.STDOUT
+                command, stdout=log, stderr=subprocess.STDOUT, check=False
             ).returncode
             (directory / "command.json").write_text(
                 json.dumps(
