@@ -1,0 +1,2 @@
+{"id": "b3e141bb-1b03-4766-9cd7-9bebd7b1ca24", "operation": "store-problems", "input_sha256": "03d6bf195b4f89c2bfa7216377b19a8bbd79958340b2bea679b74ee381eb0e5b", "event": "started", "at": "2026-12-24T16:32:22.224338+00:00"}
+{"id": "b3e141bb-1b03-4766-9cd7-9bebd7b1ca24", "operation": "store-problems", "input_sha256": "03d6bf195b4f89c2bfa7216377b19a8bbd79958340b2bea679b74ee381eb0e5b", "event": "completed", "at": "2026-12-24T16:32:22.247292+00:00", "outcome": "ok", "elapsed_seconds": 0.02068766900083574, "profile": "b3e141bb-1b03-4766-9cd7-9bebd7b1ca24.pstats"}
