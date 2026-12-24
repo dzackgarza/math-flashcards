@@ -42,6 +42,10 @@ test-file file case="":
 test-host file case="":
     timeout 60 uv run {{quote(file)}} {{if case == "" { "" } else { quote(case) }}}
 
+[doc("Run one check of the release that is already built: native, native-study, update, install or install-study")]
+test-native check:
+    timeout 600 just desktop-{{quote(check)}}-test
+
 [doc("Run tier 1: the commit checks and one browser scenario for each user story")]
 [private]
 test-tier1: test-commit desktop-offline-test desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
