@@ -31,8 +31,9 @@ POINTER_PROBE = """() => {
 
 
 def command(page: Page, name: str) -> None:
+    search = page.get_by_placeholder("Search decks, cards, and commands")
     page.keyboard.press("Control+K")
-    expect(page.get_by_placeholder("Search decks, cards, and commands")).to_be_focused()
+    expect(search).to_be_focused()
     page.keyboard.type(name)
     selected = page.locator("[data-action][data-selected]")
     for _ in range(10):
@@ -41,6 +42,7 @@ def command(page: Page, name: str) -> None:
             break
     expect(selected).to_have_text(name)
     page.keyboard.press("Enter")
+    expect(search).to_have_count(0)
 
 
 def tab_to(page: Page, target: Locator) -> None:
