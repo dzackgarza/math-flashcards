@@ -14,7 +14,7 @@ BACKGROUND = 12
 
 
 def main(artifacts: Path) -> None:
-    with tempfile.TemporaryDirectory(prefix="flashcards-requests-") as directory:
+    with tempfile.TemporaryDirectory(prefix="flashcards-connections-") as directory:
         workspace = Path(directory)
         (workspace / "One.md").write_text(
             '::: {.front card-id="one"}\nRecall.\n:::\n\n'
@@ -40,12 +40,12 @@ def main(artifacts: Path) -> None:
                 }""",
                 {"workspace": str(workspace), "count": BACKGROUND},
             )
-            page.screenshot(path=str(artifacts / "requests.png"))
+            page.screenshot(path=str(artifacts / "connections.png"))
             browser.close()
         assert finished.count("asset-version") == BACKGROUND, finished
         assert finished.index("manifest") < BACKGROUND // 2, finished
 
 
 if __name__ == "__main__":
-    with evidence("requests", Path(__file__).parent / "fixtures/study") as artifacts:
+    with evidence("connections", Path(__file__).parent / "fixtures/study") as artifacts:
         main(artifacts)
