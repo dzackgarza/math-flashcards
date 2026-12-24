@@ -76,7 +76,8 @@ The sections with common rules or open points (text-and-tables 1 and 25, blocks 
 | Context menu on a rendered citation | T147 | T035 |
 | Mod-click | T147 | T037 |
 | Context menu in all other places | T157 | T050 |
-| Key in the text of a field, except undo and redo | T157 | T050 |
+| Key in the text of a field, except undo, redo and the keys of the completion list | T157 | T050 |
+| Key of the completion list | T162 | T066 |
 
 A caret, a click, a Shift-click, a hover, typed text, undo, redo, and a key inside a widget come with the construct.
 
