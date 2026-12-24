@@ -778,31 +778,87 @@ class RevisionCache[Record: (CachedProblems, CachedSearch)]:
     damaged: str
     misidentified: str
 
-    def answers[Entry: RevisionKey](
+    def read[Entry: RevisionKey](
+        self, root: Path, entries: list[Entry], inputs: dict[str, str]
+    ) -> list[Record | Literal["pending", "superseded"] | PathFailure]:
+        """Answer each entry with the record saved for its current bytes."""
+
+        def saved(
+            entry: Entry, raw: bytes, row: dict[str, str]
+        ) -> Record | Literal["pending"] | PathFailure:
+            condition = " AND ".join(f"{name} = :{name}" for name in row)
+            with derived_database() as connection:
+                found = connection.execute(
+                    f"SELECT record FROM {self.table} WHERE {condition}", row
+                ).fetchone()
+            if found is None:
+                return "pending"
+            record = self.record.model_validate_json(found[0])
+            identity = {"path": entry.path, "revision": entry.revision, **inputs}
+            if record.model_dump(include=set(identity)) != identity:
+                return PathFailure(
+                    path=entry.path, kind="CacheFailure", message=self.misidentified
+                )
+            return record
+
+        return self.current(root, entries, inputs, saved)
+
+    def store[Entry: RevisionKey](
         self,
         root: Path,
         entries: list[Entry],
         inputs: dict[str, str],
-        build: Callable[[Entry, bytes], Record] | None,
-    ) -> list[Record | Literal["pending", "superseded"] | PathFailure]:
-        """Answer each entry for its current bytes; store what build returns."""
+        build: Callable[[Entry, bytes], Record],
+    ) -> list[Record | Literal["superseded"] | PathFailure]:
+        """Save the record that build returns for the current bytes of each entry."""
+
+        def saved(entry: Entry, raw: bytes, row: dict[str, str]) -> Record:
+            record = build(entry, raw)
+            stored = {**row, "record": record.model_dump_json()}
+            columns = ", ".join(stored)
+            values = ", ".join(f":{name}" for name in stored)
+            with derived_database() as connection:
+                connection.execute(
+                    f"INSERT OR REPLACE INTO {self.table} ({columns}) VALUES ({values})",
+                    stored,
+                )
+            return record
+
+        return self.current(root, entries, inputs, saved)
+
+    def current[Entry: RevisionKey, Answer](
+        self,
+        root: Path,
+        entries: list[Entry],
+        inputs: dict[str, str],
+        answer: Callable[[Entry, bytes, dict[str, str]], Answer],
+    ) -> list[Answer | Literal["superseded"] | PathFailure]:
         schema = json.dumps(self.record.model_json_schema(), sort_keys=True)
         producer = digest((inputs["producer"] + schema).encode())
         paths = [deck_path(root, entry.path) for entry in entries]
         return [
-            self.answer(root, entry, path, inputs, producer, build)
+            self.answer(
+                entry,
+                path,
+                {
+                    "root": str(root),
+                    "path": entry.path,
+                    "revision": entry.revision,
+                    **inputs,
+                    "producer": producer,
+                },
+                answer,
+            )
             for entry, path in zip(entries, paths, strict=True)
         ]
 
-    def answer[Entry: RevisionKey](
+    def answer[Entry: RevisionKey, Answer](
         self,
-        root: Path,
         entry: Entry,
         path: Path,
-        inputs: dict[str, str],
-        producer: str,
-        build: Callable[[Entry, bytes], Record] | None,
-    ) -> Record | Literal["pending", "superseded"] | PathFailure:
+        row: dict[str, str],
+        answer: Callable[[Entry, bytes, dict[str, str]], Answer],
+    ) -> Answer | Literal["superseded"] | PathFailure:
         try:
             raw = path.read_bytes()
             if self.decoded:
@@ -813,27 +869,8 @@ class RevisionCache[Record: (CachedProblems, CachedSearch)]:
             )
         if digest(raw) != entry.revision:
             return "superseded"
-        identity = {"path": entry.path, "revision": entry.revision, **inputs}
-        row = {"root": str(root), **identity, "producer": producer}
         try:
-            if build is not None:
-                record = build(entry, raw)
-                row["record"] = record.model_dump_json()
-                columns, values = ", ".join(row), ", ".join(f":{name}" for name in row)
-                with derived_database() as connection:
-                    connection.execute(
-                        f"INSERT OR REPLACE INTO {self.table} ({columns}) VALUES ({values})",
-                        row,
-                    )
-                return record
-            condition = " AND ".join(f"{name} = :{name}" for name in row)
-            with derived_database() as connection:
-                saved = connection.execute(
-                    f"SELECT record FROM {self.table} WHERE {condition}", row
-                ).fetchone()
-            if saved is None:
-                return "pending"
-            record = self.record.model_validate_json(saved[0])
+            return answer(entry, raw, row)
         except (sqlite3.Error, ValidationError, OSError, Timeout) as error:
             return PathFailure(
                 path=entry.path,
@@ -842,11 +879,6 @@ class RevisionCache[Record: (CachedProblems, CachedSearch)]:
                 if isinstance(error, ValidationError)
                 else str(error),
             )
-        if record.model_dump(include=set(identity)) != identity:
-            return PathFailure(
-                path=entry.path, kind="CacheFailure", message=self.misidentified
-            )
-        return record
 
 
 SEARCH_SUMMARIES = RevisionCache(
@@ -879,9 +911,9 @@ def search_cache(
 
     inputs = {"producer": request.producer}
     answers = (
-        SEARCH_SUMMARIES.answers(root, request.entries, inputs, build)
+        SEARCH_SUMMARIES.store(root, request.entries, inputs, build)
         if isinstance(request, StoreSearchInput)
-        else SEARCH_SUMMARIES.answers(root, request.entries, inputs, None)
+        else SEARCH_SUMMARIES.read(root, request.entries, inputs)
     )
     return SearchCache(
         session=Session(root=str(root), generation=request.generation),
@@ -959,7 +991,7 @@ def problem_cache(
     session = Session(root=str(root), generation=request.generation)
     inputs = {"producer": request.producer, "assets": request.assets}
     if isinstance(request, StoreProblemsInput):
-        stored = PROBLEM_CHECKS.answers(root, request.entries, inputs, build)
+        stored = PROBLEM_CHECKS.store(root, request.entries, inputs, build)
         return ProblemStored(
             session=session,
             results=[
@@ -972,7 +1004,7 @@ def problem_cache(
                 for entry, answer in zip(request.entries, stored, strict=True)
             ],
         )
-    read = PROBLEM_CHECKS.answers(root, request.entries, inputs, None)
+    read = PROBLEM_CHECKS.read(root, request.entries, inputs)
     return ProblemCache(
         session=session,
         results=[

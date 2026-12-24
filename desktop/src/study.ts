@@ -109,7 +109,9 @@ export function nativeDeck(
 }
 
 type FailedDeck = SyncResult["failed"][number];
-type Rejection = FailedDeck | SyncResult["duplicates"][number];
+type Rejection =
+  | { kind: "failed"; deck: FailedDeck }
+  | { kind: "duplicate"; card: SyncResult["duplicates"][number] };
 type StudyBatch = { decks: StudyDeck[]; failed: FailedDeck[] };
 
 function nativeDecks(sources: SourceResult[]): StudyBatch {
@@ -180,27 +182,38 @@ async function synchronize(
       { action: "study-sync", workspace, assets, paths, decks },
       syncResultSchema,
     );
-    rejections.push(...failed, ...result.failed, ...result.duplicates);
+    for (const deck of [...failed, ...result.failed])
+      rejections.push({ kind: "failed", deck });
+    for (const card of result.duplicates)
+      rejections.push({ kind: "duplicate", card });
     for (const identity of result.changed_cards) changed.add(identity);
     pending = result.pending;
     await committed(result);
   }
-  const blocked = new Set(rejections.map((rejection) => rejection.path));
+  const blocked = new Set(
+    rejections.map((rejection) =>
+      rejection.kind === "failed" ? rejection.deck.path : rejection.card.path,
+    ),
+  );
   return {
     changed: [...changed],
     pending,
     unexpected: pending.filter((path) => !blocked.has(path)),
     involved: new Set(
       rejections.flatMap((rejection) =>
-        "paths" in rejection ? rejection.paths : [rejection.path],
+        rejection.kind === "failed"
+          ? [rejection.deck.path]
+          : rejection.card.paths,
       ),
     ),
-    issues: rejections.map((rejection) =>
-      "paths" in rejection
-        ? `Duplicate card ${rejection.card_id}: ${rejection.paths.join(", ")}`
-        : `${rejection.path}: ${rejection.message}`,
-    ),
+    rejections,
   };
+}
+
+function issue(rejection: Rejection) {
+  return rejection.kind === "failed"
+    ? `${rejection.deck.path}: ${rejection.deck.message}`
+    : `Duplicate card ${rejection.card.card_id}: ${rejection.card.paths.join(", ")}`;
 }
 
 async function* savedBatches(
@@ -339,9 +352,9 @@ export function useStudySync(
           applied.current.set(path, key);
       }
       if (reading) return;
-      if (result.issues.length) {
+      if (result.rejections.length) {
         setStatus("Study needs attention");
-        setError(result.issues.join("\n"));
+        setError(result.rejections.map(issue).join("\n"));
         setPreparing(false);
       } else if (result.pending.length === 0) {
         setStatus("Study cards ready");

@@ -137,6 +137,82 @@ def other_workspace(page: Page, jobs: DiagramJobs, other: Path) -> None:
     jobs.sequential()
 
 
+def pair_deck(before: str, between: str, after: str) -> str:
+    first = "\\begin{tikzcd}\nA \\arrow[r] & B\n\\end{tikzcd}"
+    second = "\\begin{tikzcd}\nC \\arrow[r] & D\n\\end{tikzcd}"
+    face = "\n\n".join([before, first, between, second, after])
+    return (
+        '---\ntitle: "Pair"\n---\n\n'
+        f'::: {{.front card-id="pair"}}\n{face}\n:::\n\n'
+        '::: {.back card-id="pair"}\nUnfinished:\n\n'
+        "\\begin{tikzcd}\nE \\arrow[r] & F\n:::\n"
+    )
+
+
+def awaited(deck: Path, expected: str) -> None:
+    deadline = time.monotonic() + 30
+    while deck.read_text() != expected and time.monotonic() < deadline:
+        time.sleep(0.1)
+    assert deck.read_text() == expected, deck.read_text()
+
+
+def authored_faces(page: Page, root: Path) -> None:
+    deck = root / "Pair.md"
+    deck.write_text(pair_deck("Before.", "Between.", "After."))
+    front = page.locator(".side-editor.front")
+    back = page.locator(".side-editor.back")
+
+    def open_deck() -> None:
+        page.get_by_role("button", name="Workspace", exact=True).click()
+        page.get_by_label("Workspace folder").fill(str(root))
+        page.get_by_role("button", name="Open workspace").click()
+
+    open_deck()
+    chooser = page.get_by_role("dialog", name="Choose a study store")
+    chooser.get_by_role("button", name="Start new", exact=True).click()
+    page.get_by_text("Pair", exact=True).last.click()
+    edits = front.get_by_role("button", name="Edit in Quiver")
+    expect(edits).to_have_count(2)
+    expect(back).to_contain_text("\\begin{tikzcd}")
+    expect(back.get_by_role("button", name="Edit in Quiver")).to_have_count(0)
+    for text in ("Before.", "Between.", "After."):
+        front.get_by_text(text, exact=True).click()
+        page.keyboard.press("End")
+        page.keyboard.type(" Typed.")
+    typed = pair_deck("Before. Typed.", "Between. Typed.", "After. Typed.")
+    awaited(deck, typed)
+
+    page.reload()
+    open_deck()
+    page.get_by_text("Pair", exact=True).last.click()
+    expect(edits).to_have_count(2)
+    front.get_by_role("button", name="Edit source").click()
+    face = typed.split('card-id="pair"}\n', 1)[1].split("\n:::", 1)[0]
+    expect(front.locator(".cm-line")).to_have_text(face.split("\n"))
+    front.get_by_role("button", name="Visual view").click()
+    assert deck.read_text() == typed
+
+    edits.last.click()
+    frame = page.frame_locator('iframe[title="Quiver diagram editor"]')
+    expect(frame.locator(".vertex")).to_have_count(2, timeout=30000)
+    apply = page.get_by_role("button", name="Use diagram")
+    expect(apply).to_be_enabled(timeout=30000)
+    elsewhere = pair_deck("Before. Typed.", "Saved elsewhere.", "After. Typed.")
+    deck.write_text(elsewhere)
+    expect(front.locator(".cm-content")).to_contain_text(
+        "Saved elsewhere.", timeout=30000
+    )
+    apply.click()
+    expect(
+        page.get_by_text(
+            "The card changed while Quiver was open. Reopen its current diagram."
+        )
+    ).to_be_visible()
+    expect(edits).to_have_count(2)
+    page.wait_for_timeout(1000)
+    assert deck.read_text() == elsewhere
+
+
 def main() -> None:
     desktop = Path(__file__).resolve().parents[1]
     artifacts = desktop / "test-artifacts"
@@ -361,6 +437,10 @@ def main() -> None:
                     prefix="flashcards-quiver-other-"
                 ) as other:
                     other_workspace(page, jobs, Path(other))
+                with tempfile.TemporaryDirectory(
+                    prefix="flashcards-quiver-pair-"
+                ) as pair:
+                    authored_faces(page, Path(pair))
                 assert not outside, outside
                 assert not errors, errors
             finally:

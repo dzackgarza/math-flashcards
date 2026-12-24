@@ -683,7 +683,7 @@
       ],
       "technology": "React/Tauri/tooling",
       "description": {
-        "txt": "Zod defines frontend paths, source/asset digests, workspace generations, package/problemlist/search states and Study messages. Pydantic validates backend and Study requests and results. A unified request helper selects Tauri or same-origin dev HTTP."
+        "txt": "Zod defines frontend paths, source/asset digests, workspace generations and package/problemlist/search states. The Pydantic models of the Study host are the one source of the Study messages: the schema, the TypeScript types and the browser validators are generated from them. Pydantic validates backend and Study requests and results. A unified request helper selects Tauri or same-origin dev HTTP."
       },
       "title": "Request and result schemas",
       "kind": "library",
@@ -4489,7 +4489,7 @@
             "size": "md"
           },
           "description": {
-            "txt": "Zod defines frontend paths, source/asset digests, workspace generations, package/problemlist/search states and Study messages. Pydantic validates backend and Study requests and results. A unified request helper selects Tauri or same-origin dev HTTP."
+            "txt": "Zod defines frontend paths, source/asset digests, workspace generations and package/problemlist/search states. The Pydantic models of the Study host are the one source of the Study messages: the schema, the TypeScript types and the browser validators are generated from them. Pydantic validates backend and Study requests and results. A unified request helper selects Tauri or same-origin dev HTTP."
           },
           "tags": [
             "owned"

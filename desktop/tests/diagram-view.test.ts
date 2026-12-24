@@ -8,8 +8,6 @@ import {
 } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { diagrams, diagramView, replacement } from "../src/diagram-view";
-import { deckParser } from "../src/cards";
-import { authoredImage } from "../src/image-source";
 import { nativeDeck } from "../src/study";
 
 const diagram = (name: string) =>
@@ -118,7 +116,7 @@ test("a replacement gives the new face and changes no text that both faces share
     }
 });
 
-test("a deck and the face of its card read each image form the same way", () => {
+test("a card names the file of each image form", () => {
   const face = [
     "![inline](pictures/one.png)",
     "![angle](<two words.png>)",
@@ -142,21 +140,7 @@ test("a deck and the face of its card read each image form the same way", () => 
     revision: "1",
     source: `::: {.front card-id="images"}\n${face}\n:::\n\n::: {.back card-id="images"}\n${definitions}\n:::\n`,
   }).cards;
-  const destinations: (string | undefined)[] = [];
-  deckParser.parse(`${card.front}\n\n${definitions}`).iterate({
-    enter(ref) {
-      if (ref.name !== "Image") return;
-      const image = authoredImage(ref.node, (from, to) =>
-        card.front.slice(from, to),
-      );
-      destinations.push(
-        image.kind === "destination"
-          ? image.destination
-          : card.references[image.label],
-      );
-    },
-  });
-  expect(destinations).toEqual([
+  expect(card.media).toEqual([
     "pictures/one.png",
     "two words.png",
     "three.png",
@@ -166,5 +150,4 @@ test("a deck and the face of its card read each image form the same way", () => 
     "seven.png",
     "https://images.example/eight.png",
   ]);
-  expect(card.media).toEqual(destinations as string[]);
 });

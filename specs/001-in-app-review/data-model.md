@@ -334,7 +334,8 @@ directory; no list names them.
   each study result and error, with the validators generated from those models.
 - Each integer of the bridge is from -(2^53 - 1) to 2^53 - 1, because JavaScript cannot hold
   each larger integer exactly. This is a limit of the message, not of the stored record.
-- Paths go through the existing `workspace_path()` and `deck_path()` checks.
+- A workspace path goes through the existing `workspace_path()` check. The deck path of a
+  Study request must match the pattern of `DeckPath`.
 - The host never returns Anki protobuf values. It converts them to the values above.
 - The frontend types have no `any` and no `unknown`. The bridge has no `Any`.
 
