@@ -315,7 +315,14 @@ def main(artifacts: Path) -> None:
                 with applied(page, workspace):
                     a.write_text(other + changed + kept)
                     c.rename(workspace / "C.retired")
-                study = start_study(page)
+                with page.expect_response(
+                    lambda response: (
+                        response.url.endswith("/api/request")
+                        and response.request.post_data_json["action"] == "study-end"
+                    )
+                ) as ended:
+                    study = start_study(page)
+                assert ended.value.ok, ended.value.text()
                 expect(
                     study.get_by_role(
                         "heading",
