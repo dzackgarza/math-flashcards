@@ -273,7 +273,7 @@ On a curve $C$, $\theta\wedge\theta=0$ is automatic and $\theta\in H^0(C,\operat
 On a compact Kähler manifold, polystable Higgs bundles with vanishing rational Chern classes correspond to semisimple complex representations of $\pi_1(X)$ up to conjugacy. Stable bundles correspond to irreducible representations. On a curve the Chern-class condition is $\deg E=0$; stability tests only $\theta$-invariant subbundles. Harmonic metrics construct the correspondence.
 :::
 
-::: {.front card-id="card-5ab68700993ee9f6" cite="[@BB96, Theorem 4.15; @BB96a, Theorem 7.1]"}
+::: {.front card-id="card-5ab68700993ee9f6" cite="[@BB96, Theorem 4.15]"}
 What is Batyrev-Borisov's mirror symmetry?
 :::
 

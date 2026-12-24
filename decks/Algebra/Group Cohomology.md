@@ -304,7 +304,7 @@ What is Brauer's theorem on representations of finite groups?
 For $G\in \Fin\Grp$, any $V\in \Rep(G)^\fd_{/ {\CC}}$ is a $\ZZ\dash$linear combinations of $\mathrm{Ind}^{H}_{G} W$ where $H\leq G$ is an elementary subgroup, so $H\cong C\times P$ with $C$ cyclic and $P$ a $p\dash$group, and $W$ is a character.
 :::
 
-::: {.front card-id="card-c6daf2e47c2b6cf7" cite="[@Bra47; @BDST01, Theorem A]"}
+::: {.front card-id="card-c6daf2e47c2b6cf7" cite="[@ME05, §11.3; @BDST01, Theorem A]"}
 What is Artin's holomorphy conjecture?
 :::
 

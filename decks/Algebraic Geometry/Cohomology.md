@@ -415,14 +415,14 @@ $$H^{> 0}(L\otimes\omega_X) = 0$$
 Since $H^1(\omega_X\otimes L) {}^{ \vee }\cong H^1(L {}^{ \vee })$ by Serre duality, this is a vanishing theorem for $L {}^{ \vee }$ with sufficient "positivity".
 :::
 
-::: {.front card-id="card-ff488447828ff571" cite="[@DI87]"}
+::: {.front card-id="card-ff488447828ff571" cite="[@EV92, Theorem 8.3; @Huy16, Chapter 2, Remark 1.9, and Chapter 9, Proposition 5.2 and Remark 5.3]"}
 Does Kodaira vanishing hold in positive characteristic?
 :::
 
 ::: {.back card-id="card-ff488447828ff571"}
 No. Raynaud constructs smooth projective surfaces in positive characteristic with an ample $L$ and $H^1(X,\omega_X\otimes L)\ne0$; this is an existence result, not a claim about every surface. Singular examples, such as normal surfaces in Mumford's work, do not by themselves disprove the smooth theorem.
 
-A sufficient condition (Deligne–Illusie): $X/k$ smooth projective over a perfect field of characteristic $p$, $\dim X<p$, and $X$ lifts smoothly to $W_2(k)$. Then Kodaira vanishing holds. K3 surfaces admit such lifts; this criterion applies to them for $p>2$. The inequality excludes characteristic two for surfaces, so it cannot settle that case.
+A sufficient condition (Deligne–Illusie): $X/k$ smooth projective over a perfect field of characteristic $p$, $\dim X\le p$, and $X$ lifts smoothly to $W_2(k)$. Then Kodaira vanishing holds. For a K3 surface the obstruction to such a lift lies in $H^2(X,\mathcal T_X)=0$. Since $\dim X=2\le p$, the criterion applies to K3 surfaces in every positive characteristic.
 :::
 
 

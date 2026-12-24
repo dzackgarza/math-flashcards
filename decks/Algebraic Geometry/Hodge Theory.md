@@ -2,7 +2,7 @@
 title: "Algebraic Geometry::Hodge Theory"
 ---
 
-::: {.front card-id="hodge-clemens-schmid-surface-specialization" tags="theorem comparison example" cite="[@GPSZ22, §6; @Mor84a]"}
+::: {.front card-id="hodge-clemens-schmid-surface-specialization" tags="theorem comparison example" cite="[@GPSZ22, Corollary 6.3 and Theorem 6.4; @Kul77, §2.3]"}
 For a projective semistable degeneration of surfaces, how does Clemens–Schmid relate central-fiber cohomology to limiting cohomology? What follows when monodromy is finite?
 :::
 
@@ -19,7 +19,7 @@ Thus $\operatorname{im}(\mathrm{sp})=\ker N$. If monodromy is finite, a finite b
 Simple comparison in degree one: two smooth curves joined at a separating node have trivial monodromy and pure limiting $H^1$. An irreducible one-nodal curve has a nonzero vanishing-cycle monodromy. Reducibility alone does not determine the weight filtration.
 :::
 
-::: {.front card-id="hodge-v-manifold-purity" tags="definition comparison" cite="[@GPSZ22, Remark 1.6 and §6; @PS08]"}
+::: {.front card-id="hodge-v-manifold-purity" tags="definition comparison" cite="[@GPSZ22, Remark 1.6 and §6; @Dim92, Appendix C, (C24)–(C25)]"}
 What is a complex V-manifold? What Hodge-theoretic conclusion holds for a projective V-manifold?
 :::
 
@@ -86,7 +86,7 @@ Conversely $\rho$ gives $E_\rho=(\widetilde X\times\mathbb C^r)/\pi_1(X,x)$ with
 On a complex manifold, use holomorphic flat bundles; on a smooth projective complex variety, GAGA identifies these with algebraic integrable connections. For a nonproper algebraic variety, regular singularities at infinity are required for the algebraic Riemann–Hilbert equivalence.
 :::
 
-::: {.front card-id="hodge-harmonic-bundles-hitchin-equations" tags="definition construction" cite="[@Hit87; @Sim92]"}
+::: {.front card-id="hodge-harmonic-bundles-hitchin-equations" tags="definition construction" cite="[@Sim92, Theorem 1, Lemma 1.2 and Corollary 1.3]"}
 On a compact Riemann surface, write the harmonic-metric equations that construct the nonabelian Hodge correspondence. Which connection is flat?
 :::
 
@@ -98,10 +98,10 @@ The bracket includes wedge product of forms and composition of endomorphisms. On
 $$D=D_h+\theta+\theta^{*h}$$
 is flat. Conversely a semisimple flat connection admits a harmonic metric, whose unitary and self-adjoint parts recover this Higgs bundle.
 
-The unitary connection $D_h$ generally has nonzero curvature; it is $D$ that is flat. For stable objects the harmonic metric is unique up to positive scalar; polystable objects permit rescaling on stable summands. Gauge-equivalent harmonic solutions give the same moduli point.
+The unitary connection $D_h$ generally has nonzero curvature; it is $D$ that is flat. For stable objects the harmonic metric is unique up to positive scalar: two harmonic metrics $h,h'$ give the same $D$, so $h^{-1}h'$ is a holomorphic endomorphism that commutes with $\theta$, hence a scalar; polystable objects permit rescaling on stable summands. Gauge-equivalent harmonic solutions give the same moduli point.
 :::
 
-::: {.front card-id="hodge-unitary-and-rank-one" tags="comparison application" cite="[@NS65]"}
+::: {.front card-id="hodge-unitary-and-rank-one" tags="comparison application" cite="[@Fri98, Chapter 4, Theorem 26; @Sim92, pp. 20–21]"}
 Identify the unitary locus in nonabelian Hodge theory. Compute the Betti and Dolbeault moduli spaces in rank one on a genus-$g$ curve.
 :::
 

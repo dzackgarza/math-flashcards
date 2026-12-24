@@ -277,7 +277,7 @@ What is a Kulikov surface?
 $X_0$ the central fiber of a Kulikov model.
 :::
 
-::: {.front card-id="card-34ee9fdbfea0ed5c" cite="[@KKMS73, Chapter II; @Kul77, Theorem I; @Kul81; @PP81; @Huy16, Chapter 6, §5 and Theorem 5.1]"}
+::: {.front card-id="card-34ee9fdbfea0ed5c" cite="[@KKMS73, Chapter II; @Kul77, Theorem I; @PP81; @Huy16, Chapter 6, §5 and Theorem 5.1]"}
 What is Kulikov's key result on degenerations of K3s?
 :::
 
@@ -474,7 +474,7 @@ Algebraic (projective) K3s: 19-dimensional, since one has to vary periods in the
 :::
 
 
-::: {.front card-id="card-e5204c524e5af7fb" tags="theorem" cite="[@Tod80; @Loo81a; @Siu81; @Huy16, Chapter 6, Remark 3.2]"}
+::: {.front card-id="card-e5204c524e5af7fb" tags="theorem" cite="[@Tod80; @Huy16, Chapter 6, Theorem 3.1 and Remark 3.2]"}
 Describe the period domain for marked complex K3 surfaces and its dimension. Which of its points occur as periods? How does fixing a polarization change the domain?
 :::
 

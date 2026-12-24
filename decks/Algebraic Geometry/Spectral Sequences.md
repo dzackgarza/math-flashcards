@@ -177,7 +177,7 @@ For quasi-compact quasi-separated morphisms of schemes and quasi-coherent $F$, t
 Affineness of the base does not imply $R^{q>0}f_*F=0$: $\mathbb P^1\to\operatorname{Spec}k$ with $F=\mathcal O(-2)$ has $R^1f_*F=k$.
 :::
 
-::: {.front card-id="spectral-hodge-degeneration-hypotheses" tags="comparison theorem" cite="[@DI87, 2.4]"}
+::: {.front card-id="spectral-hodge-degeneration-hypotheses" tags="comparison theorem" cite="[@Voi07a, Theorem 8.3; @EV92, Theorems 8.2, 8.3 and 10.16]"}
 Compare Hodge–de Rham degeneration in the compact Kähler, characteristic-zero algebraic, and Deligne–Illusie settings. Does degeneration alone canonically split the Hodge filtration?
 :::
 
@@ -187,9 +187,9 @@ Sufficient hypotheses for $E_1$ degeneration:
 
 - $X$ a compact Kähler manifold (analytic sheaves).
 - $X$ smooth proper over a characteristic-zero field (algebraic de Rham cohomology).
-- $X$ smooth proper over a perfect field $k$ of characteristic $p$, $\dim X<p$, with a smooth lift to $W_2(k)$ (Deligne–Illusie).
+- $X$ smooth proper over a perfect field $k$ of characteristic $p$, $\dim X\le p$, with a smooth lift to $W_2(k)$ (Deligne–Illusie).
 
-In the last case the truncated Frobenius-pushforward de Rham complex splits; the dimension bound covers the whole complex. A lift without the dimension bound is not this full-degeneration criterion.
+In the last case the lift splits the truncations $\tau_{\le i}F_*\Omega_X^\bullet$ for $i<p$. If $\dim X<p$, this splits the whole complex. If $\dim X=p$, degeneration still holds. A lift without the bound $\dim X\le p$ is not this full-degeneration criterion.
 
 Degeneration gives $\operatorname{gr}_F^pH^n\cong H^{n-p}(\Omega_X^p)$ and equality of dimensions. The canonical complex Hodge decomposition in the compact Kähler case uses the additional opposed complex-conjugate filtration; it does not follow from formal degeneration alone.
 :::
