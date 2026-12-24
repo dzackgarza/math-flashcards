@@ -1,0 +1,19 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/requests.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./src/queues" without a file extension (vite.config.ts:16:35). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+  VITE v8.4.6  ready in 591 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+4:08:44 PM [vite] (client) [optimizer] bundling dependencies...
+4:08:44 PM [vite] (client) dependency optimized: p-limit
+4:08:44 PM [vite] (client) optimized dependencies changed. reloading
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261224T080842.975158Z-requests
+error: recipe `desktop-web` was terminated on line 119 by signal 2

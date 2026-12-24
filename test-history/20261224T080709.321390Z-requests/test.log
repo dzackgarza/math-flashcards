@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/requests.py", line 51, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/requests.py", line 46, in main
+    assert finished.index("manifest") < BACKGROUND // 2, finished
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'manifest', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version']
