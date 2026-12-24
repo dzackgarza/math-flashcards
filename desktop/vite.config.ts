@@ -204,6 +204,11 @@ function workbenchBackend(): Plugin {
                   Symbol.asyncIterator
                 ]();
                 const diagnostics = text(child.stderr);
+                child.stdin.on("error", (error) =>
+                  server.config.logger.error(
+                    `Study host input failed: ${error.message}`,
+                  ),
+                );
                 await once(child, "spawn");
                 host = { child, lines, diagnostics };
               }
@@ -211,11 +216,14 @@ function workbenchBackend(): Plugin {
                 throw new Error("Study host input is closed.");
               host.child.stdin.write(body + "\n");
               const line = await host.lines.next();
-              if (line.done)
+              if (line.done) {
+                const { diagnostics } = host;
+                host = undefined;
                 throw new Error(
-                  (await host.diagnostics) ||
+                  (await diagnostics) ||
                     "Study host exited without a response.",
                 );
+              }
               const envelope = z
                 .discriminatedUnion("ok", [
                   z.strictObject({ ok: z.literal(true), result: z.json() }),
