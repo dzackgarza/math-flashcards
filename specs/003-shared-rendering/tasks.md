@@ -18,11 +18,11 @@ Paths: desktop/src/editor.tsx, desktop/src/App.tsx, desktop/src/study-screen.tsx
 
 Budget: 4h
 
-- [ ] T121 id = "T121"
+- [X] T121 id = "T121"
     order = 0
     prerequisites = []
     requirements = ["FR-006","FR-102"]
-    evidence = {"pending":"The task is not started."}
+    evidence = {"unit":"diagram-view.test.ts passes in desktop-source-test","app":"test-history 20261224T153116.915802Z-browser-editor, 20261224T153122.268294Z-browser-study-interface and 20261224T150549.340562Z-browser-quiver pass","installed":"20261224T153414.649148Z-native, 20261224T153513.696207Z-native-study, 20261224T153554.294435Z-native-update and 20261224T153845.594171Z-installed-study pass; just desktop-installed-test --diagrams on the installed app: 14 of 14 runs pass","install":"each recipe of just install exits 0 in a container"}
     goals = []
     description = "One editor document for each field: the work of [issue 13](https://github.com/dzackgarza/math-flashcards/issues/13), with its correction of the text on **View larger** (FR-102)."
     acceptance = "the acceptance criteria of issue 13; `editor`, `study-interface`, `quiver`; diagram-view.test.ts (new)"
