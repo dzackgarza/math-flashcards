@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/boundaries.py", line 162, in <module>
+    main()
+    ~~~~^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/boundaries.py", line 28, in main
+    assert baseline.returncode == 0, baseline.stdout + baseline.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError:   × No solution found when resolving tool dependencies:
+  ╰─▶ Because import-linter was not found in the cache and you require
+      import-linter, we can conclude that your requirements are unsatisfiable.
+
+hint: Packages were unavailable because the network was disabled. When the network is disabled, registry packages may only be read from the cache.
+
