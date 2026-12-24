@@ -16,13 +16,18 @@ export const backgroundActions = [
 ];
 
 const background = pLimit(2);
-const diagram = pLimit(1);
+const studyAndDiagrams = pLimit(3);
 
 export function connected<Result>(
   action: string,
   send: () => Promise<Result>,
 ): Promise<Result> {
-  if (action === "render-diagram") return diagram(send);
   if (backgroundActions.includes(action)) return background(send);
+  if (
+    action.startsWith("study-") ||
+    action === "render-diagram" ||
+    action === "compile-diagrams"
+  )
+    return studyAndDiagrams(send);
   return send();
 }
