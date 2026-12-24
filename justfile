@@ -60,7 +60,7 @@ test-release: desktop-build desktop-native-test desktop-native-study-test deskto
 
 [doc("Run the browser scenarios once at a delivery milestone")]
 [private]
-test-acceptance: test-tier1 desktop-frontend desktop-corpus-test desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-duplicates") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") desktop-diagram-test desktop-organization-test
+test-acceptance: test-tier1 desktop-frontend desktop-corpus-test desktop-editor-test desktop-test (desktop-test "startup") (desktop-test "missing-pandoc") (desktop-test "study-duplicates") (desktop-test "study-timing") (desktop-test "study-draft") (desktop-test "study-copy") (desktop-test "study-preservation") (desktop-test "study-keys") (desktop-test "study-interface") (desktop-test "requests") desktop-diagram-test desktop-organization-test
 
 [private]
 _prepare-test: desktop-dependencies
@@ -162,6 +162,7 @@ desktop-test scenario="full": desktop-browser
     scenarios["study-interface"] = "xvfb-run -a uv run --upgrade tests/study-interface.py"
     scenarios["editor"] = "uv run --upgrade tests/editor.py"
     scenarios["quiver"] = "uv run --upgrade tests/quiver.py"
+    scenarios["requests"] = "uv run --upgrade tests/requests.py"
     scenarios["missing-pandoc"] = "uv run --upgrade tests/workbench.py --missing-pandoc"
     scenarios["study-duplicates"] = "xvfb-run -a uv run --upgrade tests/study-changes.py --duplicates"
     environment.setdefault("UV_CACHE_DIR", subprocess.check_output(["uv", "cache", "dir"], text=True).strip())
