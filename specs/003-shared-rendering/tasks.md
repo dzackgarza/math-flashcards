@@ -388,9 +388,9 @@ Budget: 4h
 
 Deliverable: A citation, a cross reference, a footnote, a wikilink, a tag and a frame on a card show and open their tooltips as in Zettlr. A Mod-click follows each of them, and each link.
 
-Inspect: Follow steps 5, 6, 7 and 9 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md), then part 5.
+Inspect: Follow steps 5, 6, 7, 9 and 14 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md), then part 5.
 
-Acceptance: `just install`. Budget: 21 hours.
+Acceptance: `just install`. Budget: 23 hours.
 
 ### Unit 23: T142
 
@@ -447,11 +447,11 @@ Budget: 4h
 
 - [ ] T146 id = "T146"
     order = 25
-    prerequisites = ["T128","T134","T142","T143","T144","T145"]
+    prerequisites = ["T127","T128","T134","T142","T143","T144","T145"]
     requirements = ["FR-001","FR-021","FR-023","FR-024","FR-025","FR-030","FR-031","FR-033","FR-034","FR-045","FR-056"]
     evidence = {"pending":"The task is not started."}
     goals = []
-    description = "Groups `citations`, `wikilinks`, `tags` and `frames`, with `references.open` and `documents.wikilinks`; `frame-src`. The dependency on PE is updated."
+    description = "Groups `citations`, `wikilinks`, `tags` and `frames`, with `references.open`, `documents.wikilinks`, `documents.labels` over the index of T127, and group `completion`; `frame-src`. The dependency on PE is updated."
     acceptance = "`editor`, `references`: a followed reference and a followed wikilink; `offline`"
 
 ### Unit 27: T147
@@ -469,14 +469,29 @@ Budget: 3h
     description = "The cases of citations, references, footnotes, wikilinks, tags, frames and the Mod-click leave the list of waiting cases."
     acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task"
 
-### Unit 28: T148
+### Unit 28: T162
+
+Paths: desktop/src/editor.tsx, desktop/src/editor-host.ts, desktop/src/App.css, desktop/tests/**, justfile
+
+Budget: 2h
+
+- [ ] T162 id = "T162"
+    order = 27
+    prerequisites = ["T125","T146"]
+    requirements = ["FR-022","FR-060"]
+    evidence = {"pending":"The task is not started."}
+    goals = []
+    description = "Completion of the labels in a card editor: a label of another deck, its panel with the rendered definition, the keys of the settings, the place of the list in the window, and no list in Study. Its cases leave the list of waiting cases."
+    acceptance = "`references`: a label of another deck completed with its rendered panel; `comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task"
+
+### Unit 29: T148
 
 Paths: desktop/src/study-screen.tsx, desktop/src/editor-host.ts, desktop/tests/study-keys.py, desktop/tests/study-interface.py
 
 Budget: 3h
 
 - [ ] T148 id = "T148"
-    order = 27
+    order = 28
     prerequisites = ["T134","T146"]
     requirements = ["FR-062","FR-063"]
     evidence = {"pending":"The task is not started."}
@@ -484,14 +499,14 @@ Budget: 3h
     description = "Study: keys, focus and what a link, a reference, a wikilink and a tag do there (FR-062, FR-063)."
     acceptance = "`study-keys`, `study-interface`"
 
-### Unit 29: T149
+### Unit 30: T149
 
 Paths: desktop/src/math.ts, desktop/src/review.tsx, desktop/src/problem-drawer.tsx, desktop/src/organize.tsx, desktop/src/App.tsx, desktop/src/problems.ts, desktop/tests/**
 
 Budget: 4h
 
 - [ ] T149 id = "T149"
-    order = 28
+    order = 29
     prerequisites = ["T134","T142","T146"]
     requirements = ["FR-007","FR-008"]
     evidence = {"pending":"The task is not started."}
@@ -507,14 +522,14 @@ Inspect: Follow steps 10 and 11 of part 3 of [quickstart.md](https://github.com/
 
 Acceptance: `just install`. Budget: 19 hours.
 
-### Unit 30: T150
+### Unit 31: T150
 
 Paths: specs/003-shared-rendering/spec.md
 
 Budget: 1h
 
 - [ ] T150 id = "T150"
-    order = 29
+    order = 30
     prerequisites = []
     requirements = ["FR-002"]
     evidence = {"pending":"The task is not started."}
@@ -522,14 +537,14 @@ Budget: 1h
     description = "Zettlr milestone 1.6 is delivered: [milestone 1.6](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc."
     acceptance = "The commits of Zettlr milestone 1.6 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed."
 
-### Unit 31: T151
+### Unit 32: T151
 
 Paths: desktop/src/references.ts, desktop/src/reference-dialogs.tsx, desktop/src/organize.tsx, desktop/tests/**
 
 Budget: 4h
 
 - [ ] T151 id = "T151"
-    order = 30
+    order = 31
     prerequisites = ["T122","T127"]
     requirements = ["FR-026"]
     evidence = {"pending":"The task is not started."}
@@ -537,14 +552,14 @@ Budget: 4h
     description = "Rename of a key over all decks with preview and undo, as a dialog that takes a key and its new form."
     acceptance = "references.test.ts: the changes of each deck; organization.py: Apply and undo"
 
-### Unit 32: T152
+### Unit 33: T152
 
 Paths: desktop/backend.py, desktop/checks/**, desktop/src-tauri/tauri.conf.json, desktop/tests/checks-host.py, justfile
 
 Budget: 3h
 
 - [ ] T152 id = "T152"
-    order = 31
+    order = 32
     prerequisites = ["T137"]
     requirements = ["FR-083"]
     evidence = {"pending":"The task is not started."}
@@ -552,14 +567,14 @@ Budget: 3h
     description = "Process `check-host` with its host test; dictionaries and `language_tool.py` as resources."
     acceptance = "checks-host.py (new)"
 
-### Unit 33: T153
+### Unit 34: T153
 
 Paths: desktop/src-tauri/**, desktop/vite.config.ts, desktop/src/bridge.ts, desktop/tests/installation.py, desktop/tests/boundaries.py
 
 Budget: 3h
 
 - [ ] T153 id = "T153"
-    order = 32
+    order = 33
     prerequisites = ["T138","T152"]
     requirements = ["FR-083"]
     evidence = {"pending":"The task is not started."}
@@ -567,7 +582,7 @@ Budget: 3h
     description = "Event path, end at exit, installer."
     acceptance = "installation.py, boundaries.py"
 
-### Unit 34: T154
+### Unit 35: T154
 
 Paths: desktop/src/references.ts, desktop/src/reference-dialogs.tsx, desktop/src/organize.tsx, desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/src/checks.ts, desktop/src/App.tsx, justfile, desktop/package.json, desktop/bun.lock
 
@@ -576,7 +591,7 @@ Focused preparation: just desktop-dependencies
 Budget: 4h
 
 - [ ] T154 id = "T154"
-    order = 33
+    order = 34
     prerequisites = ["T125","T132","T140","T144","T145","T150","T151","T153"]
     requirements = ["FR-026","FR-083","FR-084","FR-085","FR-087"]
     evidence = {"pending":"The task is not started."}
@@ -584,14 +599,14 @@ Budget: 4h
     description = "`references.renameKey` over the dialog of T151. Group `checks`: text of the deck with both fields, findings of Flowmark and TikZ in each field, counts in the label line. The dependency on PE is updated."
     acceptance = "checks.test.ts (new), `checks` (new); `references`: rename, Cancel, Apply, undo; `comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task"
 
-### Unit 35: T155
+### Unit 36: T155
 
 Paths: desktop/backend.py, desktop/checks/**, desktop/src/checks.ts, desktop/src/App.tsx, desktop/tests/**, justfile
 
 Budget: 4h
 
 - [ ] T155 id = "T155"
-    order = 34
+    order = 35
     prerequisites = ["T154"]
     requirements = ["FR-083","FR-085","FR-086"]
     evidence = {"pending":"The task is not started."}
@@ -607,14 +622,14 @@ Inspect: Follow step 3 of part 3 and part 6 of [quickstart.md](https://github.co
 
 Acceptance: `just install`. Budget: 17 hours.
 
-### Unit 36: T156
+### Unit 37: T156
 
 Paths: specs/003-shared-rendering/spec.md
 
 Budget: 1h
 
 - [ ] T156 id = "T156"
-    order = 35
+    order = 36
     prerequisites = []
     requirements = ["FR-002"]
     evidence = {"pending":"The task is not started."}
@@ -622,7 +637,7 @@ Budget: 1h
     description = "Zettlr milestone 1.7 is delivered: [milestone 1.7](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc."
     acceptance = "The commits of Zettlr milestone 1.7 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed."
 
-### Unit 37: T157
+### Unit 38: T157
 
 Paths: desktop/src/menu.tsx, desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/package.json, desktop/bun.lock
 
@@ -631,7 +646,7 @@ Focused preparation: just desktop-dependencies
 Budget: 4h
 
 - [ ] T157 id = "T157"
-    order = 36
+    order = 37
     prerequisites = ["T125","T128","T146","T155","T156"]
     requirements = ["FR-040","FR-080","FR-081","FR-082"]
     evidence = {"pending":"The task is not started."}
@@ -639,14 +654,14 @@ Budget: 4h
     description = "`menus.textItems`, `checks.suggest` and `tables.cellBindings`. The dependency on PE is updated."
     acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task"
 
-### Unit 38: T158
+### Unit 39: T158
 
 Paths: desktop/tests/**
 
 Budget: 3h
 
 - [ ] T158 id = "T158"
-    order = 37
+    order = 38
     prerequisites = ["T157"]
     requirements = ["FR-001","FR-060","FR-080"]
     evidence = {"pending":"The task is not started."}
@@ -654,14 +669,14 @@ Budget: 3h
     description = "The cases of tables leave the list of waiting cases, in an editor and in a read-only field."
     acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `study-preservation`"
 
-### Unit 39: T159
+### Unit 40: T159
 
 Paths: desktop/vite.config.ts, desktop/tests/**
 
 Budget: 3h
 
 - [ ] T159 id = "T159"
-    order = 38
+    order = 39
     prerequisites = ["T149","T158"]
     requirements = ["FR-001","FR-002","FR-090","FR-091"]
     evidence = {"pending":"The task is not started."}
@@ -669,14 +684,14 @@ Budget: 3h
     description = "Unused entries of MF/vite.config.ts go. The cases of the checks run. The list of waiting cases is empty and goes."
     acceptance = "`comparison` with every case of the set"
 
-### Unit 40: T161
+### Unit 41: T161
 
 Paths: desktop/tests/native.py, desktop/tests/installation.py
 
 Budget: 4h
 
 - [ ] T161 id = "T161"
-    order = 39
+    order = 40
     prerequisites = ["T159"]
     requirements = ["FR-092"]
     evidence = {"pending":"The task is not started."}
@@ -684,14 +699,14 @@ Budget: 4h
     description = "`just install` and User Story 7 in the installed app."
     acceptance = "native.py with the comparison text; `just install`"
 
-### Unit 41: T160
+### Unit 42: T160
 
 Paths: desktop/README.md, README.md, TODO.md, docs/**, specs/001-in-app-review/**
 
 Budget: 2h
 
 - [ ] T160 id = "T160"
-    order = 40
+    order = 41
     prerequisites = ["T159","T161"]
     requirements = ["FR-102"]
     evidence = {"pending":"The task is not started."}

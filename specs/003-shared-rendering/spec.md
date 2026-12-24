@@ -59,13 +59,14 @@ The scenario `comparison` runs each case of the set, except the cases that `desk
 | blocks 2.1 to 2.8, 2.10, for each form but a `tikzcd` figure in a field | T139 |
 | blocks 2.1 to 2.8, 2.10, for a `tikzcd` figure in a field | T140 |
 | blocks 2.9 | T141 |
-| links 5 to 8, 10, 11; blocks 4; text-and-tables 14 | T147 |
+| links 5 to 8 without 8.11, 10, 11; blocks 4; text-and-tables 14 | T147 |
+| links 8.11 | T162 |
 | links 9.5 | T154 |
 | links 13; text-and-tables 24 | T157 |
 | text-and-tables 2 | T158 |
 | checks | T159 |
 
-The sections with common rules or open points (text-and-tables 1 and 25, blocks 0 and 9, links 1, 12 and 14) have no row. A case of such a section belongs to the section of the construct in its text.
+The sections with common rules or open points (text-and-tables 1 and 25, blocks 0 and 9, links 1, 12 and 14) have no row. Text-and-tables 17 and 18 have none because a card has no review session and no annotation (FR-070). A case of such a section belongs to the section of the construct in its text.
 
 | Gesture or start of a case | Task | Zettlr task that moves its code |
 | --- | --- | --- |
