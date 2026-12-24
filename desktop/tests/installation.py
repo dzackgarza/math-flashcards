@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import tempfile
 import zipfile
@@ -39,6 +40,8 @@ def offline_container(
             "none",
             "--pid",
             "host",
+            "--hostname",
+            socket.gethostname(),
             "--user",
             f"{os.getuid()}:{os.getgid()}",
             "-v",

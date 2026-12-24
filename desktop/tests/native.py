@@ -1172,8 +1172,13 @@ def main(
                         "60",
                         "click",
                         "1",
-                        "sleep",
-                        "0.5",
+                    ],
+                    check=True,
+                )
+                wait_for_text("Refresh workspace", top=200)
+                subprocess.run(
+                    [
+                        "xdotool",
                         "mousemove",
                         "--window",
                         window,
