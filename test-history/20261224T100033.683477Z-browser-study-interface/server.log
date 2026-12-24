@@ -1,0 +1,25 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+error when starting dev server:
+  Plugin: vite:command-lock
+  Error: Found another Vite dev process for this project (PID 7782).
+  Pass --bypass-lock to bypass this check.
+      at scanCommandLocks (file:///home/user/math-flashcards/desktop/node_modules/vite/dist/node/cli.js:751:9)
+      at async Object.publish (file:///home/user/math-flashcards/desktop/node_modules/vite/dist/node/cli.js:818:4)
+      at async BasicMinimalPluginContext.configureServer (file:///home/user/math-flashcards/desktop/node_modules/vite/dist/node/cli.js:862:3)
+      at async applyMiddlewares (file:///home/user/math-flashcards/desktop/node_modules/vite/dist/node/chunks/node.js:26939:84)
+      at async _createServer (file:///home/user/math-flashcards/desktop/node_modules/vite/dist/node/chunks/node.js:26851:3)
+      at async CAC.<anonymous> (file:///home/user/math-flashcards/desktop/node_modules/vite/dist/node/cli.js:975:18) {
+    plugin: 'vite:command-lock',
+    hook: 'configureServer'
+  }
+error: recipe `desktop-web` failed on line 119 with exit code 1
+Error: server closed unexpectedly
+    at ChildProcess.onClose (/home/user/math-flashcards/desktop/node_modules/start-server-and-test/src/index.js:92:14)
+    at ChildProcess.emit (node:events:519:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:304:5)

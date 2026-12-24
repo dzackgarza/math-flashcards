@@ -1,0 +1,77 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/editor.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+11:19:58 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.6  ready in 1001 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Installed 2 packages in 99ms
+11:19:59 AM [vite] (client) [optimizer] bundling dependencies...
+Traceback (most recent call last):
+  File "/home/user/lane3/desktop/tests/editor.py", line 153, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/lane3/desktop/tests/editor.py", line 147, in main
+    diagram_face(page, artifacts)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/user/lane3/desktop/tests/editor.py", line 50, in diagram_face
+    expect(editor).to_have_count(1)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/root/.cache/uv/environments-v2/editor-72b876fe9ba2ba80/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15433, in to_have_count
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_have_count(count=count, timeout=to_milliseconds(timeout))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/editor-72b876fe9ba2ba80/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/root/.cache/uv/environments-v2/editor-72b876fe9ba2ba80/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 474, in to_have_count
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/root/.cache/uv/environments-v2/editor-72b876fe9ba2ba80/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/editor-72b876fe9ba2ba80/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have count '1'
+Actual value: 2 
+Call log:
+  - Expect "to_have_count" get_by_role("region", name="Diagram face").locator(".cm-content") with timeout 5000ms
+  - waiting for get_by_role("region", name="Diagram face").locator(".cm-content")
+    14 × locator resolved to 2 elements
+       - unexpected value "2"
+
+Error: Command failed with exit code 1: uv run --upgrade tests/editor.py
+    at makeError (/home/user/lane3/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/user/lane3/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  shortMessage: 'Command failed with exit code 1: uv run --upgrade tests/editor.py',
+  command: 'uv run --upgrade tests/editor.py',
+  escapedCommand: '"uv run --upgrade tests/editor.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 119 by signal 2

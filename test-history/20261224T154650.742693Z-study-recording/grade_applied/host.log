@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "/home/user/lane1/desktop/backend.py", line 55, in <module>
+    app()
+    ~~~^^
+  File "/root/.cache/uv/environments-v2/backend-bc883a17eecbd0d0/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/root/.cache/uv/environments-v2/backend-bc883a17eecbd0d0/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/user/lane1/desktop/study/host.py", line 113, in main
+    result = answer(store, request)
+  File "/home/user/lane1/desktop/study/session.py", line 320, in answer
+    response = store.record.response(
+        Response(
+    ...<20 lines>...
+        )
+    )
+  File "/home/user/lane1/desktop/study/record.py", line 326, in response
+    return self.insert(
+           ~~~~~~~~~~~^
+        "insert into response (at_ms, utc_offset_min, writer, "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        tuple(fields.values()),
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/lane1/desktop/study/record.py", line 350, in insert
+    cursor = self.connection.execute(sql, (at_ms, offset, self.writer, *values))
+sqlite3.IntegrityError: refused by the test

@@ -1,0 +1,77 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-keys.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.4.6  ready in 352 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Test evidence: /home/user/lane1/test-history/20261224T162111.754462Z-study-keys
+Traceback (most recent call last):
+  File "/home/user/lane1/desktop/tests/study-keys.py", line 384, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-keys.py", line 358, in main
+    keyboard_session(page, api, Path(second), artifacts)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-keys.py", line 188, in keyboard_session
+    undone_by(page, "Control+z")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-keys.py", line 69, in undone_by
+    with page.expect_response(
+         ~~~~~~~~~~~~~~~~~~~~^
+        lambda response: (
+        ^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        )
+        ^
+    ) as undone:
+    ^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 89, in __exit__
+    self._event.value
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 54, in value
+    raise exception
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/page.py", line 818, in result
+    result = await wait
+             ^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/waiter.py", line 201, in wait_for_promise
+    raise rewrite_error_message(
+        e, str(e) + format_log_recording(self._logs)
+    ) from None
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/waiter.py", line 184, in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py", line 131, in race
+    return winner.result()
+           ~~~~~~~~~~~~~^^
+playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-keys.py
+    at makeError (/home/user/lane1/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/user/lane1/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-keys.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-keys.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-keys.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 134 by signal 2
