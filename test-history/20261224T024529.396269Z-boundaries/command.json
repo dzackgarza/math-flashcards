@@ -1,0 +1,10 @@
+{
+  "command": [
+    "uv",
+    "run",
+    "--no-project",
+    "desktop/tests/boundaries.py"
+  ],
+  "status": 0,
+  "seconds": 1.8812515159988834
+}

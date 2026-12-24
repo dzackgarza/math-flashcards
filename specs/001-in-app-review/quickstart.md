@@ -54,6 +54,7 @@ browser. `just test-commit` includes it.
 | Set target recall to 1.0 | The field shows its bound; the stored setting is unchanged. |
 | Open a card in the editor for 2 s, then select another card | The record has an `editor_view_start` row for each of the two cards, and one `editor_view` row, for the first card, with `shown_ms` within 100 ms of 2000. |
 | Run `just test-host tests/study-recording.py` | Each fact of Study is in the record after a stop at the moment after it occurred: the start of an editor view, a reveal, a grade that Anki stored, a grade that Anki did not store, and an undo. A presentation has one outcome. **Recall by folder** and **Calibration** count a recovered grade of a review card once. |
+| Run `just test-host tests/study-bridge.py` | The core stops while the development bridge writes a request to it. The bridge answers that request with an error, and the next request starts a new core. |
 | Open **Statistics** | The two analyses are listed with their titles and summaries. |
 | Run each analysis | `recall_by_folder` gives the numbers that the grades imply. The numbers of grades in the bands of `calibration` sum to the number of review grades that were not undone. |
 | Dump every record row, run each analysis, and dump again | The two dumps are equal. |
