@@ -89,8 +89,15 @@ No action updates or deletes a row of the learning record.
 
 - Takes native card values parsed from saved source by `cards()` in
   `desktop/src/cards.ts`. Each deck includes its saved-source digest. The host checks
-  that digest against the file before accepting the batch. `pending` is the number
-  of paths whose saved source differs from the last accepted version.
+  that digest against the file before accepting the batch. `pending` lists the paths
+  whose saved source differs from the last accepted version.
+- Each entry of `duplicates` names in `path` the deck that the duplicate stopped, and in
+  `paths` each deck that holds the card, with the deck that keeps it.
+- The window sends the batches of one pass through one function in
+  `desktop/src/study.ts`. A pass that comes before Study starts or continues reads a new
+  manifest and the saved sources. It ends in an error when `pending` holds a path that no
+  failure or duplicate of the pass stopped, because the workspace changed during the
+  pass.
 - Each native card includes its local image references in `media: string[]`. The shared
   Lezer parser identifies images and reference definitions; the window resolves those
   definitions before sending the batch. The core retains the referenced bytes and their

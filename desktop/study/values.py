@@ -147,6 +147,7 @@ class FailedDeck(Value):
 
 
 class Duplicate(Value):
+    path: DeckPath
     card_id: CardId
     paths: list[DeckPath]
 
@@ -159,7 +160,7 @@ class SyncResult(Value):
     restored: int
     failed: list[FailedDeck]
     duplicates: list[Duplicate]
-    pending: int
+    pending: list[DeckPath]
     changed_cards: list[CardId]
 
 

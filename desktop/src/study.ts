@@ -14,6 +14,7 @@ import {
   type StudyOpen,
   type StudyDeck,
   type SourceResult,
+  type SyncResult,
   type Entry,
 } from "./bridge";
 
@@ -112,9 +113,13 @@ export function nativeDeck(
   };
 }
 
-function nativeDecks(sources: SourceResult[]) {
+type FailedDeck = SyncResult["failed"][number];
+type Rejection = FailedDeck | SyncResult["duplicates"][number];
+type StudyBatch = { decks: StudyDeck[]; failed: FailedDeck[] };
+
+function nativeDecks(sources: SourceResult[]): StudyBatch {
   const decks: StudyDeck[] = [];
-  const failed: { path: string; message: string }[] = [];
+  const failed: FailedDeck[] = [];
   for (const source of sources) {
     if (source.state === "failed") {
       failed.push({ path: source.path, message: source.message });
@@ -158,6 +163,78 @@ export async function endPresentation(
   );
 }
 
+function* groups<Item>(items: Item[]) {
+  for (let offset = 0; offset < Math.max(items.length, 1); offset += 8)
+    yield items.slice(offset, offset + 8);
+}
+
+async function synchronize(
+  workspace: string,
+  assets: string,
+  paths: string[],
+  batches: Iterable<StudyBatch> | AsyncIterable<StudyBatch>,
+  committed: (result: SyncResult) => Promise<void> = async () => {},
+  cancelled: () => boolean = () => false,
+) {
+  const rejections: Rejection[] = [];
+  const changed = new Set<string>();
+  let pending = paths;
+  for await (const { decks, failed } of batches) {
+    if (cancelled()) break;
+    const result = await request(
+      { action: "study-sync", workspace, assets, paths, decks },
+      syncResultSchema,
+    );
+    rejections.push(...failed, ...result.failed, ...result.duplicates);
+    for (const identity of result.changed_cards) changed.add(identity);
+    pending = result.pending;
+    await committed(result);
+  }
+  const blocked = new Set(rejections.map((rejection) => rejection.path));
+  return {
+    changed: [...changed],
+    pending,
+    unexpected: pending.filter((path) => !blocked.has(path)),
+    involved: new Set(
+      rejections.flatMap((rejection) =>
+        "paths" in rejection ? rejection.paths : [rejection.path],
+      ),
+    ),
+    issues: rejections.map((rejection) =>
+      "paths" in rejection
+        ? `Duplicate card ${rejection.card_id}: ${rejection.paths.join(", ")}`
+        : `${rejection.path}: ${rejection.message}`,
+    ),
+  };
+}
+
+async function* savedBatches(
+  workspace: string,
+  generation: number,
+  paths: string[],
+) {
+  for (const group of groups(paths))
+    yield nativeDecks(
+      group.length
+        ? (
+            await request(
+              { action: "saved-sources", workspace, generation, paths: group },
+              sourcesSchema,
+            )
+          ).results
+        : [],
+    );
+}
+
+function* sourceBatches(sources: SourceResult[]) {
+  const { decks, failed } = nativeDecks(sources);
+  let unreported = failed;
+  for (const group of groups(decks)) {
+    yield { decks: group, failed: unreported };
+    unreported = [];
+  }
+}
+
 export async function syncSavedStudy(
   workspace: string,
   assets: string,
@@ -168,36 +245,17 @@ export async function syncSavedStudy(
     manifestSchema,
   );
   const paths = manifest.entries.map((entry) => entry.path);
-  const rejected = new Set<string>();
-  const changed = new Set<string>();
-  for (let offset = 0; offset < Math.max(paths.length, 1); offset += 8) {
-    const batch = paths.length
-      ? await request(
-          {
-            action: "saved-sources",
-            workspace,
-            generation,
-            paths: paths.slice(offset, offset + 8),
-          },
-          sourcesSchema,
-        )
-      : { results: [] };
-    const { decks, failed } = nativeDecks(batch.results);
-    for (const failure of failed) rejected.add(failure.path);
-    const synced = await request(
-      { action: "study-sync", workspace, assets, paths, decks },
-      syncResultSchema,
+  const result = await synchronize(
+    workspace,
+    assets,
+    paths,
+    savedBatches(workspace, generation, paths),
+  );
+  if (result.unexpected.length)
+    throw new Error(
+      "The workspace changed while preparing Study. Start Study again to load the saved cards.",
     );
-    for (const failure of synced.failed) rejected.add(failure.path);
-    for (const identity of synced.changed_cards) changed.add(identity);
-    for (const duplicate of synced.duplicates)
-      for (const path of duplicate.paths) rejected.add(path);
-    if (offset + 8 >= paths.length && synced.pending > rejected.size)
-      throw new Error(
-        "The workspace changed while preparing Study. Start Study again to load the saved cards.",
-      );
-  }
-  return [...changed];
+  return result.changed;
 }
 
 function sourceKey(result: SourceResult | undefined) {
@@ -259,55 +317,38 @@ export function useStudySync(
       }
       const { entries, sources } = inputs.current;
       const paths = entries.map((entry) => entry.path);
-      const { decks, failed } = nativeDecks(
-        paths.flatMap((path) => {
-          const source = sources.get(path);
-          if (source === undefined) return [];
-          return [source];
-        }),
+      const result = await synchronize(
+        workspace,
+        assets,
+        paths,
+        sourceBatches(
+          paths.flatMap((path) => {
+            const source = sources.get(path);
+            if (source === undefined) return [];
+            return [source];
+          }),
+        ),
+        async ({ changed_cards, pending }) => {
+          await onChanged(changed_cards);
+          if (!cancelled)
+            setStatus(
+              preparingText(paths.length - pending.length, paths.length),
+            );
+        },
+        () => cancelled,
       );
-      const issues = failed.map((item) => `${item.path}: ${item.message}`);
-      const rejected = new Set(failed.map((item) => item.path));
-      let pending = paths.length;
-      for (let offset = 0; offset < Math.max(decks.length, 1); offset += 8) {
-        if (cancelled) return;
-        const result = await request(
-          {
-            action: "study-sync",
-            workspace,
-            assets,
-            decks: decks.slice(offset, offset + 8),
-            paths,
-          },
-          syncResultSchema,
-        );
-        issues.push(
-          ...result.failed.map((item) => `${item.path}: ${item.message}`),
-          ...result.duplicates.map(
-            (item) =>
-              `Duplicate card ${item.card_id}: ${item.paths.join(", ")}`,
-          ),
-        );
-        for (const item of result.failed) rejected.add(item.path);
-        for (const item of result.duplicates)
-          for (const path of item.paths) rejected.add(path);
-        await onChanged(result.changed_cards);
-        pending = result.pending;
-        if (!cancelled)
-          setStatus(preparingText(paths.length - pending, paths.length));
-      }
       if (cancelled) return;
       for (const path of paths) {
         const key = sourceKey(sources.get(path));
-        if (key !== undefined && !rejected.has(path))
+        if (key !== undefined && !result.involved.has(path))
           applied.current.set(path, key);
       }
       if (reading) return;
-      if (issues.length) {
+      if (result.issues.length) {
         setStatus("Study needs attention");
-        setError(issues.join("\n"));
+        setError(result.issues.join("\n"));
         setPreparing(false);
-      } else if (pending === 0) {
+      } else if (result.pending.length === 0) {
         setStatus("Study cards ready");
         setPreparing(false);
       }
