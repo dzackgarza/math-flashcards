@@ -1,0 +1,157 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/workbench.py --startup"
+
+cd desktop && bunx vite --host 127.0.0.1
+4:23:34 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.6  ready in 368 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+4:23:35 PM [vite] (client) [optimizer] bundling dependencies...
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/workbench.py", line 1133, in <module>
+    startup()
+    ~~~~~~~^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/workbench.py", line 95, in startup
+    expect(front).to_be_visible()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/workbench-932aeb9896cf3ef5/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15028, in to_be_visible
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_be_visible(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            timeout=to_milliseconds(timeout), visible=visible
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/workbench-932aeb9896cf3ef5/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/workbench-932aeb9896cf3ef5/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 869, in to_be_visible
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/workbench-932aeb9896cf3ef5/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/workbench-932aeb9896cf3ef5/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" locator(".side-editor.front .cm-content") with timeout 5000ms
+  - waiting for locator(".side-editor.front .cm-content")
+
+Aria snapshot:
+- complementary:
+  - heading "Math Flashcards" [level=1]
+  - button "Workspace":
+    - img
+    - text: workspace
+    - img
+  - button "Search Ctrl K":
+    - img
+    - text: Search Ctrl K
+  - tree:
+    - treeitem "Algebra":
+      - img
+      - text: Algebra
+    - treeitem "Algebraic Geometry":
+      - img
+      - text: Algebraic Geometry
+    - treeitem "Analysis" [expanded]:
+      - img
+      - text: Analysis
+      - group:
+        - treeitem "Calculus Checking Anki package inputs.":
+          - img
+          - text: Calculus
+          - img "Checking Anki package inputs."
+        - treeitem "Complex Analysis Checking Anki package inputs.":
+          - img
+          - text: Complex Analysis
+          - img "Checking Anki package inputs."
+        - treeitem "Functional Analysis Checking Anki package inputs.":
+          - img
+          - text: Functional Analysis
+          - img "Checking Anki package inputs."
+        - treeitem "Precalculus Checking Anki package inputs.":
+          - img
+          - text: Precalculus
+          - img "Checking Anki package inputs."
+        - treeitem "Real Analysis Checking Anki package inputs.":
+          - img
+          - text: Real Analysis
+          - img "Checking Anki package inputs."
+    - treeitem "Category Theory Checking Anki package inputs.":
+      - img
+      - text: Category Theory
+      - img "Checking Anki package inputs."
+    - treeitem "Combinatorics":
+      - img
+      - text: Combinatorics
+    - treeitem "Geometry":
+      - img
+      - text: Geometry
+    - treeitem "Logic":
+      - img
+      - text: Logic
+    - treeitem "Mathematical Physics Checking Anki package inputs.":
+      - img
+      - text: Mathematical Physics
+      - img "Checking Anki package inputs."
+    - treeitem "Number Theory":
+      - img
+      - text: Number Theory
+    - treeitem "Topology":
+      - img
+      - text: Topology
+    - treeitem "Vocabulary Checking Anki package inputs.":
+      - img
+      - text: Vocabulary
+      - img "Checking Anki package inputs."
+  - status "Study": Preparing study cards (23 of 79 decks)
+  - status "Diagrams": Compiling diagrams
+  - status: Checking 0 of 79 decks…
+  - button "Show problems":
+    - img
+    - text: Problems (0/79 checked)
+  - button "Review and update Anki packages": Update Anki packages
+  - button "New deck" [disabled]:
+    - img
+    - text: New deck
+- img
+- heading "Your decks, in one place" [level=2]
+- paragraph: Select a deck in the sidebar to edit its cards.
+Error: kill EPERM
+    at process.kill (node:internal/process/per_thread:277:13)
+    at killPid (/home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:82:17)
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:59:21
+    at Array.forEach (<anonymous>)
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:57:23
+    at Array.forEach (<anonymous>)
+    at killAll (/home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:56:27)
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:47:13
+    at ChildProcess.onClose (/home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:103:17)
+    at ChildProcess.emit (node:events:508:20) {
+  errno: -1,
+  code: 'EPERM',
+  syscall: 'kill'
+}
+error: recipe `desktop-web` was terminated on line 119 by signal 2

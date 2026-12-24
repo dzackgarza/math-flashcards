@@ -1,0 +1,38 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/connections.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.4.6  ready in 359 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261224T082531.600362Z-connections
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/connections.py", line 67, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/connections.py", line 62, in main
+    assert order.index("manifest") < WAITING // 2, finished
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [['asset-version', 'manifest', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version', 'asset-version'], ['compile-diagrams', 'compile-diagrams', 'compile-diagrams', 'compile-diagrams', 'compile-diagrams', 'compile-diagrams', 'compile-diagrams', 'compile-diagrams', 'manifest', 'compile-diagrams', 'compile-diagrams', 'compile-diagrams', 'compile-diagrams']]
+Error: Command failed with exit code 1: uv run --upgrade tests/connections.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: uv run --upgrade tests/connections.py',
+  command: 'uv run --upgrade tests/connections.py',
+  escapedCommand: '"uv run --upgrade tests/connections.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 119 by signal 2

@@ -1,0 +1,81 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.4.6  ready in 2684 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261224T083532.268938Z-study-interface
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1599, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1573, in main
+    undo_messages(window, artifacts)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 838, in undo_messages
+    expect(undo).to_have_attribute(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        "title", "A card changed. Grade a card to enable Undo."
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15339, in to_have_attribute
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_have_attribute(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 357, in to_have_attribute
+    await self._expect_impl(
+    ...<7 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have attribute 'A card changed. Grade a card to enable Undo.'
+Actual value: Undo the last grade 
+Call log:
+  - Expect "to_have_attribute" get_by_role("region", name="Study session").get_by_role("button", name=re.compile(r"^Undo\b", re.IGNORECASE)) with timeout 5000ms
+  - waiting for get_by_role("region", name="Study session").get_by_role("button", name=re.compile(r"^Undo\b", re.IGNORECASE))
+    5 × locator resolved to <button type="button" aria-label="Undo" data-variant="default" title="Undo the last grade" class="mantine-focus-auto mantine-active m_77c9d27d mantine-Button-root m_87cf2631 mantine-UnstyledButton-root">…</button>
+      - unexpected value "Undo the last grade"
+
+Aria snapshot:
+- button "Undo": Undo Ctrl Z
+Error: kill EPERM
+    at process.kill (node:internal/process/per_thread:277:13)
+    at killPid (/home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:82:17)
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:59:21
+    at Array.forEach (<anonymous>)
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:57:23
+    at Array.forEach (<anonymous>)
+    at killAll (/home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:56:27)
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:47:13
+    at ChildProcess.onClose (/home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:103:17)
+    at ChildProcess.emit (node:events:508:20) {
+  errno: -1,
+  code: 'EPERM',
+  syscall: 'kill'
+}
+error: recipe `desktop-web` was terminated on line 119 by signal 2

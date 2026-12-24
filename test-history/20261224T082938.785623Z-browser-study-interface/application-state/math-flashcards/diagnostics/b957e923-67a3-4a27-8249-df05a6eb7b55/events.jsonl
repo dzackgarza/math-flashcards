@@ -1,0 +1,2 @@
+{"id": "deb30c2d-bab3-4890-9382-bc0fb493b0ab", "operation": "checks", "input_sha256": "0fc604b7d830d7949a8634a194654b9f166dc1a173edfe8949104a207e954cbc", "event": "started", "at": "2026-12-24T08:31:05.949692+00:00"}
+{"id": "deb30c2d-bab3-4890-9382-bc0fb493b0ab", "operation": "checks", "input_sha256": "0fc604b7d830d7949a8634a194654b9f166dc1a173edfe8949104a207e954cbc", "event": "completed", "at": "2026-12-24T08:31:06.724424+00:00", "outcome": "ok", "elapsed_seconds": 0.7707869709993247, "profile": "deb30c2d-bab3-4890-9382-bc0fb493b0ab.pstats"}
