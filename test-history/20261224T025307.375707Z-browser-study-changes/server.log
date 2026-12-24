@@ -1,0 +1,40 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-changes.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+10:53:08 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.5  ready in 360 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+10:53:09 AM [vite] (client) [optimizer] bundling dependencies...
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261224T025312.009410Z-study-changes
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-changes.py", line 693, in <module>
+    (duplicate_ids if duplicates else main)(artifacts)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-changes.py", line 464, in main
+    assert image.evaluate("image => image.naturalWidth > 0")
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-changes.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-changes.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-changes.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-changes.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 112 by signal 2
