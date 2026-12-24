@@ -117,13 +117,14 @@ def startup() -> None:
                     "rapid-back"
                 )
                 deck = workspace / "Analysis" / "Precalculus.md"
+                inputs = ("Startup input $x^2$", "rapid-front", "rapid-back")
                 for _ in range(300):
-                    if "Startup input $x^2$" in deck.read_text():
+                    saved = deck.read_text()
+                    if all(text in saved for text in inputs):
                         break
                     page.wait_for_timeout(100)
-                saved = deck.read_text()
-                assert "Startup input $x^2$" in saved
-                assert "rapid-front" in saved and "rapid-back" in saved
+                missing = [text for text in inputs if text not in saved]
+                assert not missing, missing
                 page.screenshot(path=str(artifacts / "startup-editing.png"))
                 expect(progress).to_have_text(
                     "Workspace checks complete", timeout=120000

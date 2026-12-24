@@ -1,0 +1,39 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/workbench.py --startup"
+
+cd desktop && bunx vite --host 127.0.0.1
+2:28:49 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.6  ready in 340 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Traceback (most recent call last):
+  File "/home/user/lane4/desktop/tests/workbench.py", line 1228, in <module>
+    startup()
+    ~~~~~~~^^
+  File "/home/user/lane4/desktop/tests/workbench.py", line 126, in startup
+    assert "rapid-front" in saved and "rapid-back" in saved
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Error: Command failed with exit code 1: uv run --upgrade tests/workbench.py --startup
+    at makeError (/home/user/lane4/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/user/lane4/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  shortMessage: 'Command failed with exit code 1: uv run --upgrade tests/workbench.py --startup',
+  command: 'uv run --upgrade tests/workbench.py --startup',
+  escapedCommand: '"uv run --upgrade tests/workbench.py --startup"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 133 by signal 2
