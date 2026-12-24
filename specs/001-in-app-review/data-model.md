@@ -3,8 +3,10 @@
 This model fixes the vocabulary, the states, and the typed values before any task is
 ordered. The core declares the study types as Pydantic models in
 `desktop/study/values.py`, and the analysis package declares the analysis types in
-`desktop/analysis/__init__.py`; the frontend declares the same shapes as Zod schemas in
-`desktop/src/bridge.ts`.
+`desktop/analysis/__init__.py`. `just desktop-contract` generates the frontend's study types
+and validators from the Pydantic models, through JSON Schema. The build, the type check and
+the dependency preparation run it, and no file of its output is written by hand. The
+frontend declares the analysis types as Zod schemas in `desktop/src/bridge.ts`.
 
 ## Vocabulary
 
@@ -328,7 +330,10 @@ directory; no list names them.
 ## Boundary rules
 
 - Each study request is validated by its Pydantic model with `extra="forbid"`, as the
-  current requests are. Each response is parsed by its Zod schema.
+  current requests are. The frontend validates each study request before it sends it, and
+  each study result and error, with the validators generated from those models.
+- Each integer of the bridge is from -(2^53 - 1) to 2^53 - 1, because JavaScript cannot hold
+  each larger integer exactly. This is a limit of the message, not of the stored record.
 - Paths go through the existing `workspace_path()` and `deck_path()` checks.
 - The host never returns Anki protobuf values. It converts them to the values above.
 - The frontend types have no `any` and no `unknown`. The bridge has no `Any`.

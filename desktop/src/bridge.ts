@@ -1,23 +1,52 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { watch } from "@tauri-apps/plugin-fs";
+import type { ValidateFunction } from "ajv";
 import { z } from "zod";
 import { connected } from "./queues";
+import type {
+  Request as StudyRequest,
+  StudyError as StudyErrorValue,
+} from "./generated/study";
+import * as validators from "./generated/study-validators";
+export type {
+  DeckCounts,
+  Fit as StudyFit,
+  Scope as StudyScope,
+  Settings as StudySettings,
+  StudyDeck,
+  StudyNext,
+  StudyOpen,
+  SyncResult,
+} from "./generated/study";
+
+function contract<Value>(validate: ValidateFunction<Value>) {
+  return z.custom<Value>().superRefine((value, context) => {
+    if (validate(value)) return;
+    for (const error of validate.errors ?? [])
+      context.addIssue({
+        code: "custom",
+        message: error.message,
+        path: error.instancePath.split("/").slice(1),
+      });
+  });
+}
 
 const generationSchema = z.number().int().nonnegative();
 export const digestSchema = z.string().regex(/^[a-f0-9]{64}$/);
-export const deckPathSchema = z
-  .string()
-  .refine(
-    (path) =>
-      path.endsWith(".md") &&
-      !path.startsWith("/") &&
-      !path.includes("\\") &&
-      path
-        .split("/")
-        .every((part) => part !== ".." && part !== "." && part !== "") &&
-      path.split("/")[0] !== "apkg",
-    "Use a relative Markdown deck path outside apkg/.",
-  );
+export const deckPathSchema = contract(validators.DeckPath);
+export const studyRequestSchema = contract(validators.Request);
+export const studySettingsSchema = contract(validators.Settings);
+export const studyOpenSchema = contract(validators.StudyOpen);
+export const studyNextSchema = contract(validators.StudyNext);
+export const studyRereadSchema = contract(validators.StudyReread);
+export const studyBegunSchema = contract(validators.Begun);
+export const deckCountsSchema = contract(validators.DeckCounts);
+export const syncResultSchema = contract(validators.SyncResult);
+export const studyViewStartedSchema = contract(validators.ViewStarted);
+export const studyFitSchema = contract(validators.Fit);
+export const storeCopySchema = contract(validators.StoreCopy);
+export const studyErrorSchema = contract(validators.StudyError);
+export const studyDoneSchema = contract(validators.Value);
 export const sessionSchema = z.object({
   root: z.string().startsWith("/"),
   generation: generationSchema,
@@ -371,151 +400,6 @@ export type Document = z.infer<typeof documentSchema> & {
 };
 export type Macros = z.infer<typeof workspaceSchema>["macros"];
 
-const rowIdSchema = z.number().int().positive();
-const millisecondsSchema = z.number().int().nonnegative();
-const cardIdSchema = z.string().min(1);
-const gradeSchema = z.enum(["again", "hard", "good", "easy"]);
-export const studyCardSourceSchema = z.strictObject({
-  id: cardIdSchema,
-  front: z.string(),
-  back: z.string(),
-  tags: z.array(z.string()),
-  media: z.array(z.string()),
-  references: z.record(z.string(), z.string()),
-});
-export const studyDeckSchema = z.strictObject({
-  path: deckPathSchema,
-  source_hash: digestSchema,
-  title: z.string(),
-  tags: z.array(z.string()),
-  cards: z.array(studyCardSourceSchema),
-});
-export const studyScopeSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("workspace") }),
-  z.strictObject({ kind: z.literal("folder"), path: z.string() }),
-  z.strictObject({ kind: z.literal("deck"), path: deckPathSchema }),
-]);
-export const timingSchema = z.strictObject({
-  reveal_ms: millisecondsSchema,
-  grade_ms: millisecondsSchema,
-  unfocused_ms: millisecondsSchema,
-});
-export const studySettingsSchema = z.strictObject({
-  new_per_day: z.number().int().min(0).max(9999),
-  reviews_per_day: z.number().int().min(0).max(9999),
-  desired_retention: z.number().min(0.7).max(0.99),
-});
-export const studyCountsSchema = z.strictObject({
-  new: z.number().int(),
-  learning: z.number().int(),
-  review: z.number().int(),
-});
-export const deckCountsSchema = z.strictObject({
-  path: z.string(),
-  kind: z.enum(["workspace", "folder", "deck"]),
-  counts: studyCountsSchema,
-  get children(): z.ZodArray<typeof deckCountsSchema> {
-    return z.array(deckCountsSchema);
-  },
-});
-export const gradeLabelsSchema = z.strictObject({
-  again: z.string(),
-  hard: z.string(),
-  good: z.string(),
-  easy: z.string(),
-});
-const studyFinishedSchema = z.strictObject({
-  state: z.literal("Finished"),
-  studied_today: z.string(),
-  next_learning_seconds: z.number().int().nullable(),
-  learning_later: z.number().int(),
-  review_limit_reached: z.boolean(),
-  new_limit_reached: z.boolean(),
-  leech: z.boolean(),
-  counts: studyCountsSchema,
-  undoable: z.boolean(),
-});
-export const studyNextSchema = z.discriminatedUnion("state", [
-  z.strictObject({
-    state: z.literal("Card"),
-    presentation: rowIdSchema,
-    card_id: cardIdSchema,
-    deck: deckPathSchema,
-    front: z.string(),
-    back: z.string(),
-    assets: digestSchema,
-    media: z.record(z.string(), z.string()),
-    references: z.record(z.string(), z.string()),
-    labels: gradeLabelsSchema,
-    counts: studyCountsSchema,
-    queue: z.enum(["new", "learning", "review"]),
-    leech: z.boolean(),
-    undoable: z.boolean(),
-  }),
-  studyFinishedSchema,
-]);
-export const studyRereadSchema = z.discriminatedUnion("state", [
-  studyFinishedSchema,
-  z.strictObject({ state: z.literal("Ready") }),
-]);
-export const syncResultSchema = z.strictObject({
-  changed_cards: z.array(cardIdSchema),
-  added: z.number().int(),
-  updated: z.number().int(),
-  moved: z.number().int(),
-  removed: z.number().int(),
-  restored: z.number().int(),
-  pending: z.array(deckPathSchema),
-  failed: z.array(
-    z.strictObject({ path: deckPathSchema, message: z.string() }),
-  ),
-  duplicates: z.array(
-    z.strictObject({
-      path: deckPathSchema,
-      card_id: cardIdSchema,
-      paths: z.array(deckPathSchema),
-    }),
-  ),
-});
-export const studyViewStartedSchema = z.strictObject({ view: rowIdSchema });
-export const studyBegunSchema = z.strictObject({
-  session: rowIdSchema,
-  next: studyNextSchema,
-});
-export const storeSummarySchema = z.strictObject({
-  store: z.string(),
-  paths: z.array(z.string()),
-  path_exists: z.boolean(),
-  created: z.string(),
-  last_used: z.string(),
-  cards: z.number().int(),
-  responses: z.number().int(),
-});
-export const studyFitSchema = z.strictObject({
-  parameters: z.array(z.number()),
-  current: z.array(z.number()),
-  reviews: z.number().int(),
-  log_loss: z.number(),
-  rmse_bins: z.number(),
-  current_log_loss: z.number(),
-  current_rmse_bins: z.number(),
-});
-export const studyOpenSchema = z.discriminatedUnion("state", [
-  z.strictObject({
-    state: z.literal("Open"),
-    store: z.string(),
-    media: z.string(),
-    record: z.string(),
-    settings: studySettingsSchema,
-    counts: deckCountsSchema,
-    fit: studyFitSchema.nullable(),
-  }),
-  z.strictObject({
-    state: z.literal("Unattached"),
-    stores: z.array(storeSummarySchema),
-  }),
-]);
-export const storeCopySchema = z.strictObject({ path: z.string() });
 export const analysisSchema = z.strictObject({
   name: z.string(),
   title: z.string(),
@@ -540,114 +424,6 @@ export const analysisResultSchema = z.union([
 ]);
 export type Analysis = z.infer<typeof analysisSchema>;
 export type AnalysisTable = z.infer<typeof analysisTableSchema>;
-export const studyErrorSchema = z.strictObject({
-  kind: z.enum([
-    "StoreUnreadable",
-    "StaleCard",
-    "InvalidSettings",
-    "UnknownScope",
-    "UnknownStore",
-    "NotEnoughHistory",
-    "CopyFailed",
-  ]),
-  message: z.string(),
-});
-export const studyRequestSchema = z.discriminatedUnion("action", [
-  z.strictObject({
-    action: z.enum([
-      "study-open",
-      "study-counts",
-      "study-fit",
-      "study-close-fit",
-    ]),
-    workspace: z.string(),
-  }),
-  z.strictObject({
-    action: z.literal("study-attach"),
-    workspace: z.string(),
-    choice: z.discriminatedUnion("kind", [
-      z.strictObject({ kind: z.literal("existing"), store: z.string() }),
-      z.strictObject({ kind: z.literal("new") }),
-    ]),
-  }),
-  z.strictObject({
-    action: z.literal("study-sync"),
-    workspace: z.string(),
-    assets: digestSchema,
-    decks: z.array(studyDeckSchema).max(8),
-    paths: z.array(deckPathSchema),
-  }),
-  z.strictObject({
-    action: z.enum(["study-begin", "study-finished"]),
-    workspace: z.string(),
-    scope: studyScopeSchema,
-  }),
-  z.strictObject({
-    action: z.enum(["study-next", "study-undo", "study-end"]),
-    workspace: z.string(),
-    session: rowIdSchema,
-  }),
-  z.strictObject({
-    action: z.literal("study-answer"),
-    workspace: z.string(),
-    session: rowIdSchema,
-    presentation: rowIdSchema,
-    grade: gradeSchema,
-    timing: timingSchema,
-  }),
-  z.strictObject({
-    action: z.literal("study-set-settings"),
-    workspace: z.string(),
-    settings: studySettingsSchema,
-  }),
-  z.strictObject({
-    action: z.literal("study-apply-fit"),
-    workspace: z.string(),
-    parameters: z.array(z.number()),
-  }),
-  z.strictObject({
-    action: z.literal("study-copy"),
-    workspace: z.string(),
-    directory: z.string(),
-  }),
-  z.strictObject({
-    action: z.literal("study-presentation-end"),
-    workspace: z.string(),
-    presentation: rowIdSchema,
-    reveal_ms: millisecondsSchema.nullable(),
-    unfocused_ms: millisecondsSchema,
-  }),
-  z.strictObject({
-    action: z.literal("study-reveal"),
-    workspace: z.string(),
-    presentation: rowIdSchema,
-    reveal_ms: millisecondsSchema,
-  }),
-  z.strictObject({
-    action: z.literal("study-view-start"),
-    workspace: z.string(),
-    card_id: cardIdSchema,
-    deck: deckPathSchema,
-  }),
-  z.strictObject({
-    action: z.literal("study-viewed"),
-    workspace: z.string(),
-    view: rowIdSchema,
-    shown_ms: millisecondsSchema,
-    unfocused_ms: millisecondsSchema,
-  }),
-]);
-export type StudyRequest = z.infer<typeof studyRequestSchema>;
-export type StudyOpen = z.infer<typeof studyOpenSchema>;
-export type StudyNext = z.infer<typeof studyNextSchema>;
-export type StudyDeck = z.infer<typeof studyDeckSchema>;
-export type StudyScope = z.infer<typeof studyScopeSchema>;
-export type StudySettings = z.infer<typeof studySettingsSchema>;
-export type DeckCounts = z.infer<typeof deckCountsSchema>;
-export type SyncResult = z.infer<typeof syncResultSchema>;
-export type StudyFit = z.infer<typeof studyFitSchema>;
-export type StudyErrorValue = z.infer<typeof studyErrorSchema>;
-
 export class StudyError extends Error {
   readonly kind: StudyErrorValue["kind"];
   constructor(value: StudyErrorValue) {

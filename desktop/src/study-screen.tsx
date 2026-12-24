@@ -20,7 +20,6 @@ import {
   Title,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { z } from "zod";
 import { useHotkeys } from "@mantine/hooks";
 import {
   request,
@@ -29,6 +28,7 @@ import {
   studySettingsSchema,
   studyFitSchema,
   storeCopySchema,
+  studyDoneSchema,
   StudyError,
   type StudyFit,
   type StudyNext,
@@ -218,10 +218,7 @@ function StudySettings({
     setPending(true);
     setFailure(null);
     try {
-      await request(
-        { action: "study-close-fit", workspace },
-        z.strictObject({}),
-      );
+      await request({ action: "study-close-fit", workspace }, studyDoneSchema);
       setFit(null);
     } catch (cause) {
       fail("apply", cause);
