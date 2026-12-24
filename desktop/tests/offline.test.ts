@@ -8,16 +8,15 @@ import { assetsSchema, generatedSchema, checksSchema, cachedChecksSchema, type R
 
 const BRIDGE_MODULES = ['backend.py', 'diagnostics.py', 'rendering.py', 'analysis', 'study'];
 
-const SAGE_RUNTIME = ['sudo', '-n', '/usr/bin/nerdctl', '--namespace', 'sage', '--snapshotter', 'soci', '--insecure-registry'];
-
 let container = '';
 
 beforeAll(() => {
-  const image = Bun.spawnSync([...SAGE_RUNTIME, 'inspect', '--format', '{{.Image}}', 'sage-research']);
+  const image = Bun.spawnSync(['docker', 'inspect', '--format', '{{.Image}}', 'sage-research']);
   expect(image.exitCode, image.stderr.toString()).toBe(0);
   const home = Bun.env.HOME!;
+  const repository = resolve(import.meta.dir, '../..');
   const started = Bun.spawnSync([
-    ...SAGE_RUNTIME,
+    'docker',
     'run',
     '--detach',
     '--network',
@@ -26,6 +25,8 @@ beforeAll(() => {
     `${getuid!()}:${getgid!()}`,
     '-v',
     `${home}:${home}`,
+    '-v',
+    `${repository}:${repository}`,
     '-v',
     `${tmpdir()}:${tmpdir()}`,
     '-e',
@@ -39,12 +40,12 @@ beforeAll(() => {
 }, 30000);
 
 afterAll(() => {
-  const removal = Bun.spawnSync([...SAGE_RUNTIME, 'rm', '--force', container]);
+  const removal = Bun.spawnSync(['docker', 'rm', '--force', container]);
   expect(removal.exitCode, removal.stderr.toString()).toBe(0);
 }, 30000);
 
 function offline(environment: Record<string, string>, command: string[]): string[] {
-  return [...SAGE_RUNTIME, 'exec', '-i', '-w', cwd(), ...Object.entries(environment).flatMap(([name, value]) => ['-e', `${name}=${value}`]), container, ...command];
+  return ['docker', 'exec', '-i', '-w', cwd(), ...Object.entries(environment).flatMap(([name, value]) => ['-e', `${name}=${value}`]), container, ...command];
 }
 
 const temporaryWorkspaces: string[] = [];

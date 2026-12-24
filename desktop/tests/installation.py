@@ -18,30 +18,21 @@ from pathlib import Path
 
 from evidence import evidence
 
-SAGE_RUNTIME = [
-    "sudo",
-    "-n",
-    "/usr/bin/nerdctl",
-    "--namespace",
-    "sage",
-    "--snapshotter",
-    "soci",
-    "--insecure-registry",
-]
+REPOSITORY = Path(__file__).resolve().parents[2]
 
 
 def offline_container(
     environment: dict[str, str], cleanup: contextlib.ExitStack
 ) -> list[str]:
     image = subprocess.check_output(
-        [*SAGE_RUNTIME, "inspect", "--format", "{{.Image}}", "sage-research"],
+        ["docker", "inspect", "--format", "{{.Image}}", "sage-research"],
         text=True,
     ).strip()
     home = os.environ["HOME"]
     temporary = tempfile.gettempdir()
     container = subprocess.check_output(
         [
-            *SAGE_RUNTIME,
+            "docker",
             "run",
             "--detach",
             "--network",
@@ -52,6 +43,8 @@ def offline_container(
             f"{os.getuid()}:{os.getgid()}",
             "-v",
             f"{home}:{home}",
+            "-v",
+            f"{REPOSITORY}:{REPOSITORY}",
             "-v",
             f"{temporary}:{temporary}",
             "-e",
@@ -69,10 +62,8 @@ def offline_container(
         ],
         text=True,
     ).strip()
-    cleanup.callback(
-        subprocess.run, [*SAGE_RUNTIME, "rm", "--force", container], check=True
-    )
-    return [*SAGE_RUNTIME, "exec", "-i", "-w", os.getcwd(), container]
+    cleanup.callback(subprocess.run, ["docker", "rm", "--force", container], check=True)
+    return ["docker", "exec", "-i", "-w", os.getcwd(), container]
 
 
 def release_files(release: Path) -> dict[str, bytes]:
