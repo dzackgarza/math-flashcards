@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { watch } from "@tauri-apps/plugin-fs";
 import { z } from "zod";
+import { connected } from "./queues";
 
 const generationSchema = z.number().int().nonnegative();
 export const digestSchema = z.string().regex(/^[a-f0-9]{64}$/);
@@ -677,17 +678,19 @@ export async function request<Schema extends z.ZodType>(
     }
     return schema.parse(JSON.parse(result));
   }
-  const response = await fetch("/api/request", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-flashcards": "1" },
-    body,
+  return connected(payload.action, async () => {
+    const response = await fetch("/api/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-flashcards": "1" },
+      body,
+    });
+    if (!response.ok) {
+      if (payload.action.startsWith("study-") && response.status === 422)
+        throw new StudyError(studyErrorSchema.parse(await response.json()));
+      throw new Error(await response.text());
+    }
+    return schema.parse(await response.json());
   });
-  if (!response.ok) {
-    if (payload.action.startsWith("study-") && response.status === 422)
-      throw new StudyError(studyErrorSchema.parse(await response.json()));
-    throw new Error(await response.text());
-  }
-  return schema.parse(await response.json());
 }
 
 export async function watchWorkspace(

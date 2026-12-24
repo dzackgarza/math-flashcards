@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import pLimit from "p-limit";
 import { lookup } from "mrmime";
 import { z } from "zod";
+import { backgroundActions } from "./src/queues.ts";
 
 const checkerIdentity = createHash("sha256");
 const parserIdentity = createHash("sha256");
@@ -273,20 +274,7 @@ function workbenchBackend(): Plugin {
             ? diagram
             : action === "compile-diagrams"
               ? diagramJob
-              : [
-                    "assets",
-                    "asset-version",
-                    "problems",
-                    "store-problems",
-                    "search",
-                    "store-search",
-                    "cache-manifest",
-                    "checks",
-                    "cached-checks",
-                    "review",
-                    "generate",
-                    "list",
-                  ].includes(action)
+              : backgroundActions.includes(action)
                 ? background
                 : foreground;
         await queue(async () => {
