@@ -138,6 +138,10 @@ def startup() -> None:
                     )
                     + "\n"
                 )
+                expect(page.get_by_role("status", name="Diagrams")).to_have_text(
+                    re.compile("^Diagrams (compiled$|that did not compile: )"),
+                    timeout=120000,
+                )
             finally:
                 page.screenshot(path=str(artifacts / "startup-last.png"))
                 context.tracing.stop(path=str(artifacts / "startup-trace.zip"))
