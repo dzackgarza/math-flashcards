@@ -46,6 +46,8 @@ def offline_container(
             "--detach",
             "--network",
             "none",
+            "--pid",
+            "host",
             "--user",
             f"{os.getuid()}:{os.getgid()}",
             "-v",
