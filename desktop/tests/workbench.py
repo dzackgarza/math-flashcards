@@ -1223,6 +1223,62 @@ def main() -> None:
                 expect(page.get_by_text("Analysis", exact=True)).to_have_count(0)
                 expect(page.get_by_text("Missed", exact=True)).to_be_visible()
                 page.unroute("**/api/request", hold_old_discovery)
+
+                (root / "Held.md").write_text(
+                    other.read_text().replace("Other", "Held").replace("other", "held")
+                )
+                held_checks: dict[str, tuple[Route, APIResponse]] = {}
+                stored_late: list[str] = []
+
+                def hold_old_checks(route: Route) -> None:
+                    payload = route.request.post_data_json
+                    action = payload.get("action")
+                    if payload.get("workspace") != str(root) or action not in (
+                        "search",
+                        "problems",
+                        "store-search",
+                        "store-problems",
+                    ):
+                        route.continue_()
+                    elif action.startswith("store-") or action in held_checks:
+                        if action.startswith("store-"):
+                            stored_late.append(action)
+                        route.continue_()
+                    else:
+                        held_checks[action] = (route, route.fetch())
+
+                page.route("**/api/request", hold_old_checks)
+                page.get_by_role("button", name="Workspace", exact=True).click()
+                page.get_by_label("Workspace folder").fill(str(root))
+                page.get_by_role("button", name="Open workspace", exact=True).click()
+                for _ in range(300):
+                    if len(held_checks) == 2:
+                        break
+                    page.wait_for_timeout(100)
+                assert held_checks.keys() == {"search", "problems"}, held_checks
+                for _, response in held_checks.values():
+                    states = {
+                        result["path"]: result["state"]
+                        for result in response.json()["results"]
+                    }
+                    assert states["Held.md"] == "pending", states
+                page.get_by_role("button", name="Workspace", exact=True).click()
+                page.get_by_label("Workspace folder").fill(str(next_workspace))
+                page.get_by_role("button", name="Open workspace", exact=True).click()
+                expect(page.get_by_text("Missed", exact=True)).to_be_visible()
+                stored_late.clear()
+                for route, response in held_checks.values():
+                    route.fulfill(response=response)
+                expect(page.locator(".workspace-progress")).to_have_text(
+                    "Workspace checks complete", timeout=30000
+                )
+                page.wait_for_timeout(1500)
+                assert stored_late == [], stored_late
+                expect(page.get_by_text("Held", exact=True)).to_have_count(0)
+                expect(
+                    page.get_by_role("alert").filter(has_text="Action failed")
+                ).to_have_count(0)
+                page.unroute("**/api/request", hold_old_checks)
                 assert not console, console
             finally:
                 page.screenshot(path=str(artifacts / "cache-last.png"))
