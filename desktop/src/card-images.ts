@@ -46,6 +46,8 @@ class CardImage extends WidgetType {
       })
       .catch((failure) => {
         if (container.dataset.disposed) return;
+        image.onerror = null;
+        image.dispatchEvent(new Event("error"));
         container.textContent = `Cannot load image: ${String(failure)}`;
         container.setAttribute("role", "alert");
         view.requestMeasure();
