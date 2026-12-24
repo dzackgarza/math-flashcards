@@ -497,6 +497,9 @@ export default function App() {
     workspace,
     decks,
     sourceRecords,
+    (coverage.state === "discovering" && !decks.length) ||
+      ((coverage.state === "discovering" || coverage.state === "running") &&
+        decks.some((deck) => !sourceRecords.has(deck.path))),
     assetIdentity,
     showAttachment,
     attachmentEpoch,
@@ -953,6 +956,66 @@ export default function App() {
       error: [...new Set(errors)].join("\n"),
     });
     try {
+      const readPaths = workPaths.filter((path) => targets.read.has(path));
+      for (let offset = 0; offset < readPaths.length; offset += 8) {
+        if (
+          token !== workspaceNavigation.current ||
+          generation !== reconciliation.current
+        )
+          return;
+        const response = await request(
+          {
+            action: "sources",
+            workspace: root,
+            generation,
+            paths: readPaths.slice(offset, offset + 8),
+          },
+          sourcesSchema,
+        );
+        if (
+          token !== workspaceNavigation.current ||
+          generation !== reconciliation.current
+        )
+          return;
+        if (
+          response.session.root !== root ||
+          response.session.generation !== generation
+        )
+          throw new Error(
+            "The source response belongs to another workspace session.",
+          );
+        setSourceRecords((previous) => {
+          const next = new Map(previous);
+          for (const result of response.results) next.set(result.path, result);
+          return next;
+        });
+        for (const result of response.results) {
+          pendingSources.current.delete(result.path);
+          const previous = packageRecords.get(result.path);
+          if (
+            result.state === "failed" ||
+            (previous?.state === "ready" &&
+              previous.revision !== result.revision)
+          )
+            targets.verify.add(result.path);
+          if (result.state === "ready")
+            updateDocument((open) =>
+              open?.path === result.path && open.hash !== result.revision
+                ? { ...open, status: null }
+                : open,
+            );
+        }
+        setSearchCoverage(
+          (previous) =>
+            new Set([
+              ...previous,
+              ...response.results.map((result) => result.path),
+            ]),
+        );
+        for (const result of response.results)
+          if (result.state === "failed")
+            errors.push(result.path + ": " + result.message);
+      }
       for (let offset = 0; offset < workPaths.length; offset += 8) {
         if (
           token !== workspaceNavigation.current ||
@@ -961,7 +1024,6 @@ export default function App() {
           return;
         const paths = workPaths.slice(offset, offset + 8);
         const verifyPaths = paths.filter((path) => targets.verify.has(path));
-        const readPaths = paths.filter((path) => targets.read.has(path));
         if (verifyPaths.length) {
           const assets = (await loadMathJax()).identity;
           try {
@@ -1035,62 +1097,6 @@ export default function App() {
               message: String(failure),
             });
           }
-        }
-        if (readPaths.length) {
-          const response = await request(
-            {
-              action: "sources",
-              workspace: root,
-              generation,
-              paths: readPaths,
-            },
-            sourcesSchema,
-          );
-          if (
-            token !== workspaceNavigation.current ||
-            generation !== reconciliation.current
-          )
-            return;
-          if (
-            response.session.root !== root ||
-            response.session.generation !== generation
-          )
-            throw new Error(
-              "The source response belongs to another workspace session.",
-            );
-          setSourceRecords((previous) => {
-            const next = new Map(previous);
-            for (const result of response.results)
-              next.set(result.path, result);
-            return next;
-          });
-          for (const result of response.results) {
-            pendingSources.current.delete(result.path);
-            const previous = packageRecords.get(result.path);
-            if (
-              (result.state === "failed" ||
-                (previous?.state === "ready" &&
-                  previous.revision !== result.revision)) &&
-              !verifyPaths.includes(result.path)
-            )
-              verifyPaths.push(result.path);
-            if (result.state === "ready")
-              updateDocument((open) =>
-                open?.path === result.path && open.hash !== result.revision
-                  ? { ...open, status: null }
-                  : open,
-              );
-          }
-          setSearchCoverage(
-            (previous) =>
-              new Set([
-                ...previous,
-                ...response.results.map((result) => result.path),
-              ]),
-          );
-          for (const result of response.results)
-            if (result.state === "failed")
-              errors.push(result.path + ": " + result.message);
         }
         const failures = verifyPaths.length
           ? await checkPaths(root, generation, verifyPaths, token)

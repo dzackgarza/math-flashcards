@@ -213,6 +213,7 @@ export function useStudySync(
   workspace: string,
   entries: Entry[],
   sources: Map<string, SourceResult>,
+  reading: boolean,
   assets: string,
   onUnattached: (opened: Extract<StudyOpen, { state: "Unattached" }>) => void,
   attachmentEpoch: number,
@@ -301,6 +302,7 @@ export function useStudySync(
         if (key !== undefined && !rejected.has(path))
           applied.current.set(path, key);
       }
+      if (reading) return;
       if (issues.length) {
         setStatus("Study needs attention");
         setError(issues.join("\n"));
@@ -319,7 +321,15 @@ export function useStudySync(
     return () => {
       cancelled = true;
     };
-  }, [workspace, content, assets, onUnattached, attachmentEpoch, onChanged]);
+  }, [
+    workspace,
+    content,
+    reading,
+    assets,
+    onUnattached,
+    attachmentEpoch,
+    onChanged,
+  ]);
   return { status, preparing, error };
 }
 
