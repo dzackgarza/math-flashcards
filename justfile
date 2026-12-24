@@ -46,6 +46,10 @@ test-host file case="":
 test-native check:
     timeout 600 just desktop-{{quote(check)}}-test
 
+[doc("Run one browser scenario against the dev server: study, study-changes, study-interface, editor, quiver, startup, …")]
+test-browser scenario:
+    timeout 300 just desktop-test {{quote(scenario)}}
+
 [doc("Run tier 1: the commit checks and one browser scenario for each user story")]
 [private]
 test-tier1: test-commit desktop-offline-test desktop-study-test (desktop-test "study-changes") (desktop-test "study-scopes") (desktop-test "study-corrections") (desktop-test "study-settings") (desktop-test "study-fit") (desktop-test "study-statistics") desktop-analysis-test
