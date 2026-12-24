@@ -66,6 +66,9 @@ def answered_by(page: Page, press: Callable[[], None], grade: str) -> None:
 
 
 def undone_by(page: Page, key: str) -> None:
+    """Undo one grade by key, from and to a screen that accepts the next key."""
+    undo = page.get_by_role("button", name="Undo", exact=True)
+    expect(undo).to_be_enabled()
     with page.expect_response(
         lambda response: (
             response.url.endswith("/api/request")
@@ -74,6 +77,7 @@ def undone_by(page: Page, key: str) -> None:
     ) as undone:
         page.keyboard.press(key)
     assert undone.value.ok, undone.value.text()
+    expect(undo).to_be_enabled()
 
 
 def left_while_ending(page: Page, record: str) -> None:
@@ -185,6 +189,7 @@ def keyboard_session(
     expect(show).to_be_focused()
     undone_by(page, "u")
     expect(show).to_be_focused()
+    expect(study).to_contain_text("Recall key5.")
     undone_by(page, "Control+z")
     expect(show).to_be_focused()
     expect(study).to_contain_text("Recall key4.")
