@@ -230,9 +230,11 @@ def main() -> None:
                 back.get_by_role("button", name="Edit source").click()
                 expect(back.locator(".cm-content")).to_contain_text("q.uiver.app")
                 back.get_by_role("button", name="Visual view").click()
-                back.locator(".cm-content").first.fill("Remember: categorical limits.")
-                expect(back.locator(".cm-content").first).to_contain_text(
-                    "categorical limits"
+                back.get_by_text("Remember:").click(position={"x": 4, "y": 8})
+                page.keyboard.press("Home")
+                page.keyboard.type("Categorical limits. ")
+                expect(back.locator(".cm-content")).to_contain_text(
+                    "Categorical limits. Remember:"
                 )
                 edit.click()
                 frame = page.frame_locator('iframe[title="Quiver diagram editor"]')
@@ -251,7 +253,7 @@ def main() -> None:
                 else:
                     raise AssertionError("The Quiver import was not saved in the deck.")
                 assert r"\arrow[" in saved and "nfold" in saved
-                assert "Remember: categorical limits." in saved
+                assert "Categorical limits. Remember:" in saved
                 assert saved.count(r"\begin{tikzcd}") == 2
                 authored = re.search(r"\\begin\{tikzcd\}[\s\S]*?\\end\{tikzcd\}", saved)
                 assert authored is not None

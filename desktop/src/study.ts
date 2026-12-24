@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { parseDocument } from "yaml";
-import { decodeString } from "micromark-util-decode-string";
 import { basename } from "pathe";
 import { cards, deckParser } from "./cards";
+import {
+  authoredImage,
+  imageDestination,
+  referenceLabel,
+  type AuthoredImage,
+} from "./image-source";
 import {
   request,
   studyOpenSchema,
@@ -34,11 +39,7 @@ export function nativeDeck(
   let title = basename(source.path, ".md");
   const tags: string[] = [];
   const references = new Map<string, string>();
-  const images: { from: number; url: string | null; label: string }[] = [];
-  const label = (value: string) =>
-    decodeString(value).trim().replace(/\s+/g, " ").toUpperCase();
-  const url = (value: string) =>
-    decodeString(value.startsWith("<") ? value.slice(1, -1) : value);
+  const images: { from: number; image: AuthoredImage }[] = [];
   tree.iterate({
     enter(ref) {
       const node = ref.node;
@@ -60,24 +61,17 @@ export function nativeDeck(
         const target = node.getChild("URL");
         if (name && target)
           references.set(
-            label(source.source.slice(name.from + 1, name.to - 1)),
-            url(source.source.slice(target.from, target.to)),
+            referenceLabel(source.source.slice(name.from + 1, name.to - 1)),
+            imageDestination(source.source.slice(target.from, target.to)),
           );
       }
-      if (node.name === "Image") {
-        const target = node.getChild("URL");
-        const reference = node.getChild("LinkLabel");
-        const marks = node.getChildren("LinkMark");
-        const name =
-          reference && reference.to > reference.from + 2
-            ? source.source.slice(reference.from + 1, reference.to - 1)
-            : source.source.slice(marks[0].to, marks[1].from);
+      if (node.name === "Image")
         images.push({
           from: node.from,
-          url: target ? url(source.source.slice(target.from, target.to)) : null,
-          label: label(name),
+          image: authoredImage(node, (from, to) =>
+            source.source.slice(from, to),
+          ),
         });
-      }
     },
   });
   return {
@@ -94,8 +88,8 @@ export function nativeDeck(
             image.from < card.back.contentTo),
       );
       const resolvedReferences: Record<string, string> = {};
-      const media = cardImages.map((image) => {
-        if (image.url !== null) return image.url;
+      const media = cardImages.map(({ image }) => {
+        if (image.kind === "destination") return image.destination;
         const resolved = references.get(image.label);
         if (resolved === undefined)
           throw new Error(`Unresolved image reference: ${image.label}`);

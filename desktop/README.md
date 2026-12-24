@@ -205,7 +205,9 @@ authored source. The card editor shows the SVG that the shared Pandoc TikZ-cd
 renderer compiles. Anki export uses the same renderer, so curved and double
 arrows look the same in the editor and in Anki. The preview compiles on its own
 backend queue, so saves and background checks continue while it runs. The
-preview never changes the authored source. **View larger** opens a full-screen
+preview never changes the authored source. Each field is one document: a
+diagram is a single unit in it, so the cursor moves past it, and selection,
+copy, cut, paste, and undo include it. **View larger** opens a full-screen
 vector view. **Edit source** shows the whole field as text for direct TikZ-cd
 editing, and **Visual view** returns to the previews. The card stores each
 diagram as `\begin{tikzcd}` ... `\end{tikzcd}` source. The editor recognizes

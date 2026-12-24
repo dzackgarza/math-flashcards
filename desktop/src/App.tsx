@@ -299,6 +299,7 @@ export default function App() {
     card: CardRange;
     front: string;
     back: string;
+    replacements: number;
   } | null>(null);
   const [diagramSession, setDiagramSession] = useState<{
     root: string;
@@ -311,6 +312,7 @@ export default function App() {
     target: DiagramTarget | null;
   } | null>(null);
   const latestDraft = useRef<typeof draft>(null);
+  const replacements = useRef(0);
   const [task, setTask] = useState<Task>("Idle");
   const [progress, setProgress] = useState("");
   const [buildResult, setBuildResult] = useState<"Ready" | "Failed">("Ready");
@@ -1835,9 +1837,22 @@ export default function App() {
     const card = cards(source)[cardIndex];
     updateDraft(
       card
-        ? { source, card, front: card.front.value, back: card.back.value }
+        ? {
+            source,
+            card,
+            front: card.front.value,
+            back: card.back.value,
+            replacements: ++replacements.current,
+          }
         : null,
     );
+  }
+
+  function replaceFace(field: Side, value: string) {
+    const previous = latestDraft.current;
+    if (!previous) return;
+    updateDraft({ ...previous, replacements: ++replacements.current });
+    editCard(field, value);
   }
 
   function editCard(field: Side, value: string) {
@@ -3358,6 +3373,7 @@ export default function App() {
                               workspace={document.session.root}
                               path={document.path}
                               value={draft[side]}
+                              replacements={draft.replacements}
                               mathjax={mathjax}
                               editable={!busy}
                               media={previewImages?.media}
@@ -3551,7 +3567,7 @@ export default function App() {
                 return;
               }
               try {
-                editCard(
+                replaceFace(
                   diagramSession.side,
                   replaceDiagram(
                     diagramSession.source,
