@@ -57,6 +57,26 @@ class MathProfile:
     seconds: float
 
 
+def await_study_ready(wait: WebDriverWait) -> None:
+    """Wait until the start workspace has its study store."""
+    wait.until(
+        lambda browser: browser.find_element(
+            By.CSS_SELECTOR, '[role="status"][aria-label="Study"]'
+        ).text.startswith(("Preparing study cards", "Study cards ready"))
+    )
+
+
+def start_study_store(wait: WebDriverWait) -> None:
+    """Answer the dialog that covers a second workspace until it has a store."""
+    dialog = "//*[@role='dialog'][.//*[normalize-space()='Choose a study store']]"
+    wait.until(
+        lambda browser: browser.find_element(
+            By.XPATH, f"{dialog}//button[normalize-space()='Start new']"
+        )
+    ).click()
+    wait.until(lambda browser: not browser.find_elements(By.XPATH, dialog))
+
+
 def measure_quiver_native(entry: Path | None) -> None:
     """Verify Quiver's local iframe bridge inside the installed WebKit app."""
     desktop = Path(__file__).resolve().parents[1]
@@ -106,6 +126,7 @@ def measure_quiver_native(entry: Path | None) -> None:
                         != "Choose a workspace"
                     )
                 )
+                await_study_ready(wait)
                 driver.find_element(By.CSS_SELECTOR, '[aria-label="Workspace"]').click()
                 field = wait.until(
                     lambda browser: browser.find_element(
@@ -168,6 +189,7 @@ def measure_quiver_native(entry: Path | None) -> None:
                         flush=True,
                     )
                     raise
+                start_study_store(wait)
                 wait.until(
                     lambda browser: browser.find_element(
                         By.CSS_SELECTOR, '[data-deck="Category Theory.md"]'
@@ -408,6 +430,7 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
                     wait.until(
                         lambda d: d.find_elements(By.CSS_SELECTOR, "[data-deck]")
                     )
+                    await_study_ready(wait)
                     driver.find_element(
                         By.CSS_SELECTOR, '[aria-label="Workspace"]'
                     ).click()
@@ -436,6 +459,7 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
                             == workspace.name
                         )
                     )
+                    start_study_store(wait)
                     wait.until(
                         lambda d: (
                             d.find_element(
