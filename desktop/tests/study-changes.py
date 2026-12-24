@@ -28,7 +28,9 @@ def card(identity: str, answer: str, tags: str = "") -> str:
 
 
 @contextmanager
-def applied(page: Page, workspace: Path) -> Iterator[None]:
+def applied(
+    page: Page, workspace: Path, invalid: frozenset[str] = frozenset()
+) -> Iterator[None]:
     def sends_saved_decks(request: Request) -> bool:
         if not request.url.endswith("/api/request"):
             return False
@@ -40,13 +42,14 @@ def applied(page: Page, workspace: Path) -> Iterator[None]:
         return (
             body["action"] == "study-sync"
             and set(body["paths"]) == set(saved)
-            and {deck["path"]: deck["source_hash"] for deck in body["decks"]} == saved
+            and {deck["path"]: deck["source_hash"] for deck in body["decks"]}
+            == {name: digest for name, digest in saved.items() if name not in invalid}
         )
 
     with page.expect_request(sends_saved_decks):
         yield
     expect(page.get_by_role("status", name="Study")).to_have_text(
-        "Study cards ready", timeout=10000
+        "Study needs attention" if invalid else "Study cards ready", timeout=10000
     )
 
 
@@ -284,7 +287,7 @@ def main(artifacts: Path) -> None:
                 expect(problems).to_contain_text("C.md")
                 page.screenshot(path=str(artifacts / "duplicate-card.png"))
                 page.keyboard.press("Escape")
-                with applied(page, workspace):
+                with applied(page, workspace, invalid=frozenset({"C.md"})):
                     c.write_text("This deck is temporarily incomplete.\n")
                     a.write_text(kept + changed + card("new", "New answer"))
                 study = start_study(page)
