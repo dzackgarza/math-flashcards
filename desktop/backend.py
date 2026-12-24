@@ -21,8 +21,9 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
@@ -166,7 +167,7 @@ class Problem(BaseModel):
     source: str | None
 
 
-class ProblemKey(BaseModel):
+class RevisionKey(BaseModel):
     model_config = ConfigDict(extra="forbid")
     path: str
     revision: Digest
@@ -177,7 +178,7 @@ class ProblemKey(BaseModel):
         return BatchInput.relative_decks([value])[0]
 
 
-class ProblemEntry(ProblemKey):
+class ProblemEntry(RevisionKey):
     problems: list[Problem]
 
     @model_validator(mode="after")
@@ -194,7 +195,7 @@ class ProblemCacheInput(DiscoveryInput):
 
 class ReadProblemsInput(ProblemCacheInput):
     action: Literal["problems"]
-    entries: list[ProblemKey] = Field(min_length=1, max_length=8)
+    entries: list[RevisionKey] = Field(min_length=1, max_length=8)
 
 
 class StoreProblemsInput(ProblemCacheInput):
@@ -215,18 +216,7 @@ class SearchCard(BaseModel):
     tags: str
 
 
-class SearchKey(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    path: str
-    revision: Digest
-
-    @field_validator("path")
-    @classmethod
-    def relative_path(cls, value: str) -> str:
-        return BatchInput.relative_decks([value])[0]
-
-
-class SearchEntry(SearchKey):
+class SearchEntry(RevisionKey):
     cards: list[SearchCard]
 
     @field_validator("cards")
@@ -240,7 +230,7 @@ class SearchEntry(SearchKey):
 class ReadSearchInput(DiscoveryInput):
     action: Literal["search"]
     producer: Digest
-    entries: list[SearchKey] = Field(min_length=1, max_length=8)
+    entries: list[RevisionKey] = Field(min_length=1, max_length=8)
 
 
 class StoreSearchInput(DiscoveryInput):
@@ -780,81 +770,127 @@ def store_package_check(root: Path, result: PackageResult) -> None:
         )
 
 
+@dataclass(frozen=True)
+class RevisionCache[Record: (CachedProblems, CachedSearch)]:
+    table: Literal["problem_checks", "search_summaries"]
+    record: type[Record]
+    decoded: bool
+    damaged: str
+    misidentified: str
+
+    def answers[Entry: RevisionKey](
+        self,
+        root: Path,
+        entries: list[Entry],
+        inputs: dict[str, str],
+        build: Callable[[Entry, bytes], Record] | None,
+    ) -> list[Record | Literal["pending", "superseded"] | PathFailure]:
+        """Answer each entry for its current bytes; store what build returns."""
+        schema = json.dumps(self.record.model_json_schema(), sort_keys=True)
+        producer = digest((inputs["producer"] + schema).encode())
+        paths = [deck_path(root, entry.path) for entry in entries]
+        return [
+            self.answer(root, entry, path, inputs, producer, build)
+            for entry, path in zip(entries, paths, strict=True)
+        ]
+
+    def answer[Entry: RevisionKey](
+        self,
+        root: Path,
+        entry: Entry,
+        path: Path,
+        inputs: dict[str, str],
+        producer: str,
+        build: Callable[[Entry, bytes], Record] | None,
+    ) -> Record | Literal["pending", "superseded"] | PathFailure:
+        try:
+            raw = path.read_bytes()
+            if self.decoded:
+                raw.decode("utf-8")
+        except (OSError, UnicodeError) as error:
+            return PathFailure(
+                path=entry.path, kind="UnreadablePath", message=str(error)
+            )
+        if digest(raw) != entry.revision:
+            return "superseded"
+        identity = {"path": entry.path, "revision": entry.revision, **inputs}
+        row = {"root": str(root), **identity, "producer": producer}
+        try:
+            if build is not None:
+                record = build(entry, raw)
+                row["record"] = record.model_dump_json()
+                columns, values = ", ".join(row), ", ".join(f":{name}" for name in row)
+                with derived_database() as connection:
+                    connection.execute(
+                        f"INSERT OR REPLACE INTO {self.table} ({columns}) VALUES ({values})",
+                        row,
+                    )
+                return record
+            condition = " AND ".join(f"{name} = :{name}" for name in row)
+            with derived_database() as connection:
+                saved = connection.execute(
+                    f"SELECT record FROM {self.table} WHERE {condition}", row
+                ).fetchone()
+            if saved is None:
+                return "pending"
+            record = self.record.model_validate_json(saved[0])
+        except (sqlite3.Error, ValidationError, OSError, Timeout) as error:
+            return PathFailure(
+                path=entry.path,
+                kind="CacheFailure",
+                message=self.damaged
+                if isinstance(error, ValidationError)
+                else str(error),
+            )
+        if record.model_dump(include=set(identity)) != identity:
+            return PathFailure(
+                path=entry.path, kind="CacheFailure", message=self.misidentified
+            )
+        return record
+
+
+SEARCH_SUMMARIES = RevisionCache(
+    table="search_summaries",
+    record=CachedSearch,
+    decoded=True,
+    damaged="Saved search data is damaged. Rebuild cached data.",
+    misidentified="The saved search identity is damaged. Rebuild cached data.",
+)
+PROBLEM_CHECKS = RevisionCache(
+    table="problem_checks",
+    record=CachedProblems,
+    decoded=False,
+    damaged="Saved Problems data is damaged. Rebuild cached data.",
+    misidentified="The saved problem identity is damaged. Rebuild cached data.",
+)
+
+
 def search_cache(
     root: Path, request: ReadSearchInput | StoreSearchInput
 ) -> SearchCache:
-    producer_key = digest(
-        (
-            request.producer
-            + json.dumps(CachedSearch.model_json_schema(), sort_keys=True)
-        ).encode()
+    def build(entry: SearchEntry, raw: bytes) -> CachedSearch:
+        return CachedSearch(
+            path=entry.path,
+            revision=entry.revision,
+            source=raw.decode("utf-8"),
+            producer=request.producer,
+            cards=entry.cards,
+        )
+
+    inputs = {"producer": request.producer}
+    answers = (
+        SEARCH_SUMMARIES.answers(root, request.entries, inputs, build)
+        if isinstance(request, StoreSearchInput)
+        else SEARCH_SUMMARIES.answers(root, request.entries, inputs, None)
     )
-    paths = [deck_path(root, entry.path) for entry in request.entries]
-    results: list[CachedSearch | PendingSearch | PathFailure] = []
-    for entry, path in zip(request.entries, paths, strict=True):
-        try:
-            raw = path.read_bytes()
-            source = raw.decode("utf-8")
-        except (OSError, UnicodeError) as error:
-            results.append(
-                PathFailure(path=entry.path, kind="UnreadablePath", message=str(error))
-            )
-            continue
-        if digest(raw) != entry.revision:
-            results.append(PendingSearch(path=entry.path, state="superseded"))
-            continue
-        try:
-            if isinstance(entry, SearchEntry):
-                record = CachedSearch(
-                    path=entry.path,
-                    revision=entry.revision,
-                    source=source,
-                    producer=request.producer,
-                    cards=entry.cards,
-                )
-                with derived_database() as connection:
-                    connection.execute(
-                        "INSERT OR REPLACE INTO search_summaries VALUES (?, ?, ?, ?, ?)",
-                        (
-                            str(root),
-                            entry.path,
-                            entry.revision,
-                            producer_key,
-                            record.model_dump_json(),
-                        ),
-                    )
-                results.append(record)
-                continue
-            with derived_database() as connection:
-                row = connection.execute(
-                    "SELECT record FROM search_summaries WHERE root = ? AND path = ? AND revision = ? AND producer = ?",
-                    (str(root), entry.path, entry.revision, producer_key),
-                ).fetchone()
-            if row is None:
-                results.append(PendingSearch(path=entry.path, state="pending"))
-                continue
-            record = CachedSearch.model_validate_json(row[0])
-            if (
-                record.path != entry.path
-                or record.revision != entry.revision
-                or record.producer != request.producer
-            ):
-                raise ValueError(
-                    "The saved search identity is damaged. Rebuild cached data."
-                )
-            results.append(record)
-        except (sqlite3.Error, ValidationError, OSError, Timeout, ValueError) as error:
-            results.append(
-                PathFailure(
-                    path=entry.path,
-                    kind="CacheFailure",
-                    message="Saved search data is damaged. Rebuild cached data."
-                    if isinstance(error, ValidationError)
-                    else str(error),
-                )
-            )
     return SearchCache(
-        session=Session(root=str(root), generation=request.generation), results=results
+        session=Session(root=str(root), generation=request.generation),
+        results=[
+            PendingSearch(path=entry.path, state=answer)
+            if isinstance(answer, str)
+            else answer
+            for entry, answer in zip(request.entries, answers, strict=True)
+        ],
     )
 
 
@@ -911,97 +947,41 @@ def manifest_cache(root: Path, request: ManifestCacheInput) -> ManifestCache:
 def problem_cache(
     root: Path, request: ReadProblemsInput | StoreProblemsInput
 ) -> ProblemCache | ProblemStored:
-    producer_key = digest(
-        (
-            request.producer
-            + json.dumps(CachedProblems.model_json_schema(), sort_keys=True)
-        ).encode()
-    )
-    paths = [deck_path(root, entry.path) for entry in request.entries]
-    read: list[CachedProblems | PendingProblems | PathFailure] = []
-    stored: list[StoredProblems | PathFailure] = []
-    for position, (entry, path) in enumerate(zip(request.entries, paths, strict=True)):
-        try:
-            revision = digest(path.read_bytes())
-        except OSError as error:
-            failure = PathFailure(
-                path=entry.path, kind="UnreadablePath", message=str(error)
-            )
-            read.append(failure)
-            stored.append(failure)
-            continue
-        if revision != entry.revision:
-            read.append(PendingProblems(path=entry.path, state="superseded"))
-            stored.append(StoredProblems(path=entry.path, state="superseded"))
-            continue
-        try:
-            if isinstance(request, StoreProblemsInput):
-                record = CachedProblems(
-                    path=entry.path,
-                    revision=entry.revision,
-                    producer=request.producer,
-                    assets=request.assets,
-                    problems=request.entries[position].problems,
-                )
-                with derived_database() as connection:
-                    connection.execute(
-                        "INSERT OR REPLACE INTO problem_checks VALUES (?, ?, ?, ?, ?, ?)",
-                        (
-                            str(root),
-                            entry.path,
-                            entry.revision,
-                            producer_key,
-                            request.assets,
-                            record.model_dump_json(),
-                        ),
-                    )
-                stored.append(StoredProblems(path=entry.path, state="stored"))
-                continue
-            with derived_database() as connection:
-                row = connection.execute(
-                    "SELECT record FROM problem_checks WHERE root = ? AND path = ? "
-                    "AND revision = ? AND producer = ? AND assets = ?",
-                    (
-                        str(root),
-                        entry.path,
-                        entry.revision,
-                        producer_key,
-                        request.assets,
-                    ),
-                ).fetchone()
-            if row is None:
-                read.append(PendingProblems(path=entry.path))
-                continue
-            record = CachedProblems.model_validate_json(row[0])
-            if (record.path, record.revision, record.producer, record.assets) != (
-                entry.path,
-                entry.revision,
-                request.producer,
-                request.assets,
-            ):
-                read.append(
-                    PathFailure(
-                        path=entry.path,
-                        kind="CacheFailure",
-                        message="The saved problem identity is damaged. Rebuild cached data.",
-                    )
-                )
-                continue
-            read.append(record)
-        except (sqlite3.Error, ValidationError, OSError, Timeout) as error:
-            failure = PathFailure(
-                path=entry.path,
-                kind="CacheFailure",
-                message="Saved Problems data is damaged. Rebuild cached data."
-                if isinstance(error, ValidationError)
-                else str(error),
-            )
-            read.append(failure)
-            stored.append(failure)
+    def build(entry: ProblemEntry, raw: bytes) -> CachedProblems:
+        return CachedProblems(
+            path=entry.path,
+            revision=entry.revision,
+            producer=request.producer,
+            assets=request.assets,
+            problems=entry.problems,
+        )
+
     session = Session(root=str(root), generation=request.generation)
+    inputs = {"producer": request.producer, "assets": request.assets}
     if isinstance(request, StoreProblemsInput):
-        return ProblemStored(session=session, results=stored)
-    return ProblemCache(session=session, results=read)
+        stored = PROBLEM_CHECKS.answers(root, request.entries, inputs, build)
+        return ProblemStored(
+            session=session,
+            results=[
+                answer
+                if isinstance(answer, PathFailure)
+                else StoredProblems(
+                    path=entry.path,
+                    state="stored" if isinstance(answer, CachedProblems) else answer,
+                )
+                for entry, answer in zip(request.entries, stored, strict=True)
+            ],
+        )
+    read = PROBLEM_CHECKS.answers(root, request.entries, inputs, None)
+    return ProblemCache(
+        session=session,
+        results=[
+            PendingProblems(path=entry.path, state=answer)
+            if isinstance(answer, str)
+            else answer
+            for entry, answer in zip(request.entries, read, strict=True)
+        ],
+    )
 
 
 @cache

@@ -23,7 +23,10 @@ from app_processes import app_processes
 from bridges import open_workspace, second_bridge
 from playwright.sync_api import (
     APIResponse,
+    Locator,
+    Page,
     Request,
+    Response,
     Route,
     WebSocketRoute,
     expect,
@@ -231,6 +234,10 @@ def bridge_exit() -> None:
             )
         remaining = [process.cmdline() for process in app_processes(root / "state")]
         assert remaining == [], remaining
+
+
+def rebuild_button(page: Page) -> Locator:
+    return page.get_by_role("button", name="Rebuild cached data", exact=True)
 
 
 def main() -> None:
@@ -748,13 +755,10 @@ def main() -> None:
                         ("damaged record", str(root), "Analysis/Precalculus.md"),
                     )
                 restore_workspace()
-                rebuild = page.get_by_role(
-                    "button", name="Rebuild cached data", exact=True
-                )
-                expect(rebuild).to_be_visible(timeout=30000)
+                expect(rebuild_button(page)).to_be_visible(timeout=30000)
                 page.screenshot(path=str(artifacts / "cache-damaged.png"))
-                rebuild.click()
-                expect(rebuild).not_to_be_visible(timeout=30000)
+                rebuild_button(page).click()
+                expect(rebuild_button(page)).not_to_be_visible(timeout=30000)
                 expect(page.locator(".workspace-progress")).to_have_text(
                     "Workspace checks complete", timeout=30000
                 )
@@ -773,6 +777,97 @@ def main() -> None:
                     problem["message"] == "Undefined control sequence \\undefinedmacrO"
                     for problem in rebuilt["problems"]
                 )
+                healthy = "Analysis/Precalculus.md"
+                damaged = "Analysis/Broken.md"
+                for feature, table in (
+                    ("search", "search_summaries"),
+                    ("problems", "problem_checks"),
+                ):
+                    for damage in ("malformed", "misidentified"):
+                        page.close()
+                        page = context.new_page()
+                        with sqlite3.connect(derived) as database:
+                            intact = database.execute(
+                                f"SELECT record FROM {table} WHERE root = ? AND path = ?",
+                                (str(root), damaged),
+                            ).fetchone()[0]
+                            database.execute(
+                                f"UPDATE {table} SET record = ? WHERE root = ? AND path = ?",
+                                (
+                                    "damaged record"
+                                    if damage == "malformed"
+                                    else json.dumps(
+                                        {**json.loads(intact), "producer": "0" * 64}
+                                    ),
+                                    str(root),
+                                    damaged,
+                                ),
+                            )
+                        exchanges: list[Response] = []
+                        page.on("response", exchanges.append)
+                        restore_workspace()
+                        expect(rebuild_button(page)).to_be_visible(timeout=30000)
+                        page.get_by_role(
+                            "button", name="Show problems", exact=True
+                        ).click()
+                        drawer = page.get_by_role(
+                            "dialog", name="3 problems", exact=True
+                        )
+                        expect(drawer).to_contain_text(
+                            "Undefined control sequence \\undefinedmacrO",
+                            timeout=30000,
+                        )
+                        page.keyboard.press("Escape")
+                        expect(drawer).not_to_be_visible()
+                        page.get_by_role(
+                            "button", name="Search Ctrl K", exact=True
+                        ).click()
+                        page.get_by_placeholder(
+                            "Search decks, cards, and commands"
+                        ).fill("undefinedmacrO")
+                        expect(
+                            page.locator(".mantine-Spotlight-action").first
+                        ).to_contain_text("Broken", timeout=30000)
+                        page.keyboard.press("Escape")
+                        expect(rebuild_button(page)).to_be_visible()
+                        page.screenshot(
+                            path=str(artifacts / f"cache-{feature}-{damage}.png")
+                        )
+                        saved_states: dict[str, str] = {}
+                        stored_paths: list[str] = []
+                        for exchange in exchanges:
+                            if not exchange.url.endswith("/api/request"):
+                                continue
+                            payload = exchange.request.post_data_json
+                            if payload.get("workspace") != str(root):
+                                continue
+                            if payload["action"] == feature:
+                                for result in exchange.json()["results"]:
+                                    saved_states.setdefault(
+                                        result["path"],
+                                        result.get("kind", result["state"]),
+                                    )
+                            if payload["action"] == f"store-{feature}":
+                                stored_paths += [
+                                    entry["path"] for entry in payload["entries"]
+                                ]
+                        assert saved_states[damaged] == "CacheFailure"
+                        assert saved_states[healthy] == "ready"
+                        assert stored_paths == (
+                            [damaged] if feature == "search" else []
+                        )
+                        rebuild_button(page).click()
+                        expect(rebuild_button(page)).not_to_be_visible(timeout=30000)
+                        expect(page.locator(".workspace-progress")).to_have_text(
+                            "Workspace checks complete", timeout=30000
+                        )
+                        with sqlite3.connect(derived) as database:
+                            assert json.loads(
+                                database.execute(
+                                    f"SELECT record FROM {table} WHERE root = ? AND path = ?",
+                                    (str(root), damaged),
+                                ).fetchone()[0]
+                            ) == json.loads(intact)
                 with sqlite3.connect(provenance) as database:
                     assert (
                         database.execute(

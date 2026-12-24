@@ -22,6 +22,7 @@ export const sessionSchema = z.object({
   root: z.string().startsWith("/"),
   generation: generationSchema,
 });
+export type Session = z.infer<typeof sessionSchema>;
 const batchSchema = z.object({
   workspace: z.string(),
   generation: generationSchema,
@@ -204,25 +205,31 @@ export const problemSchema = z.object({
   message: z.string(),
   source: z.string().nullable(),
 });
-const problemKeySchema = z.object({
+const revisionKeySchema = z.object({
   path: deckPathSchema,
   revision: digestSchema,
 });
-const problemCacheInputSchema = z.object({
+const derivedCacheInputSchema = z.object({
   workspace: z.string(),
   generation: generationSchema,
   producer: digestSchema,
+});
+const problemCacheInputSchema = derivedCacheInputSchema.extend({
   assets: digestSchema,
+});
+const absentRecordSchema = z.object({
+  state: z.enum(["pending", "superseded"]),
+  path: deckPathSchema,
 });
 export const problemCacheRequestSchema = z.discriminatedUnion("action", [
   problemCacheInputSchema.extend({
     action: z.literal("problems"),
-    entries: z.array(problemKeySchema).min(1).max(8),
+    entries: z.array(revisionKeySchema).min(1).max(8),
   }),
   problemCacheInputSchema.extend({
     action: z.literal("store-problems"),
     entries: z
-      .array(problemKeySchema.extend({ problems: z.array(problemSchema) }))
+      .array(revisionKeySchema.extend({ problems: z.array(problemSchema) }))
       .min(1)
       .max(8),
   }),
@@ -231,14 +238,13 @@ export const problemCacheSchema = z.object({
   session: sessionSchema,
   results: z.array(
     z.discriminatedUnion("state", [
-      problemKeySchema.extend({
+      revisionKeySchema.extend({
         state: z.literal("ready"),
         producer: digestSchema,
         assets: digestSchema,
         problems: z.array(problemSchema),
       }),
-      z.object({ state: z.literal("pending"), path: deckPathSchema }),
-      z.object({ state: z.literal("superseded"), path: deckPathSchema }),
+      absentRecordSchema,
       pathFailureSchema,
     ]),
   ),
@@ -260,21 +266,15 @@ export const searchCardSchema = z.object({
   back: z.string(),
   tags: z.string(),
 });
-const searchKeySchema = sourceSchema.pick({ path: true, revision: true });
-const searchCacheInputSchema = z.object({
-  workspace: z.string(),
-  generation: generationSchema,
-  producer: digestSchema,
-});
 export const searchCacheRequestSchema = z.discriminatedUnion("action", [
-  searchCacheInputSchema.extend({
+  derivedCacheInputSchema.extend({
     action: z.literal("search"),
-    entries: z.array(searchKeySchema).min(1).max(8),
+    entries: z.array(revisionKeySchema).min(1).max(8),
   }),
-  searchCacheInputSchema.extend({
+  derivedCacheInputSchema.extend({
     action: z.literal("store-search"),
     entries: z
-      .array(searchKeySchema.extend({ cards: z.array(searchCardSchema) }))
+      .array(revisionKeySchema.extend({ cards: z.array(searchCardSchema) }))
       .min(1)
       .max(8),
   }),
@@ -288,10 +288,7 @@ export const searchCacheSchema = z.object({
         producer: digestSchema,
         cards: z.array(searchCardSchema),
       }),
-      z.object({
-        state: z.enum(["pending", "superseded"]),
-        path: deckPathSchema,
-      }),
+      absentRecordSchema,
       pathFailureSchema,
     ]),
   ),
