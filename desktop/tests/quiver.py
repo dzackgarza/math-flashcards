@@ -14,7 +14,14 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 from xml.etree import ElementTree
 
-from playwright.sync_api import Page, Request, Route, expect, sync_playwright
+from playwright.sync_api import (
+    APIResponse,
+    Page,
+    Request,
+    Route,
+    expect,
+    sync_playwright,
+)
 
 NOT_COMPILED = "Diagram not compiled yet. The diagram job compiles it."
 
@@ -135,6 +142,47 @@ def other_workspace(page: Page, jobs: DiagramJobs, other: Path) -> None:
     page.wait_for_timeout(3000)
     assert jobs.of(other) == 1, jobs.of(other)
     jobs.sequential()
+
+
+def late_reply(page: Page, jobs: DiagramJobs, other: Path) -> None:
+    """The job ends between the request of an open face and its reply."""
+    (other / "Third.md").write_text(
+        '::: {.front card-id="late-diagram"}\nAn arrow:\n\n'
+        "\\begin{tikzcd}\n\tR \\arrow[r] & T\n\\end{tikzcd}\n"
+        ":::\n\n"
+        '::: {.back card-id="late-diagram"}\nAn arrow.\n:::\n'
+    )
+    page.get_by_role("button", name="Workspace", exact=True).click()
+    page.get_by_label("Workspace folder").fill(str(other))
+    page.get_by_role("button", name="Open workspace").click()
+    chooser = page.get_by_role("dialog", name="Choose a study store")
+    chooser.get_by_role("button", name="Start new", exact=True).click()
+    held: list[tuple[Route, APIResponse]] = []
+
+    def hold(route: Route) -> None:
+        if route.request.post_data_json["action"] == "render-diagram" and not held:
+            held.append((route, route.fetch()))
+        else:
+            route.continue_()
+
+    page.route("**/api/request", hold)
+    page.get_by_text("Third", exact=True).last.click()
+    for _ in range(300):
+        if held:
+            break
+        page.wait_for_timeout(100)
+    [(route, reply)] = held
+    assert reply.json()["svg"] is None, reply.json()
+    count = len(jobs.runs)
+    compile_command(page)
+    jobs.settle(count + 1)
+    route.fulfill(response=reply)
+    expect(
+        page.locator(".side-editor.front").get_by_role(
+            "img", name="Rendered commutative diagram"
+        )
+    ).to_be_visible(timeout=15000)
+    page.unroute("**/api/request", hold)
 
 
 def pair_deck(before: str, between: str, after: str) -> str:
@@ -437,6 +485,10 @@ def main() -> None:
                     prefix="flashcards-quiver-other-"
                 ) as other:
                     other_workspace(page, jobs, Path(other))
+                with tempfile.TemporaryDirectory(
+                    prefix="flashcards-quiver-late-"
+                ) as late:
+                    late_reply(page, jobs, Path(late))
                 with tempfile.TemporaryDirectory(
                     prefix="flashcards-quiver-pair-"
                 ) as pair:
