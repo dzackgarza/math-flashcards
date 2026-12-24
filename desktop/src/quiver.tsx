@@ -138,11 +138,11 @@ export function QuiverPreview({
   const [pending, setPending] = useState(false);
   const [compiledRuns, setCompiledRuns] = useState(0);
   useEffect(() => {
-    if (!pending) return;
+    if (rendered || error) return;
     const ask = () => setCompiledRuns((runs) => runs + 1);
     diagramsCompiled.addEventListener("compiled", ask);
     return () => diagramsCompiled.removeEventListener("compiled", ask);
-  }, [pending]);
+  }, [rendered, error]);
   useEffect(() => {
     setSource(target.kind === "tikzcd" ? target.source : null);
     setError("");
