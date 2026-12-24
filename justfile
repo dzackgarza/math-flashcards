@@ -224,7 +224,7 @@ desktop-corpus-test:
 
 [private]
 desktop-source-test:
-    uv run --no-project desktop/tests/evidence.py source desktop/tests/fixtures -- bun test --cwd desktop tests/paired-cards.test.ts tests/organization.test.ts tests/workspace.test.ts tests/cache-lock.test.ts tests/study-contract.test.ts
+    uv run --no-project desktop/tests/evidence.py source desktop/tests/fixtures -- bun test --cwd desktop tests/paired-cards.test.ts tests/organization.test.ts tests/workspace.test.ts tests/cache-lock.test.ts tests/diagram-view.test.ts tests/study-contract.test.ts
 
 [private]
 desktop-offline-test:
