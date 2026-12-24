@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bun",
+    "test",
+    "--cwd",
+    "desktop",
+    "tests/offline.test.ts"
+  ],
+  "status": 0,
+  "seconds": 15.978663256999425
+}
