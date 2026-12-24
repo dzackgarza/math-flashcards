@@ -53,6 +53,9 @@ def ready_when_decks_are_read(playwright: Playwright, artifacts: Path) -> None:
         browser = playwright.chromium.launch(headless=False)
         page = browser.new_page()
         open_workspace(page, workspace)
+        page.get_by_role("dialog", name="Choose a study store").get_by_role(
+            "button", name="Start new", exact=True
+        ).click()
         expect(page.get_by_role("status", name="Study")).to_have_text(
             "Study cards ready", timeout=30000
         )
@@ -124,7 +127,6 @@ def main(artifacts: Path) -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("".join(card(identity) for identity in identities))
         with sync_playwright() as playwright:
-            ready_when_decks_are_read(playwright, artifacts)
             api = playwright.request.new_context(
                 base_url="http://127.0.0.1:1420",
                 extra_http_headers={"x-flashcards": "1"},
@@ -286,6 +288,7 @@ def main(artifacts: Path) -> None:
                 (artifacts / "window.txt").write_text(page.locator("body").inner_text())
                 browser.close()
                 api.dispose()
+            ready_when_decks_are_read(playwright, artifacts)
 
 
 if __name__ == "__main__":
