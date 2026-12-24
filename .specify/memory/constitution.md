@@ -48,6 +48,10 @@ with the app closed, and the person can run it directly. It finds changed diagra
 compiles them again. The app only starts that job at set times: at its start, on the
 person's request, and after the edit of a card ends, with the usual debounce. To show a diagram is to show a cached SVG.
 
+While the person edits a TikZ block, the preview pane of the card editor compiles the text of
+that block for the pane alone. The pane is a tool of the editor and not a display of the card.
+It writes nothing to the cache of compiled diagrams, and Study has no such pane.
+
 The core MUST call Anki's library directly for scheduling, queues, grades, undo, and
 scheduler history. Stable native card IDs connect that scheduling state to the app's
 cards. Anki's scheduling notes hold those identities; the app owns content, presentation,
@@ -255,9 +259,10 @@ take priority over unmeasured micro-optimizations.
   user request.
 - Python runs through `uv`; JavaScript tooling runs through `bun`. `npm` and `pip` are not used.
 - The installed app works from prepared local resources. Ordinary editing, review, and
-  export do not fetch from the network. The one exception is an image that a card names
-  by an `http://` or `https://` URL: the card's own source loads it from that URL, as
-  Anki does (principle II).
+  export do not fetch from the network, with two exceptions. Content that the source of a
+  card names by a web address loads from that address, in the way that Zettlr-Pandoc loads
+  it. A check that the person switched on in the settings of Zettlr-Pandoc can use its web
+  service.
 - An installed release is immutable. An earlier release stays on disk for the copy that runs it.
 - Deletion of user files goes through the system trash.
 - JSON and YAML files are changed with `jq`, `yq`, or a script.
@@ -299,4 +304,4 @@ change: MAJOR for a removed or redefined principle, MINOR for an added principle
 section, PATCH for a clarification. Every plan records its check against these principles,
 and each violation it keeps is justified in that plan.
 
-**Version**: 3.3.1 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-12
+**Version**: 3.4.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-12-24
