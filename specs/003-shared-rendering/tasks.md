@@ -263,11 +263,11 @@ Budget: 3h
 
 ## Milestone v1.4: Figures inside the field, and the preview pane
 
-Deliverable: A field is one editor with its figures inside. Quiver and the visual editor change a figure. The preview pane shows the figure at the cursor.
+Deliverable: A field is one editor with its figures inside. Quiver and the visual editor change a figure. The preview pane shows the figure at the cursor. The citation formatter of milestone 1.5 runs in the app.
 
 Inspect: Follow part 4 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md).
 
-Acceptance: `just install`. Budget: 20 hours.
+Acceptance: `just install`. Budget: 24 hours.
 
 ### Unit 16: T136
 
@@ -329,14 +329,29 @@ Budget: 4h
     description = "`tikz.openEditor`, `closeEditor`, `onEditEvent`, `editorName`, `extract`, `onRendersChanged`. `openEditor` opens Quiver for `tikzcd` and the visual editor for `tikz`. The dependency on PE is updated."
     acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `quiver`"
 
-### Unit 20: T140
+### Unit 20: T143
+
+Paths: desktop/backend.py, desktop/package.json, desktop/bun.lock, desktop/src/citation-worker.ts, desktop/src/bridge.ts, desktop/src-tauri/src/lib.rs, desktop/vite.config.ts, desktop/tests/**, justfile, desktop/src-tauri/tauri.conf.json
+
+Budget: 4h
+
+- [ ] T143 id = "T143"
+    order = 19
+    prerequisites = ["T123","T136","T139"]
+    requirements = ["FR-030","FR-032"]
+    evidence = {"pending":"The task is not started."}
+    goals = []
+    description = "Formatter in a web worker, actions `citation-source` and `store-citation-parse`, watch of the library files."
+    acceptance = "citations.py (new), citations.test.ts (new)"
+
+### Unit 21: T140
 
 Paths: desktop/src/editor.tsx, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/README.md, desktop/tests/**, justfile
 
 Budget: 4h
 
 - [ ] T140 id = "T140"
-    order = 19
+    order = 20
     prerequisites = ["T121","T139"]
     requirements = ["FR-006","FR-008"]
     evidence = {"pending":"The task is not started."}
@@ -344,14 +359,14 @@ Budget: 4h
     description = "The figure of the package shows every diagram of a field. The widget of T121, `QuiverPreview`, `ReadOnlyDiagram`, `diagramTargets`, **View larger** and the display of a `q.uiver.app` address go. **New diagram** stays."
     acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `quiver` with a small program as the visual editor, `study`, `study-draft`, `source-roundtrip`, `paired-cards`; native case: no editor process stays after exit"
 
-### Unit 21: T141
+### Unit 22: T141
 
 Paths: desktop/backend.py, desktop/package.json, desktop/bun.lock, desktop/vite.config.ts, desktop/src/tikz-pane.tsx, desktop/src/App.tsx, desktop/src/bridge.ts, desktop/src-tauri/src/lib.rs, desktop/tests/**, justfile
 
 Budget: 4h
 
 - [ ] T141 id = "T141"
-    order = 20
+    order = 21
     prerequisites = ["T132","T136","T140"]
     requirements = ["FR-053"]
     evidence = {"pending":"The task is not started."}
@@ -365,37 +380,22 @@ Deliverable: A citation, a cross reference, a footnote, a wikilink, a tag and a 
 
 Inspect: Follow steps 5, 6, 7 and 9 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md), then part 5.
 
-Acceptance: `just install`. Budget: 25 hours.
+Acceptance: `just install`. Budget: 21 hours.
 
-### Unit 22: T142
+### Unit 23: T142
 
 Paths: specs/003-shared-rendering/spec.md
 
 Budget: 1h
 
 - [ ] T142 id = "T142"
-    order = 21
+    order = 22
     prerequisites = []
     requirements = ["FR-002"]
     evidence = {"pending":"The task is not started."}
     goals = []
     description = "Zettlr milestone 1.5 is delivered: [milestone 1.5](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc."
     acceptance = "The commits of Zettlr milestone 1.5 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed."
-
-### Unit 23: T143
-
-Paths: desktop/backend.py, desktop/package.json, desktop/bun.lock, desktop/src/citation-worker.ts, desktop/src/bridge.ts, desktop/src-tauri/src/lib.rs, desktop/vite.config.ts, desktop/tests/**, justfile, desktop/src-tauri/tauri.conf.json
-
-Budget: 4h
-
-- [ ] T143 id = "T143"
-    order = 22
-    prerequisites = ["T123","T136"]
-    requirements = ["FR-030","FR-032"]
-    evidence = {"pending":"The task is not started."}
-    goals = []
-    description = "Formatter in a web worker, actions `citation-source` and `store-citation-parse`, watch of the library files."
-    acceptance = "citations.py (new), citations.test.ts (new)"
 
 ### Unit 24: T144
 

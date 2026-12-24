@@ -1,0 +1,12 @@
+1: starting server using command "bunx vite --host 127.0.0.1 --port 1421 --strictPort --bypass-lock"
+and when url "[ 'http-get://127.0.0.1:1421' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/study-copy.py restore"
+
+1:20:29 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.5  ready in 222 ms
+
+  ➜  Local:   http://127.0.0.1:1421/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261224T052030.441366Z-study-copy-restore
