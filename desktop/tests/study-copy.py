@@ -13,6 +13,7 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
+import time
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
@@ -88,8 +89,15 @@ def held_copy(page: Page, dialog: Locator) -> None:
             route.continue_()
 
     page.route("**/api/request", hold)
-    dialog.get_by_role("button", name="Save a copy", exact=True).click()
+    with page.expect_request(
+        lambda request: "/api/request" in request.url
+        and request.post_data_json["action"] == "study-copy"
+    ):
+        dialog.get_by_role("button", name="Save a copy", exact=True).click()
     expect(dialog.get_by_text("Saving the study store…", exact=True)).to_be_visible()
+    deadline = time.monotonic() + 10
+    while not held and time.monotonic() < deadline:
+        page.wait_for_timeout(50)
     assert len(held) == 1, held
     held[0].continue_()
     page.unroute("**/api/request", hold)
