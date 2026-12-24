@@ -1,0 +1,81 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.4.6  ready in 357 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Installed 16 packages in 6ms
+Test evidence: /home/user/math-flashcards/test-history/20261224T095825.426228Z-study-interface
+Traceback (most recent call last):
+  File "/home/user/math-flashcards/desktop/tests/study-interface.py", line 1600, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/user/math-flashcards/desktop/tests/study-interface.py", line 1581, in main
+    sidebar_status(window, Path(prepared), artifacts)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/math-flashcards/desktop/tests/study-interface.py", line 1168, in sidebar_status
+    expect(diagram_status(window)).to_have_text("Diagrams compiled")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-interface-27ed8436119bd54a/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15745, in to_have_text
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_have_text(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/study-interface-27ed8436119bd54a/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/root/.cache/uv/environments-v2/study-interface-27ed8436119bd54a/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 660, in to_have_text
+    await self._expect_impl(
+    ...<9 lines>...
+    )
+  File "/root/.cache/uv/environments-v2/study-interface-27ed8436119bd54a/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/study-interface-27ed8436119bd54a/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have text 'Diagrams compiled'
+Actual value: Diagrams that did not compile: Diagram.md 
+Call log:
+  - Expect "to_have_text" get_by_role("status", name="Diagrams") with timeout 5000ms
+  - waiting for get_by_role("status", name="Diagrams")
+    14 × locator resolved to <p role="status" data-size="xs" aria-label="Diagrams" class="mantine-focus-auto m_b6d8b162 mantine-Text-root">Diagrams that did not compile: Diagram.md</p>
+       - unexpected value "Diagrams that did not compile: Diagram.md"
+
+Aria snapshot:
+- status "Diagrams": "Diagrams that did not compile: Diagram.md"
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py
+    at makeError (/home/user/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/user/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-interface.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-interface.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 119 by signal 2

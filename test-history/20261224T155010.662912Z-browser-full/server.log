@@ -1,0 +1,165 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/workbench.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.4.6  ready in 380 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Traceback (most recent call last):
+  File "/home/user/lane1/desktop/tests/workbench.py", line 1235, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/lane1/desktop/tests/workbench.py", line 417, in main
+    expect(review).to_contain_text("Current review", timeout=30000)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/workbench-0e60b4c85008da91/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15178, in to_contain_text
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_contain_text(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/workbench-0e60b4c85008da91/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/root/.cache/uv/environments-v2/workbench-0e60b4c85008da91/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 306, in to_contain_text
+    await self._expect_impl(
+    ...<9 lines>...
+    )
+  File "/root/.cache/uv/environments-v2/workbench-0e60b4c85008da91/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/workbench-0e60b4c85008da91/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to contain text 'Current review'
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_contain_text" get_by_role("dialog", name="Changes not in the Anki packages", exact=True) with timeout 30000ms
+  - waiting for get_by_role("dialog", name="Changes not in the Anki packages", exact=True)
+
+Aria snapshot:
+- complementary:
+  - heading "Math Flashcards" [level=1]
+  - button "Workspace":
+    - img
+    - text: flashcards-test-mnlgulwb
+    - img
+  - button "Search Ctrl K":
+    - img
+    - text: Search Ctrl K
+  - tree:
+    - treeitem "Analysis Study counts for Analysis" [expanded]:
+      - img
+      - text: "Analysis New: 20 Learn: 0 Due: 0"
+      - group:
+        - treeitem "Precalculus Study counts for Analysis/Precalculus.md The Anki package is out of date":
+          - img
+          - text: "Precalculus New: 20 Learn: 0 Due: 0"
+  - paragraph: New · Learn · Due
+  - text: "New: 20 Learn: 0 Due: 0"
+  - status "Study": Study cards ready
+  - status "Diagrams": Diagrams compiled
+  - status: Workspace checks complete
+  - button "Show problems":
+    - img
+    - text: Problems
+  - button "Review and update Anki packages": Update Anki packages 1
+  - button "New deck":
+    - img
+    - text: New deck
+- heading "Precalculus" [level=2]
+- paragraph: Analysis · 31 cards
+- button "Add card":
+  - img
+- img
+- textbox "Find a card"
+- button "$\\sin(\\pi/6) = \\cdots$": s i n ⁡ ( 𝜋 / 6 ) = ⋯ s i n ⁡ ( 𝜋 / 6 ) = 1 2 . New
+- button "$\\sin(\\pi/4) = \\cdots$": s i n ⁡ ( 𝜋 / 4 ) = ⋯ s i n ⁡ ( 𝜋 / 4 ) = √ 2 2 . New
+- button "$\\sin(\\pi/3) = \\cdots$": s i n ⁡ ( 𝜋 / 3 ) = ⋯ s i n ⁡ ( 𝜋 / 3 ) = √ 3 2 . New
+- button "$\\cos(\\pi/6) = \\cdots$": c o s ⁡ ( 𝜋 / 6 ) = ⋯ c o s ⁡ ( 𝜋 / 6 ) = √ 3 2 . New
+- button "$\\cos(\\pi/4) = \\cdots$": c o s ⁡ ( 𝜋 / 4 ) = ⋯ c o s ⁡ ( 𝜋 / 4 ) = √ 2 2 . New
+- button "$\\cos(\\pi/3) = \\cdots$": c o s ⁡ ( 𝜋 / 3 ) = ⋯ c o s ⁡ ( 𝜋 / 3 ) = 1 2 . New
+- button "$\\tan(\\pi/6) = \\cdots$": t a n ⁡ ( 𝜋 / 6 ) = ⋯ t a n ⁡ ( 𝜋 / 6 ) = √ 3 3 . New
+- button "$\\tan(\\pi/4) = \\cdots$": t a n ⁡ ( 𝜋 / 4 ) = ⋯ t a n ⁡ ( 𝜋 / 4 ) = 1 . New
+- button "$\\tan(\\pi/3) = \\cdots$": t a n ⁡ ( 𝜋 / 3 ) = ⋯ t a n ⁡ ( 𝜋 / 3 ) = √ 3 . New
+- 'button "$e^{2\\pi i \\over 3} = \\cdots$ in rectangular coordinates"': 𝑒 2 ⁢ 𝜋 ⁢ 𝑖 3 = ⋯ in rectangular coordinates 𝑒 2 ⁢ 𝜋 ⁢ 𝑖 3 = 1 2 ⁢ ( − 1 + 𝑖 ⁢ √ 3 ) . New
+- 'button "$e^{2\\pi i \\over 6} = \\cdots$ in rectangular coordinates"': 𝑒 2 ⁢ 𝜋 ⁢ 𝑖 6 = ⋯ in rectangular coordinates 𝑒 2 ⁢ 𝜋 ⁢ 𝑖 6 = 1 2 ⁢ ( 1 + 𝑖 ⁢ √ 3 ) . New
+- button "Descartes' Rule of Signs":
+  - text: Descartes' Rule of Signs Let 𝑝 ⁡ ( 𝑥 ) be a real polynomial and let 𝑛 be the number of sign changes in its sequence of nonzero coefficients. The number 𝑟 + of positive real roots (counted with multiplicity) satisfies 𝑟 + ≤ 𝑛 . Moreover, 𝑟 + is
+  - emphasis: exactly
+  - text: 𝑛 − 2 ⁢ 𝑘 for some 𝑘 ∈ 𝐙 ≥ 0 ; in particular 𝑟 + ≡ 𝑛 ⁢ ⁢ m o d ⁡ 2 . Similarly, the number 𝑟 − of negative real roots is the same idea applied to 𝑝 ⁡ ( − 𝑥 ) . If 𝑝 ⁡ ( 0 ) ≠ 0 and 𝑛 + , 𝑛 − count sign changes of 𝑝 ⁡ ( 𝑥 ) , 𝑝 ⁡ ( − 𝑥 ) , then 𝑟 n o n r e a l ≥ d e g ⁡ 𝑝 − ( 𝑛 + + 𝑛 − ) , counting multiplicity. New
+- button "Factor $x^n - y^n$.": "Factor 𝑥 𝑛 − 𝑦 𝑛 . 𝑥 𝑛 − 𝑦 𝑛 = ( 𝑥 − 𝑦 ) ⁢ ( 𝑥 𝑛 − 1 + 𝑥 𝑛 − 2 ⁢ 𝑦 + ⋯ + 𝑥 ⁢ 𝑦 𝑛 − 2 + 𝑦 𝑛 − 1 ) = ( 𝑥 − 𝑦 ) ⁢ ∑ 𝑛 − 1 𝑘 = 0 𝑥 𝑛 − 1 − 𝑘 ⁢ 𝑦 𝑘 . How to prove: long division gives 𝑥 𝑛 − 𝑦 𝑛 = 𝑥 𝑛 − 1 ⁢ ( 𝑥 − 𝑦 ) + 𝑦 ⁢ ( 𝑥 𝑛 − 1 − 𝑦 𝑛 − 1 ) , so 𝑥 𝑛 − 𝑦 𝑛 𝑥 − 𝑦 = 𝑥 𝑛 − 1 + 𝑦 ⁡ ( 𝑥 𝑛 − 1 − 𝑦 𝑛 − 1 𝑥 − 𝑦 ) ; induct on 𝑛 . How to remember: 𝑡 𝑛 − 1 = ( 𝑡 − 1 ) ⁢ ( 𝑡 𝑛 − 1 + 𝑡 𝑛 − 2 + ⋯ + 𝑡 + 1 ) ; set 𝑡 = 𝑥 / 𝑦 and multiply by 𝑦 𝑛 . New"
+- button "Factor $x^n + y^n$ for $n$ odd.": "Factor 𝑥 𝑛 + 𝑦 𝑛 for 𝑛 odd. For 𝑛 odd, replace 𝑦 by − 𝑦 in the factorization of 𝑥 𝑛 − 𝑦 𝑛 : 𝑥 𝑛 + 𝑦 𝑛 = ( 𝑥 + 𝑦 ) ⁢ ( 𝑥 𝑛 − 1 − 𝑥 𝑛 − 2 ⁢ 𝑦 + ⋯ − 𝑥 ⁢ 𝑦 𝑛 − 2 + 𝑦 𝑛 − 1 ) = ( 𝑥 + 𝑦 ) ⁢ ∑ 𝑛 − 1 𝑘 = 0 ( − 𝑦 ) 𝑘 ⁢ 𝑥 𝑛 − 1 − 𝑘 . For 𝑛 even, 𝑥 + 𝑦 does not divide 𝑥 𝑛 + 𝑦 𝑛 , since ( − 𝑦 ) 𝑛 + 𝑦 𝑛 = 2 ⁢ 𝑦 𝑛 . New"
+- button "$\\arctan(0) = \\cdots$": a r c t a n ⁡ ( 0 ) = ⋯ a r c t a n ⁡ ( 0 ) = 0 New
+- 'button "$\\arctan\\qty{1\\over \\sqrt 3} = \\cdots$"': a r c t a n ⁡ ( 1 √ 3 ) = ⋯ a r c t a n ⁡ ( 1 √ 3 ) = a r c t a n ⁡ ( √ 3 3 ) = 𝜋 6 New
+- button "$\\arctan(1) = \\cdots$": a r c t a n ⁡ ( 1 ) = ⋯ a r c t a n ⁡ ( 1 ) = 𝜋 4 New
+- button "$\\arctan(\\sqrt 3) = \\cdots$": a r c t a n ⁡ ( √ 3 ) = ⋯ a r c t a n ⁡ ( √ 3 ) = 𝜋 3 New
+- button "$\\arctan(\\infty) = \\cdots$": a r c t a n ⁡ ( ∞ ) = ⋯ a r c t a n ⁡ ( ∞ ) = l i m 𝑥 → + ∞ ⁡ a r c t a n ⁡ 𝑥 = 𝜋 2 New
+- button "$\\arctan$ values:": "a r c t a n values: a r c t a n ⁡ 0 = 0 , a r c t a n ⁡ ( 1 / √ 3 ) = 𝜋 / 6 , a r c t a n ⁡ 1 = 𝜋 / 4 , a r c t a n ⁡ √ 3 = 𝜋 / 3 , and l i m 𝑥 → + ∞ ⁡ a r c t a n ⁡ 𝑥 = 𝜋 / 2 . New"
+- 'button "True or false: $\\log(a-b) = \\log(a) / \\log(b)$"': "True or false: l o g ⁡ ( 𝑎 − 𝑏 ) = l o g ⁡ ( 𝑎 ) / l o g ⁡ ( 𝑏 ) False: take 𝑏 = 1 , this would force dividing by zero. New"
+- 'button "True or false: $\\log(a+b) = \\log(a) + \\log(b)$"': "True or false: l o g ⁡ ( 𝑎 + 𝑏 ) = l o g ⁡ ( 𝑎 ) + l o g ⁡ ( 𝑏 ) False New"
+- 'button "True or false: $\\log(a+b) = \\log(a) \\log(b)$"': "True or false: l o g ⁡ ( 𝑎 + 𝑏 ) = l o g ⁡ ( 𝑎 ) ⁢ l o g ⁡ ( 𝑏 ) False: l o g 2 ⁡ ( 4 + 4 ) = l o g 2 ⁡ ( 8 ) = 3 ≠ 4 = 2 ⋅ 2 = l o g 2 ⁡ ( 4 ) ⋅ l o g 2 ⁡ ( 4 ) . New"
+- button "Write $\\log$ and $\\exp$ as group homomorphisms. What are the domains and codomains?": "Write l o g and e x p as group homomorphisms. What are the domains and codomains? l o g : ( 𝐑 > 0 , ⋅ ) → ( 𝐑 , + ) , e x p : ( 𝐑 , + ) → ( 𝐑 > 0 , ⋅ ) . These are inverse isomorphisms. Here ( 𝐑 , + ) = 𝐆 𝑎 ⁡ ( 𝐑 ) and 𝐑 > 0 is the identity component of 𝐆 𝑚 ⁡ ( 𝐑 ) = 𝐑 × , so e x p : 𝐆 𝑎 ⁡ ( 𝐑 ) → 𝐆 𝑚 ⁡ ( 𝐑 ) is injective with image 𝐑 > 0 . Over 𝐂 , e x p : 𝐆 𝑎 ⁡ ( 𝐂 ) → 𝐆 𝑚 ⁡ ( 𝐂 ) is surjective with kernel 2 ⁢ 𝜋 ⁢ 𝑖 ⁢ 𝐙 , so l o g is defined only modulo 2 ⁢ 𝜋 ⁢ 𝑖 ⁢ 𝐙 . New"
+- button "$\\sin(a+b) = \\cdots$": s i n ⁡ ( 𝑎 + 𝑏 ) = ⋯ s i n ⁡ ( 𝑎 ) ⁢ c o s ⁡ ( 𝑏 ) + c o s ⁡ ( 𝑎 ) ⁢ s i n ⁡ ( 𝑏 ) . New
+- button "$\\cos(a+b) = \\cdots$": c o s ⁡ ( 𝑎 + 𝑏 ) = ⋯ c o s ⁡ ( 𝑎 ) ⁢ c o s ⁡ ( 𝑏 ) − s i n ⁡ ( 𝑎 ) ⁢ s i n ⁡ ( 𝑏 ) . New
+- button "$\\tan(a+b) = \\cdots$": t a n ⁡ ( 𝑎 + 𝑏 ) = ⋯ t a n ⁡ ( 𝑎 ) + t a n ⁡ ( 𝑏 ) 1 − t a n ⁡ ( 𝑎 ) ⁢ t a n ⁡ ( 𝑏 ) . New
+- button "Double angle formulas converting $f(2t)$ into $\\tan$ for $f=\\sin,\\cos$.": Double angle formulas converting 𝑓 ⁡ ( 2 ⁢ 𝑡 ) into t a n for 𝑓 = s i n , c o s . s i n ⁡ ( 2 ⁢ 𝑡 ) = 2 ⁢ t a n ⁡ ( 𝑡 ) 1 + t a n 2 ⁡ ( 𝑡 ) c o s ⁡ ( 2 ⁢ 𝑡 ) = 1 − t a n 2 ⁡ ( 𝑡 ) 1 + t a n 2 ⁡ ( 𝑡 ) . New
+- button "$\\sin ^2 \\theta=\\cdots$": s i n 2 ⁡ 𝜃 = ⋯ s i n 2 ⁡ 𝜃 = 1 − c o s ⁡ ( 2 ⁢ 𝜃 ) 2 New
+- button "$\\cos ^2 \\theta=\\cdots$": c o s 2 ⁡ 𝜃 = ⋯ c o s 2 ⁡ 𝜃 = 1 + c o s ⁡ ( 2 ⁢ 𝜃 ) 2 New
+- button "Added question": Added question Second question paragraph with 𝑥2 in 𝑘⁡⟦𝑡⟧ Current review Added answer that runs well past the width of the editor that runs well past the width of the editor that runs well past the width of the editor that runs well past the width of the editor that runs well past the width of the editor that runs well past the width of the editor 1 2 New
+- paragraph: Drag cards to reorder them, or onto a deck to move them. Ctrl-click or Shift-click selects several.
+- main:
+  - button "31 changes not in the Anki package"
+  - button "Deck actions":
+    - img
+  - paragraph: Card 31 of 31
+  - button "Delete card":
+    - img
+    - text: Delete card
+  - heading "Front" [level=3]
+  - button "New diagram"
+  - textbox
+  - heading "Back" [level=3]
+  - button "New diagram"
+  - textbox:
+    - img "one half, math"
+  - text: Tags edited
+  - combobox "Tags"
+  - text: Sources
+  - paragraph: Pandoc citations with Zotero citation keys
+  - textbox "Sources":
+    - /placeholder: "[@AEGS25, §3.7; @Nik80]"
+Error: Command failed with exit code 1: uv run --upgrade tests/workbench.py
+    at makeError (/home/user/lane1/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/user/lane1/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  shortMessage: 'Command failed with exit code 1: uv run --upgrade tests/workbench.py',
+  command: 'uv run --upgrade tests/workbench.py',
+  escapedCommand: '"uv run --upgrade tests/workbench.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 134 by signal 2

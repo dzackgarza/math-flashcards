@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/home/user/lane1/desktop/backend.py", line 55, in <module>
+    app()
+    ~~~^^
+  File "/root/.cache/uv/environments-v2/backend-bc883a17eecbd0d0/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/root/.cache/uv/environments-v2/backend-bc883a17eecbd0d0/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/user/lane1/desktop/study/host.py", line 113, in main
+    result = answer(store, request)
+  File "/home/user/lane1/desktop/study/session.py", line 311, in answer
+    collection.sched.answer_card(answer)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/root/.cache/uv/environments-v2/backend-bc883a17eecbd0d0/lib/python3.14/site-packages/anki/scheduler/v3.py", line 97, in answer_card
+    op_bytes = self.col._backend.answer_card_raw(input.SerializeToString())
+  File "/root/.cache/uv/environments-v2/backend-bc883a17eecbd0d0/lib/python3.14/site-packages/anki/_backend_generated.py", line 836, in answer_card_raw
+    return self._run_command(13, 4, message)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/backend-bc883a17eecbd0d0/lib/python3.14/site-packages/anki/_backend.py", line 175, in _run_command
+    raise backend_exception_to_pylib(err)
+anki.errors.DBError: DbError { info: "SqliteFailure(Error { code: ConstraintViolation, extended_code: 1811 }, Some(\"refused by the test\"))", kind: Other }

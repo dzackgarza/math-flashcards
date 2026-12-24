@@ -1,0 +1,48 @@
+Traceback (most recent call last):
+  File "/home/user/lane1/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/user/lane1/desktop/tests/study-keys.py", line 384, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-keys.py", line 358, in main
+    keyboard_session(page, api, Path(second), artifacts)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-keys.py", line 188, in keyboard_session
+    undone_by(page, "Control+z")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-keys.py", line 69, in undone_by
+    with page.expect_response(
+         ~~~~~~~~~~~~~~~~~~~~^
+        lambda response: (
+        ^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        )
+        ^
+    ) as undone:
+    ^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 89, in __exit__
+    self._event.value
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 54, in value
+    raise exception
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/page.py", line 818, in result
+    result = await wait
+             ^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/waiter.py", line 201, in wait_for_promise
+    raise rewrite_error_message(
+        e, str(e) + format_log_recording(self._logs)
+    ) from None
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/waiter.py", line 184, in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-keys-36b9453151242966/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py", line 131, in race
+    return winner.result()
+           ~~~~~~~~~~~~~^^
+playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
