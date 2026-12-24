@@ -69,6 +69,8 @@ Budget: 2h
 
 Paths: desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/backend.py, desktop/src/bridge.ts, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/src/App.css, justfile, desktop/package.json, desktop/bun.lock
 
+Focused preparation: just desktop-dependencies
+
 Budget: 4h
 
 - [ ] T124 id = "T124"
@@ -136,6 +138,8 @@ Budget: 4h
 ### Unit 8: T128
 
 Paths: desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/src/reference-dialogs.tsx, desktop/package.json, desktop/bun.lock
+
+Focused preparation: just desktop-dependencies
 
 Budget: 4h
 
@@ -235,6 +239,8 @@ Budget: 2h
 
 Paths: desktop/src/study-screen.tsx, desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/src-tauri/capabilities/**, desktop/backend.py, desktop/src/bridge.ts, desktop/src-tauri/**, desktop/vite.config.ts, desktop/src/card-images.ts, desktop/src/image-source.ts, desktop/package.json, desktop/bun.lock
 
+Focused preparation: just desktop-dependencies
+
 Budget: 4h
 
 - [ ] T134 id = "T134"
@@ -318,6 +324,8 @@ Budget: 3h
 
 Paths: desktop/src/quiver.tsx, desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/package.json, desktop/bun.lock
 
+Focused preparation: just desktop-dependencies
+
 Budget: 4h
 
 - [ ] T139 id = "T139"
@@ -333,6 +341,8 @@ Budget: 4h
 
 Paths: desktop/backend.py, desktop/package.json, desktop/bun.lock, desktop/src/citation-worker.ts, desktop/src/bridge.ts, desktop/src-tauri/src/lib.rs, desktop/vite.config.ts, desktop/tests/**, justfile, desktop/src-tauri/tauri.conf.json
 
+Focused preparation: just desktop-dependencies
+
 Budget: 4h
 
 - [ ] T143 id = "T143"
@@ -342,7 +352,7 @@ Budget: 4h
     evidence = {"pending":"The task is not started."}
     goals = []
     description = "Formatter in a web worker, actions `citation-source` and `store-citation-parse`, watch of the library files."
-    acceptance = "citations.py (new), citations.test.ts (new)"
+    acceptance = "citations.py (new), citations.test.ts (new), a case of native-study.py: the worker gives a citation in the window of the built app"
 
 ### Unit 21: T140
 
@@ -430,6 +440,8 @@ Budget: 3h
 ### Unit 26: T146
 
 Paths: desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/src/App.tsx, desktop/src-tauri/tauri.conf.json, desktop/vite.config.ts, desktop/package.json, desktop/bun.lock
+
+Focused preparation: just desktop-dependencies
 
 Budget: 4h
 
@@ -559,6 +571,8 @@ Budget: 3h
 
 Paths: desktop/src/references.ts, desktop/src/reference-dialogs.tsx, desktop/src/organize.tsx, desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/src/checks.ts, desktop/src/App.tsx, justfile, desktop/package.json, desktop/bun.lock
 
+Focused preparation: just desktop-dependencies
+
 Budget: 4h
 
 - [ ] T154 id = "T154"
@@ -611,6 +625,8 @@ Budget: 1h
 ### Unit 37: T157
 
 Paths: desktop/src/menu.tsx, desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/package.json, desktop/bun.lock
+
+Focused preparation: just desktop-dependencies
 
 Budget: 4h
 

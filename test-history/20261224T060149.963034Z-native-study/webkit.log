@@ -1,0 +1,24 @@
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+
+** (desktop:1927105): WARNING **: 14:01:54.518: AT-SPI: Could not obtain desktop path or name
+
+
+** (desktop:1927105): WARNING **: 14:01:54.521: atk-bridge: GetRegisteredEvents returned message with unknown signature
+
+** (desktop:1927105): WARNING **: 14:01:54.521: atk-bridge: get_device_events_reply: unknown signature
+
+** (process:1927262): WARNING **: 14:01:54.736: Failed to get atspi registered event listeners: GDBus.Error:org.freedesktop.DBus.Error.NameHasNoOwner: Could not activate remote peer 'org.a11y.atspi.Registry': unit failed
+
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+
+** (desktop:1933675): WARNING **: 14:02:40.462: AT-SPI: Could not obtain desktop path or name
+
+
+** (desktop:1933675): WARNING **: 14:02:40.464: atk-bridge: GetRegisteredEvents returned message with unknown signature
+
+** (desktop:1933675): WARNING **: 14:02:40.464: atk-bridge: get_device_events_reply: unknown signature
+
+** (process:1933746): WARNING **: 14:02:40.743: Failed to get atspi registered event listeners: GDBus.Error:org.freedesktop.DBus.Error.NameHasNoOwner: Could not activate remote peer 'org.a11y.atspi.Registry': unit failed
+
