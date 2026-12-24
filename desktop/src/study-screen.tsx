@@ -680,7 +680,7 @@ function Presentation({
     const images = Array.from(area.current?.querySelectorAll("img") ?? []);
     void Promise.all(
       images.map((image) =>
-        image.complete
+        image.src && image.complete
           ? Promise.resolve()
           : new Promise<void>((resolve) => {
               image.addEventListener("load", () => resolve(), { once: true });
