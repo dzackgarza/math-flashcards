@@ -342,7 +342,9 @@ See [Anki's packaged deck documentation](https://docs.ankiweb.net/manual/importi
 | `just check-math` | The Problems list for every deck in the repository; fails when it is not empty |
 
 `just test-commit` runs the deck check, math check, boundary checks, TypeScript check,
-source check, and the TLC model check. It uses the runtime that `just desktop-dependencies`
+source check, the TLC model check, and the shared staged check of ai-review-ci. `just test-push`
+runs the shared push check, then the deck and math checks. `just test-ci` runs the shared CI
+checks. `just test-commit` uses the runtime that `just desktop-dependencies`
 prepared, and builds and fetches nothing. `just test-tier1` adds the offline checks and one
 browser scenario for each user story, `just test-acceptance` adds the frontend build, the other browser scenarios
 and the corpus check, and `just test-release` runs the native and installation checks. The browser checks
