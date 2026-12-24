@@ -9,20 +9,44 @@ import json
 import os
 import sqlite3
 import tempfile
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from hashlib import sha256
 from pathlib import Path
 
 import psutil
 from anki.collection import Collection
 from evidence import evidence
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Page, Request, expect, sync_playwright
 
 
 def card(identity: str, answer: str, tags: str = "") -> str:
     return (
         f'::: {{.front card-id="{identity}" tags="{tags}"}}\nRecall {identity}.\n:::\n\n'
         f'::: {{.back card-id="{identity}"}}\n{answer}\n:::\n\n'
+    )
+
+
+@contextmanager
+def applied(page: Page, workspace: Path) -> Iterator[None]:
+    def sends_saved_decks(request: Request) -> bool:
+        if not request.url.endswith("/api/request"):
+            return False
+        body = request.post_data_json
+        saved = {
+            path.name: sha256(path.read_bytes()).hexdigest()
+            for path in workspace.glob("*.md")
+        }
+        return (
+            body["action"] == "study-sync"
+            and set(body["paths"]) == set(saved)
+            and {deck["path"]: deck["source_hash"] for deck in body["decks"]} == saved
+        )
+
+    with page.expect_request(sends_saved_decks):
+        yield
+    expect(page.get_by_role("status", name="Study")).to_have_text(
+        "Study cards ready", timeout=10000
     )
 
 
@@ -140,8 +164,9 @@ def main(artifacts: Path) -> None:
                 collection.close()
             browser, page = open_window()
             try:
-                a.write_text(kept)
-                b.write_text(other + moving)
+                with applied(page, workspace):
+                    a.write_text(kept)
+                    b.write_text(other + moving)
                 study = start_study(page)
                 expect(
                     study.get_by_role(
@@ -168,7 +193,8 @@ def main(artifacts: Path) -> None:
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
                 ).click()
-                b.rename(c)
+                with applied(page, workspace):
+                    b.rename(c)
                 study = start_study(page)
                 expect(
                     study.get_by_role(
@@ -180,7 +206,8 @@ def main(artifacts: Path) -> None:
                     "button", name="Return to editor", exact=False
                 ).click()
                 changed = card("moving", "M revised", "revised")
-                c.write_text(changed + other)
+                with applied(page, workspace):
+                    c.write_text(changed + other)
                 study = start_study(page)
                 expect(
                     study.get_by_role(
@@ -191,7 +218,8 @@ def main(artifacts: Path) -> None:
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
                 ).click()
-                c.write_text(other)
+                with applied(page, workspace):
+                    c.write_text(other)
                 study = start_study(page)
                 expect(
                     study.get_by_role(
@@ -206,7 +234,8 @@ def main(artifacts: Path) -> None:
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
                 ).click()
-                a.write_text(kept + changed)
+                with applied(page, workspace):
+                    a.write_text(kept + changed)
                 study = start_study(page)
                 expect(
                     study.get_by_role(
@@ -255,8 +284,9 @@ def main(artifacts: Path) -> None:
                 expect(problems).to_contain_text("C.md")
                 page.screenshot(path=str(artifacts / "duplicate-card.png"))
                 page.keyboard.press("Escape")
-                c.write_text("This deck is temporarily incomplete.\n")
-                a.write_text(kept + changed + card("new", "New answer"))
+                with applied(page, workspace):
+                    c.write_text("This deck is temporarily incomplete.\n")
+                    a.write_text(kept + changed + card("new", "New answer"))
                 study = start_study(page)
                 expect(study).to_contain_text("Recall new.", timeout=10000)
                 a.write_text(
@@ -279,8 +309,9 @@ def main(artifacts: Path) -> None:
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
                 ).click()
-                a.write_text(other + changed + kept)
-                c.rename(workspace / "C.retired")
+                with applied(page, workspace):
+                    a.write_text(other + changed + kept)
+                    c.rename(workspace / "C.retired")
                 study = start_study(page)
                 expect(
                     study.get_by_role(
@@ -491,7 +522,8 @@ def main(artifacts: Path) -> None:
                 study.get_by_role(
                     "button", name="Return to editor", exact=False
                 ).click()
-                a.rename(workspace / "A.retired")
+                with applied(page, workspace):
+                    a.rename(workspace / "A.retired")
                 study = start_study(page)
                 expect(
                     study.get_by_role(
