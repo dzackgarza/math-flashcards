@@ -56,7 +56,7 @@ def sync(store: Store, workspace: Path, request: SyncRequest) -> SyncResult:
         restored=0,
         failed=[],
         duplicates=[],
-        pending=0,
+        pending=[],
         changed_cards=[],
     )
     collection = store.collection
@@ -73,7 +73,7 @@ def sync(store: Store, workspace: Path, request: SyncRequest) -> SyncResult:
         result.failed = [
             FailedDeck(path=deck.path, message=str(error)) for deck in request.decks
         ]
-        result.pending = len(request.paths)
+        result.pending = request.paths
         return result
 
     model = collection.models.by_name("Native card identity")
@@ -155,6 +155,7 @@ def sync(store: Store, workspace: Path, request: SyncRequest) -> SyncResult:
                 if card.id in seen or (first != deck.path):
                     duplicates.append(
                         Duplicate(
+                            path=deck.path,
                             card_id=card.id,
                             paths=sorted({*incoming[card.id], first}),
                         )
@@ -325,10 +326,11 @@ def sync(store: Store, workspace: Path, request: SyncRequest) -> SyncResult:
         collection.set_config(
             "native_decks", {path: state.model_dump() for path, state in states.items()}
         )
-    result.pending = sum(
-        path not in states or not current(states[path], request.assets)
+    result.pending = [
+        path
         for path in request.paths
-    )
+        if path not in states or not current(states[path], request.assets)
+    ]
     result.changed_cards = sorted(set(result.changed_cards))
     if result.changed_cards:
         store.grade_responses.clear()

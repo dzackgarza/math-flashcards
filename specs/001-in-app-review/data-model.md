@@ -252,8 +252,9 @@ DeckCounts    = { path: str, kind: "workspace" | "folder" | "deck",
 SyncResult    = { added: int, updated: int, moved: int, removed: int, restored: int,
                   changed_cards: CardId[],
                   failed: { path: DeckPath, message: str }[],
-                  duplicates: { card_id: CardId, paths: DeckPath[] }[],
-                  pending: int }                                    # decks not yet current, with each deck that could not be applied
+                  duplicates: { path: DeckPath, card_id: CardId,    # path is the deck that was not applied
+                                paths: DeckPath[] }[],
+                  pending: DeckPath[] }                             # decks not yet current, with each deck that could not be applied
 
 Settings      = { new_per_day: int, reviews_per_day: int, desired_retention: float }
 
