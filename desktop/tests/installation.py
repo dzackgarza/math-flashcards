@@ -54,6 +54,8 @@ def offline_container(
             f"{temporary}:{temporary}",
             "-e",
             f"HOME={home}",
+            "-e",
+            "SAGE_DOCKER_CONTAINER=1",
             *[
                 argument
                 for name, value in environment.items()
