@@ -368,6 +368,7 @@ export default function App() {
   const [statisticsRecord, setStatisticsRecord] = useState<string | null>(null);
   const studyCurrent = useRef(study);
   studyCurrent.current = study;
+  const studyEnding = useRef<Promise<Record<string, never>> | null>(null);
   const [attachment, setAttachment] = useState<Extract<
     StudyOpen,
     { state: "Unattached" }
@@ -1241,14 +1242,20 @@ export default function App() {
       });
   }
 
+  function endStudy(session: number) {
+    studyEnding.current ??= request(
+      { action: "study-end", workspace, session },
+      z.strictObject({}),
+    ).finally(() => {
+      studyEnding.current = null;
+    });
+    return studyEnding.current;
+  }
+
   async function closeStudy() {
     const active = studyCurrent.current;
     if (!active) return;
-    if (!active.ended)
-      await request(
-        { action: "study-end", workspace, session: active.session },
-        z.strictObject({}),
-      );
+    if (!active.ended) await endStudy(active.session);
     studyCurrent.current = null;
     setStudy(null);
     setStudyEditing(false);
@@ -1261,11 +1268,8 @@ export default function App() {
     const active = studyCurrent.current;
     if (!active) return;
     const ended = next.state === "Finished";
-    if (ended && !active.ended)
-      await request(
-        { action: "study-end", workspace, session: active.session },
-        z.strictObject({}),
-      );
+    if (ended && !active.ended) await endStudy(active.session);
+    if (studyCurrent.current !== active) return;
     const updated = { ...active, next, ended, undoReason };
     studyCurrent.current = updated;
     setStudy(updated);
