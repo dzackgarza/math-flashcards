@@ -1,0 +1,2 @@
+{"id": "b89d11a5-1942-4bd9-b3d5-c92ce5c47098", "operation": "cached-checks", "input_sha256": "6dc5b0058584e9b6d1d244b7e83a258eb04522cd528864ac0f9ed50aa0d7c6e3", "event": "started", "at": "2026-12-24T11:14:25.079946+00:00"}
+{"id": "b89d11a5-1942-4bd9-b3d5-c92ce5c47098", "operation": "cached-checks", "input_sha256": "6dc5b0058584e9b6d1d244b7e83a258eb04522cd528864ac0f9ed50aa0d7c6e3", "event": "completed", "at": "2026-12-24T11:14:25.100612+00:00", "outcome": "ok", "elapsed_seconds": 0.010625023000102374, "profile": "b89d11a5-1942-4bd9-b3d5-c92ce5c47098.pstats"}

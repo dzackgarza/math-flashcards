@@ -1,0 +1,43 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-copy.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+11:26:11 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.6  ready in 1109 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+11:26:13 AM [vite] (client) [optimizer] bundling dependencies...
+Test evidence: /home/user/lane4/test-history/20261224T112614.933393Z-study-copy
+Traceback (most recent call last):
+  File "/home/user/lane4/desktop/tests/study-copy.py", line 545, in <module>
+    (main if mode == "copy" else restore)(artifacts)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/user/lane4/desktop/tests/study-copy.py", line 451, in main
+    read_only_copy(page, dialog, root, Path(opened["store"]))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane4/desktop/tests/study-copy.py", line 207, in read_only_copy
+    failed.value.status == 422 and failed.value.json()["kind"] == "CopyFailed"
+AssertionError
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-copy.py
+    at makeError (/home/user/lane4/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/user/lane4/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-copy.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-copy.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-copy.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 133 by signal 2

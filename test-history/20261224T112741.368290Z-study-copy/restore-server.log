@@ -1,0 +1,14 @@
+1: starting server using command "bunx vite --host 127.0.0.1 --port 1421 --strictPort --bypass-lock"
+and when url "[ 'http-get://127.0.0.1:1421' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/study-copy.py restore"
+
+11:27:50 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.6  ready in 344 ms
+
+  ➜  Local:   http://127.0.0.1:1421/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+11:27:51 AM [vite] (client) [optimizer] bundling dependencies...
+Test evidence: /home/user/lane4/test-history/20261224T112751.247148Z-study-copy-restore
