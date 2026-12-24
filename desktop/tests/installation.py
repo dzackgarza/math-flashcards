@@ -25,10 +25,6 @@ REPOSITORY = Path(__file__).resolve().parents[2]
 def offline_container(
     environment: dict[str, str], cleanup: contextlib.ExitStack
 ) -> list[str]:
-    image = subprocess.check_output(
-        ["docker", "inspect", "--format", "{{.Image}}", "sage-research"],
-        text=True,
-    ).strip()
     home = os.environ["HOME"]
     temporary = tempfile.gettempdir()
     container = subprocess.check_output(
@@ -59,7 +55,7 @@ def offline_container(
                 for name, value in environment.items()
                 for argument in ("-e", f"{name}={value}")
             ],
-            image,
+            os.environ["OFFLINE_IMAGE"],
             "sleep",
             "infinity",
         ],

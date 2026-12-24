@@ -1,0 +1,150 @@
+dbus-daemon[24602]: [session uid=0 pid=24602] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.14.6 interpreter at: /root/.cache/uv/environments-v2/install-fbde77c538b00af1/bin/python3
+Creating virtual environment at: /tmp/flashcards-native-oxdf37sn/installation/math-flashcards/releases/release-36naormv/environment
+Activate with: source /tmp/flashcards-native-oxdf37sn/installation/math-flashcards/releases/release-36naormv/environment/bin/activate
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using script environment at: /tmp/flashcards-native-oxdf37sn/installation/math-flashcards/releases/release-36naormv/environment
+   Updating https://github.com/dzackgarza/ankdown-for-math (HEAD)
+    Updated https://github.com/dzackgarza/ankdown-for-math (952665762ee54fd8643e0afd608af7a82cb26680)
+Resolved 34 packages in 1.08s
+Prepared 34 packages in 11ms
+Installed 34 packages in 8ms
+Bytecode compiled 1180 files in 587ms
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@952665762ee54fd8643e0afd608af7a82cb26680)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+/tmp/flashcards-native-oxdf37sn/installation/applications/dev.math.flashcards.desktop
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+dbus-daemon[24602]: [session uid=0 pid=24602] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.2' (uid=0 pid=24801 comm="/tmp/flashcards-native-oxdf37sn/installation/math-")
+dbus-daemon[24602]: [session uid=0 pid=24602] Activating service name='org.freedesktop.portal.Documents' requested by ':1.3' (uid=0 pid=24808 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[24602]: [session uid=0 pid=24602] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.4' (uid=0 pid=24814 comm="/usr/libexec/xdg-document-portal")
+dbus-daemon[24602]: [session uid=0 pid=24602] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[24602]: [session uid=0 pid=24602] Successfully activated service 'org.freedesktop.portal.Documents'
+Ignoring invalid max threads value 4294967295 > max (100000).
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.689: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.689: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+dbus-daemon[24602]: [session uid=0 pid=24602] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.3' (uid=0 pid=24808 comm="/usr/libexec/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:24830): dbind-WARNING **: 14:46:06.704: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(xdg-desktop-portal-gtk:24830): xdg-desktop-portal-gtk-WARNING **: 14:46:06.708: error: Could not connect: No such file or directory
+
+dbus-daemon[24602]: [session uid=0 pid=24602] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.730: Failed to create RealtimeKit proxy: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.730: No skeleton to export
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.730: Choosing gtk.portal for org.freedesktop.impl.portal.FileChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.731: Choosing gtk.portal for org.freedesktop.impl.portal.AppChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.732: Choosing gtk.portal for org.freedesktop.impl.portal.Print as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.732: Choosing gtk.portal for org.freedesktop.impl.portal.Notification as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.733: Choosing gtk.portal for org.freedesktop.impl.portal.Inhibit as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.734: Choosing gtk.portal for org.freedesktop.impl.portal.Access as a last-resort fallback
+[W][04084.204593] pw.conf      | [          conf.c: 1031 try_load_conf()] can't load config client.conf: No such file or directory
+[E][04084.204611] pw.conf      | [          conf.c: 1060 pw_conf_load_conf_for_context()] can't load config client.conf: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.736: Failed connect to PipeWire: Couldn't create PipeWire context
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.736: Choosing gtk.portal for org.freedesktop.impl.portal.Account as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.736: Choosing gtk.portal for org.freedesktop.impl.portal.Email as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:24808): xdg-desktop-portal-WARNING **: 14:46:06.737: Choosing gtk.portal for org.freedesktop.impl.portal.DynamicLauncher as a last-resort fallback
+dbus-daemon[24602]: [session uid=0 pid=24602] Successfully activated service 'org.freedesktop.portal.Desktop'
+WM_CLASS(STRING) = "desktop", "Desktop"
+
+Native window: 4194307
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.14.6 interpreter at: /root/.cache/uv/environments-v2/install-fbde77c538b00af1/bin/python3
+Creating virtual environment at: /tmp/flashcards-native-oxdf37sn/installation/math-flashcards/releases/release-nj2w01ch/environment
+Activate with: source /tmp/flashcards-native-oxdf37sn/installation/math-flashcards/releases/release-nj2w01ch/environment/bin/activate
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using script environment at: /tmp/flashcards-native-oxdf37sn/installation/math-flashcards/releases/release-nj2w01ch/environment
+   Updating https://github.com/dzackgarza/ankdown-for-math (HEAD)
+    Updated https://github.com/dzackgarza/ankdown-for-math (952665762ee54fd8643e0afd608af7a82cb26680)
+Resolved 34 packages in 1.34s
+Prepared 34 packages in 10ms
+Installed 34 packages in 12ms
+Bytecode compiled 1180 files in 1.04s
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@952665762ee54fd8643e0afd608af7a82cb26680)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+/tmp/flashcards-native-oxdf37sn/installation/applications/dev.math.flashcards.desktop
+Native app opens the default workspace, saves workspace changes, and restores them after restart.
+d4d418c17b612b645c5ad675161e157933ffcf5e97481d0b712ac6be3ba627fd
