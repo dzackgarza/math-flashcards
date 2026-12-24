@@ -2734,6 +2734,7 @@ export default function App() {
         <Popover
           opened={workspaceMenu}
           onChange={setWorkspaceMenu}
+          trapFocus
           width={440}
           position="bottom-start"
           shadow="lg"
