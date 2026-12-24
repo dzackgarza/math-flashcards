@@ -697,8 +697,9 @@ def selection_leaves(window: Window) -> None:
 
 def grade_in_flight(window: Window) -> None:
     window.begin("Faces.md")
-    window.page.keyboard.press("Space")
     held = Held(window.page, "study-answer")
+    window.page.keyboard.press("Space")
+    expect(window.button("Good")).to_be_focused()
     window.page.keyboard.press("3")
     held.wait()
     for name in ("Undo", "Edit", "Study settings", "Return to editor"):
@@ -741,8 +742,6 @@ def grade_in_flight(window: Window) -> None:
 
 def action_failed(window: Window, artifacts: Path) -> None:
     window.begin("Faces.md")
-    window.page.keyboard.press("Space")
-    expect(window.button("Good")).to_be_focused()
 
     def refuse(route: Route) -> None:
         if route.request.post_data_json["action"] == "study-answer":
@@ -751,6 +750,8 @@ def action_failed(window: Window, artifacts: Path) -> None:
             route.continue_()
 
     window.page.route("**/api/request", refuse)
+    window.page.keyboard.press("Space")
+    expect(window.button("Good")).to_be_focused()
     window.page.keyboard.press("3")
     message = window.study.get_by_text("Study could not continue", exact=True)
     expect(message).to_be_visible()
