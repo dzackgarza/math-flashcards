@@ -19,6 +19,7 @@ from playwright.sync_api import (
     APIRequestContext,
     Locator,
     Page,
+    Route,
     expect,
     sync_playwright,
 )
@@ -71,6 +72,45 @@ def undone_by(page: Page, key: str) -> None:
     ) as undone:
         page.keyboard.press(key)
     assert undone.value.ok, undone.value.text()
+
+
+def left_while_ending(page: Page, record: str) -> None:
+    held: list[Route] = []
+
+    def hold(route: Route) -> None:
+        if route.request.post_data_json["action"] == "study-end" and not held:
+            held.append(route)
+        else:
+            route.continue_()
+
+    page.route("**/api/request", hold)
+    page.locator(".tree-row").filter(
+        has=page.get_by_label("Study counts for easy.md", exact=True)
+    ).click(button="right")
+    with page.expect_request(
+        lambda request: (
+            request.url.endswith("/api/request")
+            and request.post_data_json["action"] == "study-end"
+        )
+    ):
+        page.get_by_role("menuitem", name="Study", exact=True).click()
+    study = page.get_by_role("region", name="Study session")
+    expect(study).to_contain_text("You have finished this deck for now.")
+    page.keyboard.press("Escape")
+    with page.expect_response(
+        lambda response: response.request == held[0].request
+    ) as ended:
+        held[0].continue_()
+    assert ended.value.ok, ended.value.text()
+    page.unroute("**/api/request", hold)
+    expect(study).not_to_be_visible()
+    expect(
+        page.get_by_role("alert").filter(has_text="Action failed")
+    ).not_to_be_visible()
+    with closing(sqlite3.connect(record)) as connection:
+        assert connection.execute(
+            "select cause from session_end order by id desc limit 1"
+        ).fetchone() == ("finished",)
 
 
 def keyboard_session(
@@ -140,6 +180,7 @@ def keyboard_session(
         page.keyboard.press("Space")
         expect(easy).to_be_visible()
         answered_by(page, lambda key=key: page.keyboard.press(key), grade)
+    expect(show).to_be_focused()
     undone_by(page, "u")
     expect(show).to_be_focused()
     undone_by(page, "Control+z")
@@ -306,6 +347,7 @@ def main(artifacts: Path) -> None:
                         )
                     page.keyboard.press("Escape")
                     expect(study).not_to_be_visible()
+                left_while_ending(page, store["record"])
                 with closing(sqlite3.connect(store["record"])) as record:
                     responses = record.execute(
                         "select revlog_id,revlog_cid,revlog_usn,revlog_ease,revlog_ivl,revlog_last_ivl,revlog_factor,revlog_time_ms,revlog_type from response order by revlog_id"
