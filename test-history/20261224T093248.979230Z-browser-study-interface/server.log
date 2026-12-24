@@ -1,0 +1,42 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.4.6  ready in 641 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261224T093319.466194Z-study-interface
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1599, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1571, in main
+    grade_in_flight(window)
+    ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 703, in grade_in_flight
+    held.wait()
+    ~~~~~~~~~^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 454, in wait
+    assert self.routes, f"The window sent no {self.action}"
+           ^^^^^^^^^^^
+AssertionError: The window sent no study-answer
+Error: kill EPERM
+    at process.kill (node:internal/process/per_thread:277:13)
+    at killPid (/home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:82:17)
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:59:21
+    at Array.forEach (<anonymous>)
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:57:23
+    at Array.forEach (<anonymous>)
+    at killAll (/home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:56:27)
+    at /home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:47:13
+    at ChildProcess.onClose (/home/dzack/gitclones/math-flashcards/desktop/node_modules/tree-kill/index.js:103:17)
+    at ChildProcess.emit (node:events:508:20) {
+  errno: -1,
+  code: 'EPERM',
+  syscall: 'kill'
+}
+error: recipe `desktop-web` was terminated on line 119 by signal 2

@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1599, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1571, in main
+    grade_in_flight(window)
+    ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 703, in grade_in_flight
+    held.wait()
+    ~~~~~~~~~^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 454, in wait
+    assert self.routes, f"The window sent no {self.action}"
+           ^^^^^^^^^^^
+AssertionError: The window sent no study-answer
