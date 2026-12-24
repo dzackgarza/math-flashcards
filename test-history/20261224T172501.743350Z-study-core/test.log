@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/user/lane4/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/user/lane4/desktop/tests/study-core.py", line 356, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/user/lane4/desktop/tests/study-core.py", line 348, in main
+    blocked_decks(desktop, Path(directory) / "blocked", artifacts)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane4/desktop/tests/study-core.py", line 200, in blocked_decks
+    assert waiting["failed"] == [], waiting
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'added': 0, 'updated': 0, 'moved': 0, 'removed': 0, 'restored': 0, 'failed': [{'path': 'Changed.md', 'message': 'The saved source changed: Changed.md'}], 'duplicates': [], 'pending': ['Changed.md', 'Second.md'], 'changed_cards': []}
