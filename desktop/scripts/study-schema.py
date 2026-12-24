@@ -7,7 +7,6 @@ from pydantic.json_schema import GenerateJsonSchema
 
 from study import values
 
-
 requests = {"Request": values.Request, "Settings": values.Settings}
 results = {
     "StudyOpen": values.StudyOpen,

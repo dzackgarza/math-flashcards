@@ -90,8 +90,10 @@ def held_copy(page: Page, dialog: Locator) -> None:
 
     page.route("**/api/request", hold)
     with page.expect_request(
-        lambda request: "/api/request" in request.url
-        and request.post_data_json["action"] == "study-copy"
+        lambda request: (
+            "/api/request" in request.url
+            and request.post_data_json["action"] == "study-copy"
+        )
     ):
         dialog.get_by_role("button", name="Save a copy", exact=True).click()
     expect(dialog.get_by_text("Saving the study store…", exact=True)).to_be_visible()
