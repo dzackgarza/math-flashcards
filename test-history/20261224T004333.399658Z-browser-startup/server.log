@@ -1,0 +1,17 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/workbench.py --startup"
+
+cd desktop && bunx vite --host 127.0.0.1
+8:43:33 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.5  ready in 255 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+8:43:34 AM [vite] (client) [optimizer] bundling dependencies...
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+error: recipe `desktop-web` was terminated on line 112 by signal 2

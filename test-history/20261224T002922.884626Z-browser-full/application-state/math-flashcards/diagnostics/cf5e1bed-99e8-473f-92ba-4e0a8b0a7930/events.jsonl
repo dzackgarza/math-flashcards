@@ -1,0 +1,2 @@
+{"id": "afba9153-0604-4b14-a3b9-374954e8399a", "operation": "store-problems", "input_sha256": "4cc8cd79e1e919d6dd4ad64ecfa66f7892499348a1d4a638e67ca8e9a4629aac", "event": "started", "at": "2026-12-24T00:30:22.965881+00:00"}
+{"id": "afba9153-0604-4b14-a3b9-374954e8399a", "operation": "store-problems", "input_sha256": "4cc8cd79e1e919d6dd4ad64ecfa66f7892499348a1d4a638e67ca8e9a4629aac", "event": "completed", "at": "2026-12-24T00:30:23.006955+00:00", "outcome": "ok", "elapsed_seconds": 0.03768548900188762, "profile": "afba9153-0604-4b14-a3b9-374954e8399a.pstats"}
