@@ -151,12 +151,12 @@ export function SideEditor({
           {label}
         </Text>
         <Group gap="xs">
-          {editable && diagramCount > 0 && (
+          {editable && view && diagramCount > 0 && (
             <Button
               variant="subtle"
               size="compact-xs"
               onClick={() => {
-                view!.dispatch({
+                view.dispatch({
                   effects: presentation.reconfigure(
                     sourceMode ? diagramView : [],
                   ),
@@ -200,15 +200,12 @@ export function SideEditor({
               <Text size="xs" c="dimmed">
                 Commutative diagram {host.number}
               </Text>
-              {onEditDiagram && (
+              {onEditDiagram && view && (
                 <Button
                   variant="light"
                   size="compact-xs"
                   disabled={!editable}
-                  onClick={() => {
-                    const target = view && diagramAt(view, host.dom);
-                    if (target) onEditDiagram(target);
-                  }}
+                  onClick={() => onEditDiagram(diagramAt(view, host.dom))}
                 >
                   Edit in Quiver
                 </Button>

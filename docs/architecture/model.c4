@@ -153,7 +153,7 @@ model {
       link https://github.com/dzackgarza/math-flashcards/blob/18bd4bf27d4b714117ef1e7d930f8c3f6070cf9a/desktop/vite.config.ts "desktop/vite.config.ts"
       contract = library "Request and result schemas" {
         #owned
-        description "Zod defines frontend paths, source/asset digests, workspace generations, package/problemlist/search states and Study messages. Pydantic validates backend and Study requests and results. A unified request helper selects Tauri or same-origin dev HTTP."
+        description "Zod defines frontend paths, source/asset digests, workspace generations and package/problemlist/search states. The Pydantic models of the Study host are the one source of the Study messages: the schema, the TypeScript types and the browser validators are generated from them. Pydantic validates backend and Study requests and results. A unified request helper selects Tauri or same-origin dev HTTP."
         technology "React/Tauri/tooling"
         metadata {
           sourcePaths ["desktop/src/bridge.ts", "desktop/backend.py", "desktop/study/values.py"]

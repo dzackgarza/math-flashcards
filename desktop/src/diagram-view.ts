@@ -130,9 +130,11 @@ export const diagramView = [
 
 export function diagramAt(view: EditorView, dom: HTMLElement) {
   const from = view.posAtDOM(dom);
-  return view.state
+  const target = view.state
     .field(diagrams)
     .targets.find((target) => target.from === from);
+  if (!target) throw new Error(`No diagram starts at position ${from}.`);
+  return target;
 }
 
 export function replacement(current: string, next: string) {

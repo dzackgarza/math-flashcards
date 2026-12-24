@@ -19,6 +19,7 @@
     "@codemirror/language": "latest",
     "@codemirror/legacy-modes": "latest",
     "@codemirror/state": "latest",
+    "@codemirror/view": "latest",
     "@dzack/pandoc-editor": "file:../../Zettlr-pandoc-mathjax/packages/pandoc-editor",
     "@fontsource-variable/inter": "latest",
     "@lezer/common": "latest",
@@ -46,6 +47,7 @@
     "zod": "latest"
   },
   "devDependencies": {
+    "@codemirror/commands": "latest",
     "@tauri-apps/cli": "latest",
     "@types/node": "latest",
     "@types/react": "latest",

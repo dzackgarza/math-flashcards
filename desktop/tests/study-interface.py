@@ -4,6 +4,7 @@
 # ///
 """Assert the Interface section of spec.md against the Study screen in the real window."""
 
+import base64
 import hashlib
 import os
 import re
@@ -22,6 +23,7 @@ from evidence import evidence
 from image_server import WIDTH, image_server
 from playwright.sync_api import (
     APIRequestContext,
+    APIResponse,
     Browser,
     FloatRect,
     Locator,
@@ -461,6 +463,34 @@ class Held:
         self.page.unroute("**/api/request", self.handle)
 
 
+class UnreadSyncs:
+    def __init__(self, page: Page, workspace: Path) -> None:
+        self.page = page
+        self.workspace = str(workspace)
+        self.held: list[tuple[Route, APIResponse]] = []
+        page.route("**/api/request", self.handle)
+
+    def handle(self, route: Route) -> None:
+        sent = route.request.post_data_json
+        if sent["action"] == "study-sync" and sent["workspace"] == self.workspace:
+            self.held.append((route, route.fetch()))
+        else:
+            route.continue_()
+
+    def wait(self, count: int) -> None:
+        deadline = time.monotonic() + 10
+        while len(self.held) < count and time.monotonic() < deadline:
+            self.page.wait_for_timeout(50)
+        assert len(self.held) == count, len(self.held)
+
+    def deliver(self) -> None:
+        route, response = self.held.pop(0)
+        route.fulfill(response=response)
+
+    def end(self) -> None:
+        self.page.unroute("**/api/request", self.handle)
+
+
 def ended(window: Window, session: int) -> list[tuple[str]]:
     with closing(sqlite3.connect(window.record)) as record:
         return record.execute(
@@ -544,6 +574,104 @@ def loading_diagram(window: Window, artifacts: Path) -> None:
     expect(window.study.get_by_text("Loading diagram…", exact=True)).to_have_count(0)
     window.button("Return to editor").click()
     expect(window.study).not_to_be_visible()
+
+
+def diagram_states(window: Window, artifacts: Path) -> None:
+    damaged = base64.b64encode(b"not a diagram").decode()
+    (window.workspace / "States.md").write_text(
+        card_markdown(
+            "states",
+            f"Two maps.\n\n{DIAGRAM}\n\n<https://q.uiver.app/?q={damaged}>",
+            "The map f.",
+        )
+    )
+    expect(tree_row(window, "States.md")).to_be_visible(timeout=10000)
+    expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
+    run_command(window, "Compile diagrams")
+    expect(diagram_status(window)).to_have_text("Diagrams compiled", timeout=60000)
+
+    def shown(region: Locator) -> None:
+        picture = region.get_by_role("img", name="Rendered commutative diagram")
+        expect(picture).to_have_count(1)
+        expect(picture).to_be_visible()
+        expect(region.get_by_role("alert")).to_have_text(re.compile("Error"))
+        larger = region.get_by_role("button", name="View larger", exact=True)
+        larger.click()
+        dialog = window.page.get_by_role("dialog", name="Commutative diagram")
+        expect(
+            dialog.get_by_role("img", name="Rendered commutative diagram")
+        ).to_be_visible()
+        window.page.keyboard.press("Escape")
+        expect(dialog).to_have_count(0)
+        expect(larger).to_be_focused()
+        expect(region.get_by_text("Two maps.", exact=True)).to_be_visible()
+
+    window.begin("States.md")
+    shown(window.study)
+    window.screenshot(artifacts, "diagram-states-study")
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+    window.page.locator(".tree-label").get_by_text("States", exact=True).click()
+    window.page.locator(".card-row-label").first.click()
+    shown(window.page.locator(".side-editor.front"))
+    window.screenshot(artifacts, "diagram-states-editor")
+
+
+def image_forms(window: Window, artifacts: Path) -> None:
+    forms = {
+        "inline": "![inline](form-1.png)",
+        "angle": "![angle](<form 2.png>)",
+        "full": "![full][Full  Label]",
+        "Collapsed": "![Collapsed][]",
+        "Shorthand": "![Shorthand]",
+        "A * B": "![A \\* B]",
+        "C & D": "![C &amp; D]",
+    }
+    files = ["form-1.png", "form 2.png", *(f"form-{n}.png" for n in range(3, 8))]
+    widths = range(11, 11 + len(files))
+    for name, width in zip(files, widths, strict=True):
+        (window.workspace / name).write_bytes(png(width, 5))
+    definitions = (
+        "[full label]: form-3.png\n[collapsed]: form-4.png\n"
+        "[shorthand]: form-5.png\n[A \\* B]: form-6.png\n[C &amp; D]: form-7.png"
+    )
+    deck = window.workspace / "Forms.md"
+    deck.write_text(
+        card_markdown(
+            "forms",
+            "\n\n".join(forms.values()),
+            f"Forms answer.\n\n{definitions}",
+        )
+    )
+    expect(tree_row(window, "Forms.md")).to_be_visible(timeout=10000)
+    expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
+
+    def shown(region: Locator) -> None:
+        for name, width in zip(forms, widths, strict=True):
+            picture = region.get_by_role("img", name=name, exact=True)
+            expect(picture).to_have_js_property("naturalWidth", width)
+
+    window.begin("Forms.md")
+    shown(window.study)
+    window.screenshot(artifacts, "image-forms-study")
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+    window.page.locator(".tree-label").get_by_text("Forms", exact=True).click()
+    window.page.locator(".card-row-label").first.click()
+    shown(window.page.locator(".side-editor.front"))
+    window.screenshot(artifacts, "image-forms-editor")
+    authored = deck.read_text()
+    deck.write_text(
+        authored.replace(forms["inline"], f"{forms['inline']}\n\n![Absent][nowhere]")
+    )
+    expect(
+        window.page.get_by_role("alert", name="Image preview unavailable")
+    ).to_contain_text("Error: Unresolved image reference: NOWHERE", timeout=30000)
+    expect(study_alert(window)).to_contain_text(
+        "Forms.md: Error: Unresolved image reference: NOWHERE", timeout=30000
+    )
+    deck.write_text(authored)
+    expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
 
 
 def opening(window: Window, artifacts: Path) -> None:
@@ -1256,6 +1384,50 @@ def sidebar_status(window: Window, prepared: Path, artifacts: Path) -> None:
     expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
     expect(tree_counts(window, "P10.md")).to_have_text("New: 1 Learn: 0 Due: 0")
 
+    unread = UnreadSyncs(window.page, prepared)
+    (prepared / "P01.md").write_text(
+        card_markdown("p1", "Recall p1.", "Answer p1.")
+        + card_markdown("p1b", "Recall p1b.", "Answer p1b.")
+    )
+    unread.wait(1)
+    (prepared / "P02.md").write_text(
+        card_markdown("p2", "Recall p2.", "Answer p2, revised.")
+    )
+    unread.wait(2)
+    expect(tree_counts(window, "P01.md")).to_have_text("New: 1 Learn: 0 Due: 0")
+    unread.deliver()
+    expect(tree_counts(window, "P01.md")).to_have_text("New: 2 Learn: 0 Due: 0")
+    window.page.wait_for_timeout(1000)
+    assert len(unread.held) == 1, len(unread.held)
+    unread.deliver()
+    unread.wait(1)
+    unread.deliver()
+    expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
+    (prepared / "P03.md").write_text(
+        card_markdown("p3", "Recall p3.", "Answer p3, revised.")
+    )
+    unread.wait(1)
+    window.page.get_by_role("button", name="Workspace", exact=True).click()
+    window.page.get_by_label("Workspace folder").fill(str(workspace))
+    window.page.get_by_role("button", name="Open workspace", exact=True).click()
+    expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
+    window.begin("Faces.md")
+    session = window.session()
+    card = window.latest()["card_id"]
+    unread.deliver()
+    window.page.wait_for_timeout(1000)
+    assert unread.held == [], len(unread.held)
+    unread.end()
+    expect(study_status(window)).to_have_text("Study cards ready")
+    expect(window.button("Show Answer")).to_be_focused()
+    assert (window.session(), window.latest()["card_id"]) == (session, card)
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+    window.page.get_by_role("button", name="Workspace", exact=True).click()
+    window.page.get_by_label("Workspace folder").fill(str(prepared))
+    window.page.get_by_role("button", name="Open workspace", exact=True).click()
+    expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
+
     (prepared / "P11.md").write_text(
         card_markdown("p1", "Recall p1 again.", "Answer p1.")
     )
@@ -1642,6 +1814,8 @@ def main(artifacts: Path) -> None:
                 bottom_bar_and_keys(window, artifacts)
                 top_bar_and_card_area(window, artifacts)
                 loading_diagram(window, artifacts)
+                diagram_states(window, artifacts)
+                image_forms(window, artifacts)
                 opening(window, artifacts)
                 editing_from_study(window, artifacts)
                 selection_leaves(window)
