@@ -1,0 +1,62 @@
+[2026-12-24][15:35:36][desktop_lib][INFO] event=app-start release=0.1.0 pid=2841 os=linux arch=x86_64
+[2026-12-24][15:35:37][desktop_lib][INFO] event=request-started action=assets input_bytes=19
+[2026-12-24][15:35:38][desktop_lib][INFO] event=backend-started action=assets
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-started action=cached-manifest input_bytes=105
+[2026-12-24][15:35:38][desktop_lib][INFO] event=backend-started action=cached-manifest
+[2026-12-24][15:35:38][desktop_lib][INFO] event=backend-exited action=assets status=exit status: 0
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-completed action=assets outcome=ok elapsed_ms=283.528522
+[2026-12-24][15:35:38][desktop_lib][INFO] event=backend-exited action=cached-manifest status=exit status: 0
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-completed action=cached-manifest outcome=ok elapsed_ms=376.473223
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-started action=manifest input_bytes=98
+[2026-12-24][15:35:38][desktop_lib][INFO] event=backend-started action=manifest
+[2026-12-24][15:35:38][desktop_lib][INFO] event=backend-exited action=manifest status=exit status: 0
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-completed action=manifest outcome=ok elapsed_ms=318.20286
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-started action=compile-diagrams input_bytes=102
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-started action=cache-manifest input_bytes=104
+[2026-12-24][15:35:38][desktop_lib][INFO] event=backend-started action=compile-diagrams
+[2026-12-24][15:35:38][desktop_lib][INFO] event=backend-started action=cache-manifest
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-started action=sources input_bytes=157
+[2026-12-24][15:35:38][desktop_lib][INFO] event=backend-started action=sources
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-started action=study-open input_bytes=85
+[2026-12-24][15:35:38][desktop_lib][INFO] event=request-started action=study-open input_bytes=85
+[2026-12-24][15:35:38][desktop_lib][INFO] event=study-host-started pid=2947 elapsed_ms=4.188193
+[2026-12-24][15:35:39][desktop_lib][INFO] event=backend-exited action=cache-manifest status=exit status: 0
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=cache-manifest outcome=ok elapsed_ms=412.56233100000003
+[2026-12-24][15:35:39][desktop_lib][INFO] event=backend-exited action=sources status=exit status: 0
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=sources outcome=ok elapsed_ms=412.457576
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-started action=cached-checks input_bytes=239
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-started action=study-open input_bytes=85
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-started action=search input_bytes=497
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-started action=problems input_bytes=575
+[2026-12-24][15:35:39][desktop_lib][INFO] event=backend-started action=cached-checks
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=487.539549
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=491.090481
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=90.933634
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-started action=study-sync input_bytes=3144
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=study-sync outcome=ok elapsed_ms=12.492224
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=1.6133359999999999
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-started action=study-open input_bytes=88
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=2.488063
+[2026-12-24][15:35:39][desktop_lib][INFO] event=backend-exited action=cached-checks status=exit status: 0
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=cached-checks outcome=ok elapsed_ms=321.53693300000003
+[2026-12-24][15:35:39][desktop_lib][INFO] event=backend-started action=search
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-started action=checks input_bytes=232
+[2026-12-24][15:35:39][desktop_lib][INFO] event=backend-exited action=search status=exit status: 0
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-completed action=search outcome=ok elapsed_ms=615.041033
+[2026-12-24][15:35:39][desktop_lib][INFO] event=backend-started action=problems
+[2026-12-24][15:35:39][desktop_lib][INFO] event=request-started action=store-search input_bytes=2973
+[2026-12-24][15:35:40][desktop_lib][INFO] event=backend-exited action=problems status=exit status: 0
+[2026-12-24][15:35:40][desktop_lib][INFO] event=request-completed action=problems outcome=ok elapsed_ms=891.892074
+[2026-12-24][15:35:40][desktop_lib][INFO] event=backend-started action=checks
+[2026-12-24][15:35:40][desktop_lib][INFO] event=backend-exited action=checks status=exit status: 0
+[2026-12-24][15:35:40][desktop_lib][INFO] event=request-completed action=checks outcome=ok elapsed_ms=945.5583330000001
+[2026-12-24][15:35:40][desktop_lib][INFO] event=backend-started action=store-search
+[2026-12-24][15:35:40][desktop_lib][INFO] event=request-started action=store-problems input_bytes=623
+[2026-12-24][15:35:40][desktop_lib][INFO] event=backend-exited action=store-search status=exit status: 0
+[2026-12-24][15:35:40][desktop_lib][INFO] event=request-completed action=store-search outcome=ok elapsed_ms=875.8674050000001
+[2026-12-24][15:35:40][desktop_lib][INFO] event=backend-started action=store-problems
+[2026-12-24][15:35:41][desktop_lib][INFO] event=backend-exited action=store-problems status=exit status: 0
+[2026-12-24][15:35:41][desktop_lib][INFO] event=request-completed action=store-problems outcome=ok elapsed_ms=552.510777
+[2026-12-24][15:35:51][desktop_lib][INFO] event=backend-exited action=compile-diagrams status=exit status: 0
+[2026-12-24][15:35:51][desktop_lib][INFO] event=request-completed action=compile-diagrams outcome=ok elapsed_ms=12424.688358
