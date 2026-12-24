@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/user/lane1/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/tmp/just-STMbEA/desktop-test", line 184, in <module>
+    subprocess.run(
+    ~~~~~~~~~~~~~~^
+        ["bunx", "start-server-and-test", "just -f ../justfile desktop-web", "http-get://127.0.0.1:1420", scenarios["study-interface"]],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        cwd="desktop", check=True, env=environment,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        stdout=log, stderr=subprocess.STDOUT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['bunx', 'start-server-and-test', 'just -f ../justfile desktop-web', 'http-get://127.0.0.1:1420', 'xvfb-run -a uv run --upgrade tests/study-interface.py']' returned non-zero exit status 1.

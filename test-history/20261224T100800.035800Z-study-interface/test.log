@@ -1,0 +1,51 @@
+Traceback (most recent call last):
+  File "/home/user/lane1/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/user/lane1/desktop/tests/study-interface.py", line 1600, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-interface.py", line 1581, in main
+    sidebar_status(window, Path(prepared), artifacts)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-interface.py", line 1168, in sidebar_status
+    expect(diagram_status(window)).to_have_text("Diagrams compiled")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/study-interface-32b41e36d31ddb69/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15745, in to_have_text
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_have_text(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/study-interface-32b41e36d31ddb69/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/root/.cache/uv/environments-v2/study-interface-32b41e36d31ddb69/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 660, in to_have_text
+    await self._expect_impl(
+    ...<9 lines>...
+    )
+  File "/root/.cache/uv/environments-v2/study-interface-32b41e36d31ddb69/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/study-interface-32b41e36d31ddb69/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have text 'Diagrams compiled'
+Actual value: Diagrams that did not compile: Diagram.md 
+Call log:
+  - Expect "to_have_text" get_by_role("status", name="Diagrams") with timeout 5000ms
+  - waiting for get_by_role("status", name="Diagrams")
+    14 × locator resolved to <p role="status" data-size="xs" aria-label="Diagrams" class="mantine-focus-auto m_b6d8b162 mantine-Text-root">Diagrams that did not compile: Diagram.md</p>
+       - unexpected value "Diagrams that did not compile: Diagram.md"
+
+Aria snapshot:
+- status "Diagrams": "Diagrams that did not compile: Diagram.md"

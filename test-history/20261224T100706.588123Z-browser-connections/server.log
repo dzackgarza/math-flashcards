@@ -1,0 +1,81 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "uv run --upgrade tests/connections.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+10:07:07 AM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  VITE v8.4.6  ready in 428 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Installed 2 packages in 15ms
+10:07:08 AM [vite] (client) [optimizer] bundling dependencies...
+Test evidence: /home/user/lane3/test-history/20261224T100708.547392Z-connections
+Traceback (most recent call last):
+  File "/home/user/lane3/desktop/tests/connections.py", line 67, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/user/lane3/desktop/tests/connections.py", line 47, in main
+    page.evaluate(
+    ~~~~~~~~~~~~~^
+        SEND,
+        ^^^^^
+    ...<5 lines>...
+        },
+        ^^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/connections-81dce291e3c35cf2/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.evaluate(expression=expression, arg=mapping.to_impl(arg))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/connections-81dce291e3c35cf2/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/root/.cache/uv/environments-v2/connections-81dce291e3c35cf2/lib/python3.14/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/connections-81dce291e3c35cf2/lib/python3.14/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/connections-81dce291e3c35cf2/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/connections-81dce291e3c35cf2/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/root/.cache/uv/environments-v2/connections-81dce291e3c35cf2/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/connections-81dce291e3c35cf2/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: Error: The active renderer descriptor is unavailable. Run just desktop-install.
+
+    at http://127.0.0.1:1420/src/bridge.ts:614:10
+Error: Command failed with exit code 1: uv run --upgrade tests/connections.py
+    at makeError (/home/user/lane3/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/user/lane3/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  shortMessage: 'Command failed with exit code 1: uv run --upgrade tests/connections.py',
+  command: 'uv run --upgrade tests/connections.py',
+  escapedCommand: '"uv run --upgrade tests/connections.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}
+error: recipe `desktop-web` was terminated on line 119 by signal 2

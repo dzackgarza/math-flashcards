@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/user/lane1/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/user/lane1/desktop/tests/study-interface.py", line 1677, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-interface.py", line 1659, in main
+    answer_images_arrive_late(window, artifacts)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-interface.py", line 1437, in answer_images_arrive_late
+    answer_at_top(window)
+    ~~~~~~~~~~~~~^^^^^^^^
+  File "/home/user/lane1/desktop/tests/study-interface.py", line 1453, in answer_at_top
+    assert placed["area"] is not None and abs(placed["rule"] - placed["area"]) <= 2, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'rule': 246.765625, 'area': 76}

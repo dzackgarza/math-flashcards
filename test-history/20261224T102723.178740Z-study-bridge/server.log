@@ -1,0 +1,8 @@
+10:27:24 AM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  VITE v8.4.6  ready in 536 ms
+
+  ➜  Local:   http://127.0.0.1:1422/
+[vite-plugin-static-copy] Collected 386 items.
+10:27:25 AM [vite] (client) [optimizer] bundling dependencies...
+Study host input failed: write EPIPE

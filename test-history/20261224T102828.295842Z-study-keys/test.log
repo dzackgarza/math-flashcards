@@ -1,0 +1,46 @@
+Traceback (most recent call last):
+  File "/home/user/lane2/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/user/lane2/desktop/tests/study-keys.py", line 382, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/user/lane2/desktop/tests/study-keys.py", line 356, in main
+    keyboard_session(page, api, Path(second), artifacts)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane2/desktop/tests/study-keys.py", line 159, in keyboard_session
+    ).to_have_count(1)
+      ~~~~~~~~~~~~~^^^
+  File "/root/.cache/uv/environments-v2/study-keys-99b5de72192f3522/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15433, in to_have_count
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_have_count(count=count, timeout=to_milliseconds(timeout))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/study-keys-99b5de72192f3522/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/root/.cache/uv/environments-v2/study-keys-99b5de72192f3522/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 474, in to_have_count
+    await self._expect_impl(
+    ...<5 lines>...
+    )
+  File "/root/.cache/uv/environments-v2/study-keys-99b5de72192f3522/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.cache/uv/environments-v2/study-keys-99b5de72192f3522/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have count '1'
+Actual value: 0 
+Call log:
+  - Expect "to_have_count" locator("[data-action]").filter(has_text=re.compile(r"^Statistics$")) with timeout 5000ms
+  - waiting for locator("[data-action]").filter(has_text=re.compile(r"^Statistics$"))
+    14 × locator resolved to 0 elements
+       - unexpected value "0"
+

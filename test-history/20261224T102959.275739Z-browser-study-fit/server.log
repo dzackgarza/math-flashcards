@@ -1,0 +1,17 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-fit.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+10:30:00 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.6  ready in 434 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Installed 16 packages in 48ms
+10:30:01 AM [vite] (client) [optimizer] bundling dependencies...
+Test evidence: /home/user/lane3/test-history/20261224T103002.205774Z-study-fit
+error: recipe `desktop-web` was terminated on line 133 by signal 2
