@@ -149,6 +149,10 @@ export function useProblems(
           }
           publish((version) => version + 1);
         }
+        const computed: {
+          deck: (typeof pending)[number];
+          problems: Problem[];
+        }[] = [];
         for (const deck of pending) {
           if (current(deck) || unavailable.has(deck.path)) continue;
           const problems: Problem[] = [];
@@ -160,41 +164,55 @@ export function useProblems(
             if (batch.done) break;
             problems.push(...batch.value);
           }
-          if (cacheHealthy) {
-            const response = await request(
-              {
-                ...input,
-                action: "store-problems",
-                entries: [
-                  { path: deck.path, revision: deck.revision, problems },
-                ],
-              },
-              problemStoredSchema,
+          computed.push({ deck, problems });
+        }
+        if (!computed.length) continue;
+        const published = new Set(computed.map(({ deck }) => deck.path));
+        if (cacheHealthy) {
+          const response = await request(
+            {
+              ...input,
+              action: "store-problems",
+              entries: computed.map(
+                ({ deck: { path, revision }, problems }) => ({
+                  path,
+                  revision,
+                  problems,
+                }),
+              ),
+            },
+            problemStoredSchema,
+          );
+          if (cancelled) return;
+          if (
+            response.session.root !== root ||
+            response.session.generation !== generation
+          )
+            throw new Error(
+              "The saved Problems response belongs to another session.",
             );
-            if (cancelled) return;
-            if (
-              response.session.root !== root ||
-              response.session.generation !== generation
-            )
-              throw new Error(
-                "The saved Problems response belongs to another session.",
-              );
-            const result = response.results[0];
-            if (!result || result.path !== deck.path)
+          for (const { deck } of computed) {
+            const result = response.results.find(
+              (result) => result.path === deck.path,
+            );
+            if (!result)
               throw new Error(
                 "The Problems publication did not identify its deck.",
               );
-            if (result.state === "superseded") continue;
+            if (result.state === "superseded") published.delete(deck.path);
             if (result.state === "failed") {
               setFailure({
                 root,
                 kind: result.kind,
                 message: result.path + ": " + result.message,
               });
-              if (result.kind !== "CacheFailure") continue;
-              cacheHealthy = false;
+              if (result.kind === "CacheFailure") cacheHealthy = false;
+              else published.delete(deck.path);
             }
           }
+        }
+        for (const { deck, problems } of computed) {
+          if (!published.has(deck.path)) continue;
           checked.current.set(deck.path, {
             root,
             source: deck.source,

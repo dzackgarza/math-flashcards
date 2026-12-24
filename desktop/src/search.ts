@@ -79,6 +79,7 @@ export function useSearch(
           throw new Error(
             "The search response belongs to another workspace session.",
           );
+        const parsed: { deck: SearchSource; cards: SearchCard[] }[] = [];
         for (const deck of batch) {
           if (cancelled) return;
           const result = cached.results.find(
@@ -147,25 +148,33 @@ export function useSearch(
             publish((value) => value + 1);
             continue;
           }
-          const stored = await request(
-            {
-              ...input,
-              action: "store-search",
-              entries: [
-                { path: deck.path, revision: deck.revision, cards: summaries },
-              ],
-            },
-            searchCacheSchema,
+          parsed.push({ deck, cards: summaries });
+        }
+        if (!parsed.length) continue;
+        const stored = await request(
+          {
+            ...input,
+            action: "store-search",
+            entries: parsed.map(({ deck: { path, revision }, cards }) => ({
+              path,
+              revision,
+              cards,
+            })),
+          },
+          searchCacheSchema,
+        );
+        if (cancelled) return;
+        if (
+          stored.session.root !== root ||
+          stored.session.generation !== generation
+        )
+          throw new Error(
+            "The saved search response belongs to another workspace session.",
           );
-          if (cancelled) return;
-          if (
-            stored.session.root !== root ||
-            stored.session.generation !== generation
-          )
-            throw new Error(
-              "The saved search response belongs to another workspace session.",
-            );
-          const state = stored.results[0];
+        for (const { deck, cards: summaries } of parsed) {
+          const state = stored.results.find(
+            (result) => result.path === deck.path,
+          );
           if (!state)
             throw new Error("The saved search response is missing its deck.");
           if (state.state === "superseded") continue;
@@ -173,8 +182,7 @@ export function useSearch(
             throw new Error("The search cache did not publish its result.");
           if (
             state.state === "ready" &&
-            (state.path !== deck.path ||
-              state.revision !== deck.revision ||
+            (state.revision !== deck.revision ||
               state.producer !== __PARSER_IDENTITY__ ||
               state.source !== deck.source)
           )
@@ -208,7 +216,6 @@ export function useSearch(
             error: "",
           });
           publish((value) => value + 1);
-          // The next source parser also waits for an idle foreground interval.
         }
       }
     };
