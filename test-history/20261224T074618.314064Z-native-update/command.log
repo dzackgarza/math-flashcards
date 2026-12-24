@@ -1,0 +1,189 @@
+Using CPython 3.13.5 interpreter at: /home/dzack/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13
+Creating virtual environment at: /tmp/flashcards-native-gp59x3fl/installation/math-flashcards/releases/release-anvuqu9l/environment
+Activate with: source /tmp/flashcards-native-gp59x3fl/installation/math-flashcards/releases/release-anvuqu9l/environment/bin/activate
+Using script environment at: /tmp/flashcards-native-gp59x3fl/installation/math-flashcards/releases/release-anvuqu9l/environment
+Resolved 34 packages in 2.20s
+Prepared 34 packages in 20ms
+Installed 34 packages in 13ms
+Bytecode compiled 1180 files in 1.41s
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@a4db53a99562eadfd3742a930cd20761a02a1954)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+/tmp/flashcards-native-gp59x3fl/installation/applications/dev.math.flashcards.desktop
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.1' (uid=1000 pid=2183679 comm="/tmp/flashcards-native-gp59x3fl/installation/math-")
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.gtk.vfs.Daemon' requested by ':1.2' (uid=1000 pid=2184459 comm="/usr/lib/at-spi-bus-launcher")
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Successfully activated service 'org.a11y.Bus'
+fusermount3: failed to access mountpoint /run/user/1000/gvfs: Permission denied
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.4' (uid=1000 pid=2184475 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.5' (uid=1000 pid=2183679 comm="/tmp/flashcards-native-gp59x3fl/installation/math-")
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+error: fuse init failed: /run/user/1000/doc is in use by another instance
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.054: Document portal fuse mount point unknown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name :1.8 was not provided by any .service files
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184511): Gtk-WARNING **: 15:46:46.106: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184516): Gtk-WARNING **: 15:46:46.125: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184528): Gtk-WARNING **: 15:46:46.155: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.156: Failed to create settings proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.156: Not providing Settings portal: No working backend
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184537): Gtk-WARNING **: 15:46:46.169: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.171: Failed to create file chooser proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184540): Gtk-WARNING **: 15:46:46.184: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.186: Failed to create app chooser proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184543): Gtk-WARNING **: 15:46:46.201: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.203: Failed to create print proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184546): Gtk-WARNING **: 15:46:46.216: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.218: Failed to create notification proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184549): Gtk-WARNING **: 15:46:46.226: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.228: Failed to create inhibit proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.228: The location portal requires an access impl
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.228: The camera portal requires an access impl
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.228: Choosing wlr.portal for org.freedesktop.impl.portal.Screenshot via the deprecated UseIn key
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.228: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.228: The screenshot portal requires an access impl
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184552): Gtk-WARNING **: 15:46:46.238: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.240: Failed to create account proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184555): Gtk-WARNING **: 15:46:46.248: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.251: Failed to create email proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2184558): Gtk-WARNING **: 15:46:46.263: cannot open display: :107
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.264: Failed to create dynamic_launcher proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.264: Choosing wlr.portal for org.freedesktop.impl.portal.ScreenCast via the deprecated UseIn key
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.wlr' requested by ':1.6' (uid=1000 pid=2184493 comm="/usr/lib/xdg-desktop-portal")
+2026/12/24 15:46:46 [ERROR] - wayland: failed to connect to display
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.wlr' failed: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:2184493): xdg-desktop-portal-WARNING **: 15:46:46.268: Failed to create screen cast proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.wlr: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+dbus-daemon[2180816]: [session uid=1000 pid=2180816 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+WM_CLASS(STRING) = "desktop", "Desktop"
+
+Native window: 4194307
+Using CPython 3.13.5 interpreter at: /home/dzack/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13
+Creating virtual environment at: /tmp/flashcards-native-gp59x3fl/installation/math-flashcards/releases/release-6ywgkuq1/environment
+Activate with: source /tmp/flashcards-native-gp59x3fl/installation/math-flashcards/releases/release-6ywgkuq1/environment/bin/activate
+Using script environment at: /tmp/flashcards-native-gp59x3fl/installation/math-flashcards/releases/release-6ywgkuq1/environment
+Resolved 34 packages in 2.19s
+Prepared 34 packages in 22ms
+Installed 34 packages in 108ms
+Bytecode compiled 1180 files in 1.19s
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@a4db53a99562eadfd3742a930cd20761a02a1954)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+/tmp/flashcards-native-gp59x3fl/installation/applications/dev.math.flashcards.desktop
+8e8844304055996a4a271016023c1aa8924a08c96c3b2fb92b69b17e26847975
+Native app opens the default workspace, saves workspace changes, and restores them after restart.
+A connection to the bus can't be made
