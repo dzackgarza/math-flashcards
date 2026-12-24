@@ -2,7 +2,7 @@
 title: "Algebraic Geometry::Moduli::GIT and Weighted Configurations"
 ---
 
-::: {.front card-id="git-kirwan-partial-desingularization" tags="construction example" cite="[@MS18, §4; @Kir85]"}
+::: {.front card-id="git-kirwan-partial-desingularization" tags="construction example" cite="[@MS18, §§4.1–4.2]"}
 What does Kirwan partial desingularization do to a projective GIT problem? Use eight equally weighted points on $\mathbb P^1$ to identify its first centers.
 :::
 

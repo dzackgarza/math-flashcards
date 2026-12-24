@@ -21,7 +21,7 @@ $e_C(\ell z) = C_\ell(e_C(z))$ where $C_\ell$ is an additive polynomial: analog 
 - Has "rank" 1.
 :::
 
-::: {.front card-id="card-678431dcdb3f4394" cite="[@Dri74]"}
+::: {.front card-id="card-678431dcdb3f4394" cite="[@Gos98, Preface, pp. VI–VII]"}
 Drinfeld generalizes in 74: general exponentials of higher rank, for arbitrary function fields and choices of infinite places.
 :::
 
@@ -251,7 +251,7 @@ where $\overline{w}$ is an point over $w$ in $\kbar$ and $I_{\overline{w}}$ is i
 $$L_V(s) \coloneqq\prod_{w\in {\left\lvert {X} \right\rvert}} f_w({\left\lVert {w} \right\rVert}^{-s})^{-1},\qquad {\left\lVert {w} \right\rVert} \coloneqq{\sharp}\kappa(w)$$
 :::
 
-::: {.front card-id="card-998ffc9f1e45a806" cite="[@Yu86; @Gos98, Theorem 8.18.8]"}
+::: {.front card-id="card-998ffc9f1e45a806" cite="[@Gos98, Theorem 8.18.8]"}
 For $A={\mathbf F}_r[T]$, what does Yu's theorem say about transcendence of $\zeta_A(i)$ and $\zeta_A(i)/\varepsilon^i$ for positive integers $i$?
 :::
 
@@ -404,15 +404,15 @@ What is the definition of Rigid analytic geometry?
 Rigid analytic geometry is Tate's theory of analytic spaces over a nonarchimedean field, built from affinoid algebras (quotients of Tate algebras) and admissible open coverings. It provides a nonarchimedean analogue of complex analytic geometry and is used to uniformize Drinfeld moduli spaces.
 :::
 
-::: {.front card-id="card-4972336cd57309b4" tags="definition" cite="[@Dri87; @Gos98, Example 6.2.13 and Remarks 6.2.14]"}
+::: {.front card-id="card-4972336cd57309b4" tags="definition" cite="[@Gos98, Example 6.2.13 and Remarks 6.2.14]"}
 What is the definition of Shtuka?
 :::
 
 ::: {.back card-id="card-4972336cd57309b4"}
-A (right) shtuka of rank $d$ over a field $L$, on a smooth projective curve $X$ over $\mathbb{F}_r$, is a diagram of locally free rank-$d$ sheaves on $X_L$: injections $\beta:\mathcal{F}_0\to\mathcal{F}_1$ and $\alpha:\tilde\sigma^*\mathcal{F}_0\to\mathcal{F}_1$, where $\tilde\sigma$ is the Frobenius on $X_L$, such that both cokernels have length 1. The support of $\operatorname{coker}\alpha$ is the *pole*, the support of $\operatorname{coker}\beta$ the *zero*. A rank-$d$ Drinfeld module gives a shtuka; shtukas are the function-field objects used to realize Galois representations.
+A (right) shtuka of rank $d$ over a field $L$, on a smooth projective curve $X$ over $\mathbb{F}_r$, is a diagram of locally free rank-$d$ sheaves on $X_L$: injections $\beta:\mathcal{F}_0\to\mathcal{F}_1$ and $\alpha:\tilde\sigma^*\mathcal{F}_0\to\mathcal{F}_1$, where $\tilde\sigma$ is the Frobenius on $X_L$, such that both cokernels have length 1. The support of $\operatorname{coker}\alpha$ is the *pole*, the support of $\operatorname{coker}\beta$ the *zero*. A rank-$d$ Drinfeld module gives a shtuka of rank $d$.
 :::
 
-::: {.front card-id="card-6aa5244a68396c66" tags="definition" cite="[@And86; @Gos98, Definition 5.4.5]"}
+::: {.front card-id="card-6aa5244a68396c66" tags="definition" cite="[@Gos98, Definition 5.4.5]"}
 What is the definition of T-module?
 :::
 

@@ -428,12 +428,19 @@ What is a **nodal trade**?
 Alternative terminology for node smoothing.
 :::
 
-::: {.front card-id="card-4110e677dd492db8" cite="[@Gro09, Conjecture 0.2]"}
+::: {.front card-id="card-4110e677dd492db8" cite="[@Joy07, Conjecture 9.4.1]"}
 What is the **SYZ conjecture**?
 :::
 
 ::: {.back card-id="card-4110e677dd492db8"}
-If $X, X {}^{ \vee }$ are mirror CYs, they admit a common cospanning fibration $X\to B \leftarrow X {}^{ \vee }$ whose fibers are special Lagrangians and the general fiber is a torus. There should also be a canonical map $X {}^{ \vee }_t { \, \xrightarrow{\sim}\, }H^1(X_t; {\mathbf{R}}/\ZZ)$ and $X_t { \, \xrightarrow{\sim}\, }H^1(X {}^{ \vee }_t; {\mathbf{R}}/\ZZ)$ (likely too strong to be true)
+First approximation: mirror Calabi–Yau threefolds $X$, $\hat X$ have continuous surjections
+$$X\xrightarrow{f}B\xleftarrow{\hat f}\hat X$$
+to a compact $3$-manifold $B$, and a closed discriminant $\Delta\subset B$ with dense complement.
+
+- For $b\in B\setminus\Delta$, the fibers $f^{-1}(b)$ and $\hat f^{-1}(b)$ are nonsingular special Lagrangian $3$-tori, dual to one another.
+- For $b\in\Delta$, both fibers are singular special Lagrangians.
+
+The second condition is too strong in general: the discriminants of $f$ and $\hat f$ need not agree. The precise statement is part of the problem.
 :::
 
 ::: {.front card-id="card-23688564458dd17f"}
@@ -649,7 +656,7 @@ Untwisting multivalued flat sections by $e^{-zN}$ gives a frame for Deligne's ca
 This is a mixed Hodge structure on **nearby cohomology**, not $H^m(X_0)$. Specialization maps $H^m(X_0)\to H^m_{\lim}$ and need not be an isomorphism. If $N=0$, the limit is pure of weight $m$, even when the central fiber is reducible: two smooth curves meeting at a separating node give the compact-type example.
 :::
 
-::: {.front card-id="card-02b0355c3650e92b" tags="definition" cite="[@GS82, Theorem 4; @Ati82]"}
+::: {.front card-id="card-02b0355c3650e92b" tags="definition" cite="[@GS82, Theorem 4; @Sil01, Theorem 27.1]"}
 What is the definition of Moment polytope?
 :::
 

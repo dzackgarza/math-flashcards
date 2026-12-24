@@ -1282,7 +1282,7 @@ $$(K_X+\Delta)|_S=K_S+\operatorname{Diff}_S(\Delta-S).$$
 It relates birational changes along $S$ to lower-dimensional log birational geometry. This is the inductive role of special termination. Its definition does not assume that an arbitrary sequence has this property.
 :::
 
-::: {.front card-id="mmp-termination-adjunction" tags="definition theorem application" cite="[@Cor95, §2; @BDPP12, Corollary 0.3]"}
+::: {.front card-id="mmp-termination-adjunction" tags="definition theorem application" cite="[@Sho86, Corollary 1.8; @Bea96, Corollary VI.18; @BDPP12, Corollary 0.3]"}
 Define classical termination of adjunction on a smooth projective complex variety. Relate it to pseudoeffectivity and uniruledness, and compare $\mathbb P^2$ with a K3 surface.
 :::
 
@@ -1291,7 +1291,10 @@ Adjunction terminates if for every Cartier divisor $D$ there is $m_0(D)$ such th
 $$H^0(X,\mathcal O_X(D+mK_X))=0\qquad(m\ge m_0(D)).$$
 For smooth projective $X/\mathbb C$:
 $$\text{adjunction terminates}\iff K_X\text{ is not pseudoeffective}\iff X\text{ is uniruled}.$$
-The last equivalence is BDPP. The first is the classical adjunction criterion.
+The last equivalence is BDPP; for surfaces both are classical. Proof of the first:
+
+- $X$ uniruled: free rational curves $C$ cover $X$ and $K_X\cdot C\le-2$. Thus $(D+mK_X)\cdot C<0$ for $m\gg0$. An effective divisor is nonnegative on a general curve of a covering family, so $D+mK_X$ has no sections.
+- $K_X$ pseudoeffective: take $H$ very ample, $n=\dim X$, and $D=K_X+(n+1)H$. Each $mK_X+\frac12H$ is big, so its asymptotic multiplier ideal $\mathcal J_m$ is nonzero. By Nadel vanishing and Castelnuovo–Mumford regularity, $\mathcal O_X(D+mK_X)\otimes\mathcal J_m$ is globally generated. Thus $H^0(X,\mathcal O_X(D+mK_X))\ne0$ for all $m\ge1$.
 
 | $X$ | Calculation |
 | --- | --- |

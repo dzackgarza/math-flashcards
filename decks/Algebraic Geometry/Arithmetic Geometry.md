@@ -257,12 +257,17 @@ What is the definition of Homotopy fixed point?
 For a group $G$ acting on a space $X$, the homotopy fixed points $X^{hG}=\operatorname{Map}^G(EG,X)$, the space of $G$-equivariant maps from a contractible free $G$-space $EG$ to $X$.
 :::
 
-::: {.front card-id="card-1f242f1dd4b0c491" tags="definition" cite="[@Fal83]"}
+::: {.front card-id="card-1f242f1dd4b0c491" tags="definition" cite="[@Sza09, §4.9; @Gor18, p. 47]"}
 What is the definition of Hyperbolic curve?
 :::
 
 ::: {.back card-id="card-1f242f1dd4b0c491"}
-A smooth projective curve of genus $g\ge2$ over a field $k$; more generally a curve with negative Euler characteristic. Over a number field it has finitely many $k$-points by Faltings, and its étale fundamental group is anabelian.
+A smooth projective curve of genus $g\ge2$ over a field $k$; more generally, a smooth curve $U=X\setminus\{n\text{ geometric points}\}$ with negative Euler characteristic, $2g-2+n>0$.
+
+For $k$ a number field:
+
+- Faltings: $X(k)$ is finite if $g\ge2$. This fails for a general hyperbolic $U$: $\mathbb P^1\setminus\{0,1,\infty\}$ has infinitely many rational points.
+- Tamagawa, Mochizuki: the outer Galois representation on the geometric étale fundamental group determines $U$ up to isomorphism.
 :::
 
 ::: {.front card-id="card-feb9a5bc48b07ccb" tags="definition"}

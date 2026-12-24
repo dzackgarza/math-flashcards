@@ -147,10 +147,46 @@ Each row gives a card, the source read, the exact edition or copy, the locator, 
 | `card-370ac2c151e43eba` | Wan96 | publisher's open archive, extracted text | Corollary 2.5 | The ring \(A=\mathbf F_r[t]\) and the field \(K\) were not named, and "infinite degree" was wrong: for fixed \(y\) the function is an entire power series over a complete field, so Weierstrass preparation makes each zero algebraic. Corrected. |
 | `card-ddf5b9166ecf9426` | CS10 | attached PDF | Chapter 16, §1 and Table 16.1; Chapter 26, §1 | Supports the 24 lattices, the attribution to Niemeier, and \(w^\perp/\langle w\rangle\). Replaces Nie73 (not read). |
 
+### Replacement sources read in the attached PDF
+
+Each row replaces a work that has no open copy by a work whose PDF is attached in Zotero.
+
+| Card | Source | Locator | Result |
+| --- | --- | --- | --- |
+| `card-5ab68700993ee9f6` | BB96 | Theorem 4.15 | Supported. Replaces BB96a. |
+| `card-034794991fef7f7d` | Abb16 | Theorem 4.6.6, p. 127; Theorem 7.6.5, p. 206; Thomae's function, p. 102 | Supports the \(F_\sigma\) statement, the example and the Lebesgue criterion. Replaces Leb09. |
+| `card-034794991fef7f7d` | AB98 | Theorems 9.9, 39.7 and 39.9 | Supports the meager set of a pointwise limit, and both statements on monotone functions. |
+| `card-678431dcdb3f4394` | Gos98 | Preface, pp. VI–VII | Supported. Replaces Dri74. |
+| `card-998ffc9f1e45a806` | Gos98 | Theorem 8.18.8 | Supported, both parts. Replaces Yu86. |
+| `card-4972336cd57309b4` | Gos98 | Example 6.2.13 and Remarks 6.2.14 | Supported. Replaces Dri87. The remark on Galois representations had no source and was removed. |
+| `card-6aa5244a68396c66` | Gos98 | Definition 5.4.5; Preface, p. VII | Supported. Replaces And86. |
+| `card-df0de9369c2a65c8` | Ser73 | Chapter V, §2.3, pp. 54–55 | The count of extremal lattices in dimension 40 had no located source. Corrected: the masses \(M_{32}\) and \(M_{40}\) and \(\sharp\operatorname{Aut}(L)\ge2\) give the lower bounds. Replaces Pet83 and SS99. |
+| `card-c6daf2e47c2b6cf7` | ME05 | §11.3, pp. 152–153 | Supports Brauer's induction theorem and the meromorphic continuation. Replaces Bra47. |
+| `card-ff488447828ff571` | EV92, Huy16 | EV92 Theorem 8.3, p. 83, and Corollary 5.2; Huy16 Chapter 2, Remark 1.9, and Chapter 9, Proposition 5.2 and Remark 5.3 | The card was wrong: the bound is \(\dim X\le p\), not \(\dim X<p\). K3 surfaces lift to \(W_2(k)\), so the criterion holds for them in every positive characteristic, also \(p=2\). Corrected. Replaces DI87. |
+| `spectral-hodge-degeneration-hypotheses` | EV92 | Theorems 8.2, 8.3 and 10.16 | The same bound was wrong. The splitting of the whole complex is stated for \(\dim X<p\); degeneration also holds for \(\dim X=p\). Corrected. Replaces DI87. |
+| `spectral-hodge-degeneration-hypotheses` | Voi07a | Theorem 8.3 | Supports the compact Kähler case. |
+| `card-4110e677dd492db8` | Joy07 | Conjecture 9.4.1, p. 191, and the text after it | The card stated the first approximation of the conjecture without its hypotheses. Corrected to the statement and its known defect at singular fibers. Replaces Gro09. |
+| `card-02b0355c3650e92b` | Sil01 | Theorem 27.1 | Supported. Replaces Ati82. |
+| `card-1f242f1dd4b0c491` | Sza09, Gor18 | Sza09 §4.9, pp. 143–144, and Theorem 4.9.6; Gor18 p. 47 | The card claimed finitely many rational points for every hyperbolic curve. That is false for \(\mathbf P^1\setminus\{0,1,\infty\}\). Corrected; "anabelian" is now the theorem of Tamagawa and Mochizuki. Replaces Fal83. |
+| `application-hilbert-two-points-diagonal` | FGI14 | Example 7.3.1 and Theorem 7.3.4 | Supported. Replaces Fog68. |
+| `formula-surface-hilbert-points-dimension` | FGI14 | Theorems 7.2.3 and 7.3.4 | Supported. Replaces Fog68. |
+| `card-5bd745bf9fb39e79` | Mil05 | Theorem 3.11 | Supported. Replaces Cho49. |
+| `mmp-termination-adjunction` | BDPP12, Bea96, Sho86 | BDPP12 Corollary 0.3 and Theorem 2.6; Bea96 Corollary VI.18; Sho86 Corollary 1.8 | Supports the second equivalence, the surface case, and "terminates implies \(K_X\) not nef". No attached text states the first equivalence in every dimension; the card now proves it. Replaces Cor95. |
+| `git-kirwan-partial-desingularization` | MS18 | §§4.1–4.2 | Supported, with the 35 centres of type \(4+4\). Replaces Kir85. |
+| `k3-constant-cycle-beauville-voisin` | Huy16 | Chapter 12, Theorem 3.2 and Corollary 3.3 | Supported. Replaces BV04. |
+| `card-d03dc5ca2d69bd48` | Huy16 | Chapter 15, Remark 3.3 | Supports the bound 3840 and the Kummer surface that attains it. The remark on the method of proof had no source and was removed. Replaces Kon99. |
+| `card-34ee9fdbfea0ed5c` | Huy16 | Chapter 6, §5 and Theorem 5.1, p. 125 | Supports the semistable reduction and the model with trivial canonical bundle. Kul81 removed. |
+| `card-e5204c524e5af7fb` | Huy16 | Chapter 6, Theorem 3.1 and Remark 3.2, p. 114 | Supports the surjectivity and its attribution. Loo81a and Siu81 removed. |
+| `hodge-clemens-schmid-surface-specialization` | GPSZ22, Kul77 | GPSZ22 Corollary 6.3 and Theorem 6.4, p. 30; Kul77 §2.3, p. 960 | Supports the exact sequence of mixed Hodge structures with its twists. Replaces Mor84a. |
+| `hodge-v-manifold-purity` | Dim92 | Appendix C, (C24)(iii) and (C25)(ii)–(iii), p. 243 | Supported: rational homology manifolds, thus V-manifolds, have the weights of a smooth variety, and pure cohomology when projective. Replaces PS08. |
+| `hodge-harmonic-bundles-hitchin-equations` | Sim92 | Theorem 1, Lemma 1.2 and Corollary 1.3, pp. 19–20 | Supports the correspondence. Uniqueness of the metric up to scalars is a deduction from Lemma 1.2, given on the card. Replaces Hit87. |
+| `hodge-unitary-and-rank-one` | Fri98, Sim92 | Fri98 Chapter 4, Theorem 26, and the text after it, pp. 105–106; Sim92 pp. 20–21 | Supports the unitary correspondence on a curve and the rank-one example. Replaces NS65. |
+| `singularities-threefold-terminal-canonical` | KM98 | Theorem 5.22, p. 161 | Supports the implication from klt to rational. Elk81 removed. |
+
 ### Read only through another text
 
 - `card-bbc73d2319c2d35e`, Gro55, Chapter I, §5: read in Grothendieck's own summary (*Annales de l'Institut Fourier* 4, 1952, 73–112), not in the memoir. The quantifiers of the equivalence were missing in the card. Corrected.
 
-### Not read
+### No open copy
 
-No open copy was found for And86, Ati82, BB96a, BV04, Bra47, Cho49, Cor95, DI87, Dri74, Dri87, Elk81, Fal83, Fog68, Gro09, Hit87, Kir85, Kon99, Kul81, Leb09, Loo81a, Mor84a, NS65, Pet83, PS08, SS99, Siu81 and Yu86. OpenAlex lists them as closed; PS08 has no DOI. The claims and locators of the cards that cite them are not verified.
+No open copy was found for And86, Ati82, BB96a, BV04, Bra47, Cho49, Cor95, DI87, Dri74, Dri87, Elk81, Fal83, Fog68, Gro09, Hit87, Kir85, Kon99, Kul81, Leb09, Loo81a, Mor84a, NS65, Pet83, PS08, SS99, Siu81 and Yu86. OpenAlex lists them as closed; PS08 has no DOI. No card cites them now.

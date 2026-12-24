@@ -49,7 +49,7 @@ $$4E_i^2=2R_i^2=-4,\qquad K_{\widetilde Y}=\pi^*L=\sum_iE_i.$$
 Contract the eight $(-1)$-curves $E_i$: the result $Y$ is K3. The deck involution descends to a symplectic involution on $Y$ with eight isolated fixed points, a **Nikulin involution**. Conversely its quotient has eight $A_1$ points; resolving produces the even eight on $X$.
 :::
 
-::: {.front card-id="k3-constant-cycle-beauville-voisin" tags="definition theorem example" cite="[@AE23a, §2; @BV04]"}
+::: {.front card-id="k3-constant-cycle-beauville-voisin" tags="definition theorem example" cite="[@AE23a, §2; @Huy16, Chapter 12, Theorem 3.2 and Corollary 3.3]"}
 Define a constant-cycle curve on a complex K3 surface and the Beauville–Voisin zero-cycle. What does a rational curve supply?
 :::
 
@@ -692,14 +692,14 @@ If ${\left\lvert {\sigma} \right\rvert} = p = 11$ then ${\sharp} \mathrm{Fix}(\s
 This contradicts $\operatorname{sgn}H^2 = (3, 19)$.
 :::
 
-::: {.front card-id="card-d03dc5ca2d69bd48" cite="[@Kon99; @Huy16, Chapter 15, Remark 3.3]"}
+::: {.front card-id="card-d03dc5ca2d69bd48" cite="[@Huy16, Chapter 15, Remark 3.3]"}
 Discuss $G\in \Fin\Grp\curvearrowright X$ not necessarily symplectically.
 :::
 
 ::: {.back card-id="card-d03dc5ca2d69bd48"}
-Kondo, for complex projective $X$: ${\sharp}G \leq 3840$, proved using isometries of lattices.
+Kondo, for complex projective $X$: ${\sharp}G \leq 3840$.
 
-Equality if $M_{20}\hookrightarrow G\twoheadrightarrow C_4$.
+Equality occurs for an extension $M_{20}\hookrightarrow G\twoheadrightarrow C_4$ that acts on the Kummer surface of $(\CC/\ZZ[i])^2$.
 :::
 
 ::: {.front card-id="card-0c2e9f05f3de4898"}

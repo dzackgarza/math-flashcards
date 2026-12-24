@@ -302,7 +302,7 @@ $Y \subseteq X$ of the form $Y = X\cap H$ for $X\hookrightarrow{\mathbf{P}}^N$ a
 Any hypersurface is an example.
 :::
 
-::: {.front card-id="card-5bd745bf9fb39e79" cite="[@Cho49]"}
+::: {.front card-id="card-5bd745bf9fb39e79" cite="[@Mil05, Theorem 3.11]"}
 What is Chow's theorem for complex projective varieties?
 :::
 
