@@ -1,6 +1,16 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { createPortal } from "react-dom";
+import { Compartment } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
 import { Box, Button, Group, Text } from "@mantine/core";
-import CodeMirror from "@uiw/react-codemirror";
+import CodeMirror, { ExternalChange } from "@uiw/react-codemirror";
 import {
   markdownEditor,
   markdownParser,
@@ -8,7 +18,15 @@ import {
 } from "@dzack/pandoc-editor";
 import "@dzack/pandoc-editor/editor.css";
 import { type MathJaxRuntime } from "./math";
-import { diagramTargets, type DiagramTarget } from "./diagrams";
+import type { DiagramTarget } from "./diagrams";
+import {
+  diagramAt,
+  DiagramHosts,
+  diagramHosts,
+  diagrams,
+  diagramView,
+  replacement,
+} from "./diagram-view";
 import { QuiverPreview } from "./quiver";
 import { cardImages } from "./card-images";
 
@@ -25,6 +43,7 @@ export function SideEditor({
   onEditDiagram,
   workspace,
   path,
+  replacements = 0,
   minHeight = "160px",
   media,
   references,
@@ -40,6 +59,7 @@ export function SideEditor({
   onEditDiagram?: (target: DiagramTarget) => void;
   workspace: string;
   path: string;
+  replacements?: number;
   minHeight?: string;
   media?: Record<string, string>;
   references?: Record<string, string>;
@@ -47,49 +67,32 @@ export function SideEditor({
   mediaRevision?: string;
 }) {
   const label = side === "front" ? "Front" : "Back";
-  // @uiw/react-codemirror applies a changed `value` prop as an ExternalChange
-  // transaction, which it never reports through onChange. A late render can
-  // deliver a value this editor already emitted and overwrite newer text
-  // without the parent seeing it. Values the editor emitted are echoes; only
-  // other values are external changes.
-  // Props arrive in emission order, so an acknowledged value retires every
-  // earlier one.
-  const emitted = useRef([value]);
-  const [shown, setShown] = useState(value);
-  const latestSource = useRef(value);
+  const [initial] = useState(value);
+  const [view, setView] = useState<EditorView | null>(null);
+  const [hosts] = useState(() => new DiagramHosts());
+  const [presentation] = useState(() => new Compartment());
   const [sourceMode, setSourceMode] = useState(false);
-  const acknowledged = emitted.current.lastIndexOf(value);
-  if (acknowledged > 0) emitted.current = emitted.current.slice(acknowledged);
-  else if (acknowledged < 0) {
-    emitted.current = [value];
-    if (value !== shown) {
-      latestSource.current = value;
-      setShown(value);
-    }
-  }
+  const [diagramCount, setDiagramCount] = useState(0);
+  const placed = useSyncExternalStore(hosts.subscribe, hosts.current);
+  const applied = useRef(replacements);
+  const typed = useRef(false);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const change = useCallback((next: string) => {
-    latestSource.current = next;
-    emitted.current.push(next);
-    setShown(next);
+    typed.current = true;
     onChangeRef.current(next);
   }, []);
-  const diagrams = useMemo(() => diagramTargets(shown), [shown]);
-  const textParts = useMemo(() => {
-    let from = 0;
-    const parts: { from: number; to: number; text: string }[] = [];
-    for (const diagram of diagrams) {
-      parts.push({
-        from,
-        to: diagram.from,
-        text: shown.slice(from, diagram.from),
+  useLayoutEffect(() => {
+    if (!view || (typed.current && applied.current === replacements)) return;
+    applied.current = replacements;
+    typed.current = false;
+    const current = view.state.doc.toString();
+    if (current !== value)
+      view.dispatch({
+        changes: replacement(current, value),
+        annotations: ExternalChange.of(true),
       });
-      from = diagram.to;
-    }
-    parts.push({ from, to: shown.length, text: shown.slice(from) });
-    return parts;
-  }, [shown, diagrams]);
+  }, [view, value, replacements]);
   const basicSetup = useMemo(
     () => ({
       lineNumbers: false,
@@ -101,6 +104,12 @@ export function SideEditor({
   );
   const extensions = useMemo(
     () => [
+      diagramHosts.of(hosts),
+      diagrams,
+      presentation.of(diagramView),
+      EditorView.updateListener.of((update) =>
+        setDiagramCount(update.state.field(diagrams).targets.length),
+      ),
       previewConfig.of({ previewModeShowSyntaxWhenCursorIsAdjacent: false }),
       ...(media && references
         ? [cardImages(media, references, mediaScope, mediaRevision)]
@@ -119,7 +128,15 @@ export function SideEditor({
           : undefined,
       }),
     ],
-    [mathjax, media, references, mediaScope, mediaRevision],
+    [
+      hosts,
+      presentation,
+      mathjax,
+      media,
+      references,
+      mediaScope,
+      mediaRevision,
+    ],
   );
   return (
     <Box className={"side-editor card-face " + side}>
@@ -132,11 +149,18 @@ export function SideEditor({
           {label}
         </Text>
         <Group gap="xs">
-          {editable && diagrams.length > 0 && (
+          {editable && diagramCount > 0 && (
             <Button
               variant="subtle"
               size="compact-xs"
-              onClick={() => setSourceMode((previous) => !previous)}
+              onClick={() => {
+                view!.dispatch({
+                  effects: presentation.reconfigure(
+                    sourceMode ? diagramView : [],
+                  ),
+                });
+                setSourceMode(!sourceMode);
+              }}
             >
               {sourceMode ? "Visual view" : "Edit source"}
             </Button>
@@ -153,67 +177,49 @@ export function SideEditor({
           )}
         </Group>
       </Group>
-      {sourceMode || diagrams.length === 0 ? (
-        <CodeMirror
-          value={shown}
-          minHeight={minHeight}
-          extensions={extensions}
-          basicSetup={basicSetup}
-          editable={editable}
-          onChange={change}
-          aria-label={label}
-        />
-      ) : (
-        <div className="diagram-flow">
-          {textParts.map((part, i) => (
-            <div key={"part-" + i}>
-              {(part.text.trim() !== "" ||
-                (editable && i === diagrams.length)) && (
-                <CodeMirror
-                  value={part.text}
-                  minHeight="48px"
-                  extensions={extensions}
-                  basicSetup={basicSetup}
-                  editable={editable}
-                  aria-label={label + " text " + (i + 1)}
-                  onChange={(text) => {
-                    const source = latestSource.current;
-                    const current = diagramTargets(source);
-                    if (current.length !== diagrams.length) return;
-                    const from = i === 0 ? 0 : current[i - 1].to;
-                    const to =
-                      i === current.length ? source.length : current[i].from;
-                    change(source.slice(0, from) + text + source.slice(to));
+      <CodeMirror
+        value={initial}
+        minHeight={minHeight}
+        extensions={extensions}
+        basicSetup={basicSetup}
+        editable={editable}
+        onChange={change}
+        onCreateEditor={(created) => {
+          setView(created);
+          setDiagramCount(created.state.field(diagrams).targets.length);
+        }}
+        aria-label={label}
+      />
+      {placed.map((host) =>
+        createPortal(
+          <>
+            <Group justify="space-between" gap="xs" mb={6}>
+              <Text size="xs" c="dimmed">
+                Commutative diagram {host.number}
+              </Text>
+              {onEditDiagram && (
+                <Button
+                  variant="light"
+                  size="compact-xs"
+                  disabled={!editable}
+                  onClick={() => {
+                    const target = view && diagramAt(view, host.dom);
+                    if (target) onEditDiagram(target);
                   }}
-                />
+                >
+                  Edit in Quiver
+                </Button>
               )}
-              {i < diagrams.length && (
-                <div className="diagram-field-entry">
-                  <Group justify="space-between" gap="xs" mb={6}>
-                    <Text size="xs" c="dimmed">
-                      Commutative diagram {i + 1}
-                    </Text>
-                    {onEditDiagram && (
-                      <Button
-                        variant="light"
-                        size="compact-xs"
-                        disabled={!editable}
-                        onClick={() => onEditDiagram(diagrams[i])}
-                      >
-                        Edit in Quiver
-                      </Button>
-                    )}
-                  </Group>
-                  <QuiverPreview
-                    target={diagrams[i]}
-                    workspace={workspace}
-                    path={path}
-                  />
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+            </Group>
+            <QuiverPreview
+              target={host.target}
+              workspace={workspace}
+              path={path}
+            />
+          </>,
+          host.dom,
+          host.id,
+        ),
       )}
     </Box>
   );

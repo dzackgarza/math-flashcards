@@ -1,9 +1,8 @@
 import { EditorView, WidgetType } from "@codemirror/view";
 import { renderBlockWidgets } from "@dzack/pandoc-editor/renderers/base-renderer";
-import { decodeString } from "micromark-util-decode-string";
 import { convertFileSrc, isTauri } from "@tauri-apps/api/core";
 import { lookup } from "mrmime";
-import { REMOTE_IMAGE } from "./image-source";
+import { authoredImage, REMOTE_IMAGE } from "./image-source";
 
 class CardImage extends WidgetType {
   constructor(
@@ -87,24 +86,14 @@ export function cardImages(
     (state, ref) => {
       try {
         const node = ref.node;
-        const marks = node.getChildren("LinkMark");
-        const alt = decodeString(state.sliceDoc(marks[0].to, marks[1].from));
-        const target = node.getChild("URL");
-        let name: string | undefined;
-        if (target) {
-          const raw = state.sliceDoc(target.from, target.to);
-          name = decodeString(raw.startsWith("<") ? raw.slice(1, -1) : raw);
-        } else {
-          const labelNode = node.getChild("LinkLabel");
-          const label = (text: string) =>
-            decodeString(text).trim().replace(/\s+/g, " ").toUpperCase();
-          const reference = label(
-            labelNode && labelNode.to > labelNode.from + 2
-              ? state.sliceDoc(labelNode.from + 1, labelNode.to - 1)
-              : alt,
-          );
-          name = references[reference];
-        }
+        const image = authoredImage(node, (from, to) =>
+          state.sliceDoc(from, to),
+        );
+        const alt = image.alt;
+        const name =
+          image.kind === "destination"
+            ? image.destination
+            : references[image.label];
         if (name !== undefined && REMOTE_IMAGE.test(name))
           return new CardImage(name, alt, "");
         if (name === undefined || media[name] === undefined)

@@ -689,8 +689,7 @@ button.change-row:hover {
   min-height: 28px;
 }
 .diagram-field-entry {
-  margin-top: 14px;
-  padding-top: 10px;
+  padding: 10px 0;
   border-top: 1px solid var(--hairline);
 }
 .quiver-card-diagram {
