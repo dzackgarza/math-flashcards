@@ -77,6 +77,11 @@ class DiagramJobs:
         assert self.overlaps == 0, self.overlaps
 
     def after_saves(self, first: int) -> None:
+        for _ in range(1200):
+            if not self.open:
+                break
+            self.page.wait_for_timeout(100)
+        assert not self.open, "A job without a reply has no timing."
         saves = sorted(self.span(save)[1] for save in self.saves)
         for run in self.runs[first:]:
             start = self.span(run)[0]
@@ -160,7 +165,8 @@ def late_reply(page: Page, jobs: DiagramJobs, other: Path) -> None:
     held: list[tuple[Route, APIResponse]] = []
 
     def hold(route: Route) -> None:
-        if route.request.post_data_json["action"] == "render-diagram" and not held:
+        shown = route.request.post_data_json["action"] == "render-diagram"
+        if shown and len(held) < 2:
             held.append((route, route.fetch()))
         else:
             route.continue_()
@@ -168,15 +174,16 @@ def late_reply(page: Page, jobs: DiagramJobs, other: Path) -> None:
     page.route("**/api/request", hold)
     page.get_by_text("Third", exact=True).last.click()
     for _ in range(300):
-        if held:
+        if len(held) == 2:
             break
         page.wait_for_timeout(100)
-    [(route, reply)] = held
-    assert reply.json()["svg"] is None, reply.json()
+    assert len(held) == 2, "StrictMode runs the request of an open face two times"
+    assert all(reply.json()["svg"] is None for _, reply in held), held
     count = len(jobs.runs)
     compile_command(page)
     jobs.settle(count + 1)
-    route.fulfill(response=reply)
+    for route, reply in held:
+        route.fulfill(response=reply)
     expect(
         page.locator(".side-editor.front").get_by_role(
             "img", name="Rendered commutative diagram"
