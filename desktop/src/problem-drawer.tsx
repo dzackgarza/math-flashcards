@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import {
   Badge,
   Code,
@@ -17,13 +17,8 @@ import {
   type CardIdentity,
   type Problem,
 } from "./problems";
-import { backgroundTurn } from "./background";
-import {
-  request,
-  problemCacheSchema,
-  problemStoredSchema,
-  type CheckErrorKind,
-} from "./bridge";
+import { request, problemCacheSchema, problemStoredSchema } from "./bridge";
+import { useDerivedDecks, type DerivedCache, type SavedDeck } from "./derived";
 
 const colors = {
   LaTeX: "red",
@@ -34,227 +29,100 @@ const colors = {
 
 export function useProblems(
   mathjax: MathJaxRuntime | null,
-  decks: { path: string; source: string; revision: string }[],
+  decks: SavedDeck[],
   assetIdentity: string,
   root: string,
   generation: number,
-  cacheEpoch: number,
+  epoch: number,
 ): {
   problems: Problem[];
   checked: number;
   error: string;
   cacheFailure: boolean;
 } {
-  const checked = useRef(
-    new Map<
-      string,
-      {
-        root: string;
-        source: string;
-        assetIdentity: string;
-        cacheEpoch: number;
-        problems: Problem[];
-        identities: CardIdentity[];
-      }
-    >(),
+  const cache = useMemo(
+    () =>
+      mathjax && assetIdentity ? problemCache(mathjax, assetIdentity) : null,
+    [mathjax, assetIdentity],
   );
-  const [version, publish] = useState(0);
-  const [failure, setFailure] = useState<{
-    root: string;
-    kind: CheckErrorKind;
-    message: string;
-  } | null>(null);
-  useEffect(() => {
-    if (!mathjax || !root || !assetIdentity) return;
-    let cancelled = false;
-    setFailure(null);
-    const current = (deck: { path: string; source: string }) => {
-      const result = checked.current.get(deck.path);
-      return (
-        result?.root === root &&
-        result.source === deck.source &&
-        result.assetIdentity === assetIdentity &&
-        result.cacheEpoch === cacheEpoch
-      );
-    };
-    const input = {
-      workspace: root,
-      generation,
-      producer: __CHECKER_IDENTITY__,
-      assets: assetIdentity,
-    };
-    (async () => {
-      let cacheHealthy = true;
-      for (let offset = 0; offset < decks.length; offset += 8) {
-        const pending = decks
-          .slice(offset, offset + 8)
-          .filter((deck) => !current(deck));
-        if (!pending.length) continue;
-        const unavailable = new Set<string>();
-        if (cacheHealthy) {
-          const response = await request(
-            {
-              ...input,
-              action: "problems",
-              entries: pending.map(({ path, revision }) => ({
-                path,
-                revision,
-              })),
-            },
-            problemCacheSchema,
-          );
-          if (cancelled) return;
-          if (
-            response.session.root !== root ||
-            response.session.generation !== generation
-          )
-            throw new Error(
-              "The problem cache belongs to another workspace session.",
-            );
-          for (const result of response.results) {
-            const deck = pending.find((deck) => deck.path === result.path);
-            if (!deck)
-              throw new Error(
-                "The problem cache returned a deck outside its request.",
-              );
-            if (result.state === "ready") {
-              if (
-                result.revision !== deck.revision ||
-                result.producer !== input.producer ||
-                result.assets !== assetIdentity
-              )
-                throw new Error(
-                  "The saved Problems result has a different input identity.",
-                );
-              checked.current.set(deck.path, {
-                root,
-                source: deck.source,
-                assetIdentity,
-                cacheEpoch,
-                problems: result.problems,
-                identities: cardIdentities(deck.source, result.problems),
-              });
-              continue;
-            }
-            if (result.state === "superseded") unavailable.add(result.path);
-            if (result.state === "failed") {
-              setFailure({
-                root,
-                kind: result.kind,
-                message: result.path + ": " + result.message,
-              });
-              if (result.kind === "CacheFailure") cacheHealthy = false;
-              else unavailable.add(result.path);
-            }
-          }
-          publish((version) => version + 1);
-        }
-        const computed: {
-          deck: (typeof pending)[number];
-          problems: Problem[];
-        }[] = [];
-        for (const deck of pending) {
-          if (current(deck) || unavailable.has(deck.path)) continue;
-          const problems: Problem[] = [];
-          const batches = problemBatches(mathjax, deck.path, deck.source);
-          while (true) {
-            await backgroundTurn();
-            if (cancelled) return;
-            const batch = batches.next();
-            if (batch.done) break;
-            problems.push(...batch.value);
-          }
-          computed.push({ deck, problems });
-        }
-        if (!computed.length) continue;
-        const published = new Set(computed.map(({ deck }) => deck.path));
-        if (cacheHealthy) {
-          const response = await request(
-            {
-              ...input,
-              action: "store-problems",
-              entries: computed.map(
-                ({ deck: { path, revision }, problems }) => ({
-                  path,
-                  revision,
-                  problems,
-                }),
-              ),
-            },
-            problemStoredSchema,
-          );
-          if (cancelled) return;
-          if (
-            response.session.root !== root ||
-            response.session.generation !== generation
-          )
-            throw new Error(
-              "The saved Problems response belongs to another session.",
-            );
-          for (const { deck } of computed) {
-            const result = response.results.find(
-              (result) => result.path === deck.path,
-            );
-            if (!result)
-              throw new Error(
-                "The Problems publication did not identify its deck.",
-              );
-            if (result.state === "superseded") published.delete(deck.path);
-            if (result.state === "failed") {
-              setFailure({
-                root,
-                kind: result.kind,
-                message: result.path + ": " + result.message,
-              });
-              if (result.kind === "CacheFailure") cacheHealthy = false;
-              else published.delete(deck.path);
-            }
-          }
-        }
-        for (const { deck, problems } of computed) {
-          if (!published.has(deck.path)) continue;
-          checked.current.set(deck.path, {
-            root,
-            source: deck.source,
-            assetIdentity,
-            cacheEpoch,
-            problems,
-            identities: cardIdentities(deck.source, problems),
-          });
-          publish((version) => version + 1);
-        }
-      }
-    })().catch((error) => {
-      if (!cancelled)
-        setFailure({ root, kind: "BackendFailure", message: String(error) });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [mathjax, decks, assetIdentity, root, generation, cacheEpoch]);
-  const { problems, count } = useMemo(() => {
-    const valid = decks.flatMap((deck) => {
-      const result = checked.current.get(deck.path);
-      return result?.root === root &&
-        result.source === deck.source &&
-        result.assetIdentity === assetIdentity &&
-        result.cacheEpoch === cacheEpoch
-        ? [{ ...result, path: deck.path }]
-        : [];
-    });
-    return {
-      problems: [
-        ...valid.flatMap((result) => result.problems),
-        ...duplicateProblems(valid),
-      ],
-      count: valid.length,
-    };
-  }, [version, decks, root, assetIdentity, cacheEpoch]);
+  const { results, failure } = useDerivedDecks(
+    cache,
+    decks,
+    root,
+    generation,
+    epoch,
+  );
+  const problems = useMemo(() => {
+    const valid = [...results].flatMap(([path, result]) =>
+      result.state === "ready" ? [{ path, ...result.value }] : [],
+    );
+    return [
+      ...valid.flatMap((result) => result.problems),
+      ...duplicateProblems(valid),
+    ];
+  }, [results]);
   return {
     problems,
-    checked: count,
-    error: failure?.root === root ? failure.message : "",
-    cacheFailure: failure?.root === root && failure.kind === "CacheFailure",
+    checked: results.size,
+    error: failure
+      ? (failure.path === null ? "" : failure.path + ": ") + failure.message
+      : "",
+    cacheFailure: failure?.kind === "CacheFailure",
+  };
+}
+
+function problemCache(
+  mathjax: MathJaxRuntime,
+  assets: string,
+): DerivedCache<
+  { assets: string; problems: Problem[] },
+  { problems: Problem[]; identities: CardIdentity[] }
+> {
+  return {
+    name: "Problems",
+    producer: __CHECKER_IDENTITY__,
+    input: assets,
+    cacheFailure: "suspend",
+    deckFailure: "report",
+    read: (input, decks) =>
+      request(
+        {
+          ...input,
+          assets,
+          action: "problems",
+          entries: decks.map(({ path, revision }) => ({ path, revision })),
+        },
+        problemCacheSchema,
+      ),
+    store: (input, entries) =>
+      request(
+        {
+          ...input,
+          assets,
+          action: "store-problems",
+          entries: entries.map(({ deck: { path, revision }, value }) => ({
+            path,
+            revision,
+            problems: value.problems,
+          })),
+        },
+        problemStoredSchema,
+      ),
+    accept: (ready, deck) =>
+      ready.assets === assets
+        ? {
+            problems: ready.problems,
+            identities: cardIdentities(deck.source, ready.problems),
+          }
+        : null,
+    *compute(deck) {
+      const problems: Problem[] = [];
+      for (const batch of problemBatches(mathjax, deck.path, deck.source)) {
+        problems.push(...batch);
+        yield;
+      }
+      return { problems, identities: cardIdentities(deck.source, problems) };
+    },
   };
 }
 
