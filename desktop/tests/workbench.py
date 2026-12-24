@@ -237,6 +237,23 @@ def bridge_exit() -> None:
         assert remaining == [], remaining
 
 
+def press_enabled(page: Page, selector: str) -> None:
+    """Press a control in the same step that finds it enabled.
+
+    The app disables the package status while it checks a deck that it saved,
+    and a browser drops a press on a disabled control.
+    """
+    page.wait_for_function(
+        """selector => {
+          const control = document.querySelector(selector);
+          if (!control || control.disabled) return false;
+          control.click();
+          return true;
+        }""",
+        arg=selector,
+    )
+
+
 def rebuild_button(page: Page) -> Locator:
     return page.get_by_role("button", name="Rebuild cached data", exact=True)
 
@@ -413,7 +430,7 @@ def main() -> None:
             front = page.locator(".side-editor.front .cm-content")
             front.fill(front.inner_text() + " Current review")
             saved(lambda text: "Current review" in text)
-            status.click()
+            press_enabled(page, ".toolbar .status")
             expect(review).to_contain_text("Current review", timeout=30000)
             delayed_route, delayed_response = delayed[0]
             delayed_route.fulfill(response=delayed_response)
