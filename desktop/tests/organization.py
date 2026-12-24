@@ -6,6 +6,7 @@
 
 import json
 import os
+import re
 import shlex
 import shutil
 import sqlite3
@@ -68,6 +69,9 @@ def scenario(root: Path) -> None:
         expect(
             page.get_by_role("button", name="Refresh workspace", exact=True)
         ).to_be_enabled(timeout=30000)
+        expect(page.get_by_role("status", name="Study")).to_have_text(
+            re.compile("^(Preparing study cards|Study cards ready)"), timeout=30000
+        )
         page.get_by_label("Workspace folder").fill(str(root))
         page.get_by_role("button", name="Open workspace", exact=True).click()
         expect(page.get_by_role("button", name="Workspace", exact=True)).to_have_text(

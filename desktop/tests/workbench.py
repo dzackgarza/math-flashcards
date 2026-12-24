@@ -54,6 +54,10 @@ def startup() -> None:
                 expect(page.get_by_label("Workspace folder")).to_have_value(
                     str(desktop.parent / "decks"), timeout=30000
                 )
+                expect(page.get_by_role("status", name="Study")).to_have_text(
+                    re.compile("^(Preparing study cards|Study cards ready)"),
+                    timeout=30000,
+                )
                 page.get_by_label("Workspace folder").fill(str(workspace))
                 opened = time.monotonic()
                 page.get_by_role("button", name="Open workspace", exact=True).click()
@@ -62,6 +66,15 @@ def startup() -> None:
                 ).to_have_text(workspace.name)
                 tree_seconds = time.monotonic() - opened
                 page.screenshot(path=str(artifacts / "startup-tree.png"))
+                chooser = page.get_by_role("dialog", name="Choose a study store")
+                with page.expect_response(
+                    lambda response: (
+                        response.url.endswith("/api/request")
+                        and response.request.post_data_json["action"] == "study-attach"
+                    )
+                ):
+                    chooser.get_by_role("button", name="Start new", exact=True).click()
+                expect(chooser).to_have_count(0)
                 progress = page.locator(".workspace-progress")
                 expect(progress).to_contain_text("Checking")
                 page.get_by_role("button", name="Search Ctrl K", exact=True).click()
