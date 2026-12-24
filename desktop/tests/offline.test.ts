@@ -11,8 +11,6 @@ const BRIDGE_MODULES = ['backend.py', 'diagnostics.py', 'rendering.py', 'analysi
 let container = '';
 
 beforeAll(() => {
-  const image = Bun.spawnSync(['docker', 'inspect', '--format', '{{.Image}}', 'sage-research']);
-  expect(image.exitCode, image.stderr.toString()).toBe(0);
   const home = Bun.env.HOME!;
   const repository = resolve(import.meta.dir, '../..');
   const started = Bun.spawnSync([
@@ -31,7 +29,7 @@ beforeAll(() => {
     `${tmpdir()}:${tmpdir()}`,
     '-e',
     `HOME=${home}`,
-    image.stdout.toString().trim(),
+    Bun.env.OFFLINE_IMAGE!,
     'sleep',
     'infinity',
   ]);

@@ -5,6 +5,7 @@ ai_review_ci_release_channel := "main"
 ai_review_ci_workflow_template_version := "1"
 ai_review_ci_local_delegation := "global-justfile"
 ai_review_ci_default_branch := "main"
+export OFFLINE_IMAGE := env("OFFLINE_IMAGE", "ghcr.io/dzackgarza/sage:develop-documents")
 
 [private]
 default:
@@ -20,7 +21,7 @@ compile-diagrams workspace="decks":
 
 [private]
 test: check-math lint-prose-citations
-    sage-docker-python scripts/check-decks.py
+    uv run --offline scripts/check-decks.py
 
 [private]
 check-math:
@@ -258,7 +259,8 @@ desktop-installed-test *arguments:
 
 [private]
 desktop-update-test:
-    uv run --no-project desktop/tests/evidence.py native-update desktop/tests/fixtures -- env -u WAYLAND_DISPLAY xvfb-run -a -s '-screen 0 1600x1200x24' dbus-run-session -- uv run --upgrade desktop/tests/native.py --updates --offline
+    docker build --build-arg OFFLINE_IMAGE --tag math-flashcards-update-test - < desktop/tests/update.Dockerfile
+    OFFLINE_IMAGE=math-flashcards-update-test uv run --no-project desktop/tests/evidence.py native-update desktop/tests/fixtures -- env -u WAYLAND_DISPLAY xvfb-run -a -s '-screen 0 1600x1200x24' dbus-run-session -- uv run --upgrade desktop/tests/native.py --updates --offline
 
 [private]
 trace-costs trace:

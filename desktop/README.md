@@ -323,7 +323,7 @@ See [Anki's packaged deck documentation](https://docs.ankiweb.net/manual/importi
 | `just test-host tests/NAME.py` | One host test script that needs no browser |
 | `just desktop-editor-test` | Shared editor rendering, wrapping, and source edits in a browser |
 | `just desktop-source-test` | Side preservation and pair validation |
-| `just desktop-offline-test` | Package history and package generation in a Sage container with no network |
+| `just desktop-offline-test` | Package history and package generation in a container with no network, from the image that `OFFLINE_IMAGE` names |
 | `just desktop-corpus-test` | Each card range of `decks/` preserves its source and agrees with Pandoc |
 | `just desktop-diagram-test` | Local Quiver import, diagram creation/reimport, autosave and offline SVG in an actual Anki package |
 | `just desktop-installed-test --diagrams` | Real installed WebKit offline Quiver view/edit, asserting against clipped or illegibly small previews |
@@ -350,7 +350,8 @@ browser scenario for each user story, `just test-acceptance` adds the frontend b
 and the corpus check, and `just test-release` runs the native and installation checks. The browser checks
 install the Chromium build of the Playwright version they resolve.
 Native capture requires Xvfb, xdotool, and Tesseract with its English data. The
-update case also uses a session D-Bus, `unshare`, and `strace`. Tesseract waits
+update case also uses a session D-Bus, and a container with no network whose image adds
+WebKitGTK, `gio` and `strace` to `OFFLINE_IMAGE` (`desktop/tests/update.Dockerfile`). Tesseract waits
 for the rendered package status before native input activates an export.
 Timing cases also require WebKitWebDriver. They use the actual release WebView
 through [Tauri's automation interface](https://v2.tauri.app/develop/tests/webdriver/example/selenium/).
