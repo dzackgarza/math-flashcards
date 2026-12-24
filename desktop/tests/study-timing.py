@@ -152,24 +152,26 @@ def main(artifacts: Path) -> None:
                         }"""
                     )
                     page.get_by_role("button", name="Workspace", exact=True).click()
-                    page.clock.run_for(250)
+                    page.clock.resume()
                     with page.expect_response(
                         lambda response: (
                             response.url.endswith("/api/request")
                             and response.request.post_data_json.get("action")
-                            == "manifest"
+                            == "sources"
                         )
                     ):
                         page.get_by_role(
                             "button", name="Refresh workspace", exact=True
                         ).click()
-                    for _ in range(20):
-                        page.clock.run_for(50)
-                        page.wait_for_timeout(50)
+                    expect(
+                        page.get_by_text("Workspace checks complete", exact=True)
+                    ).to_be_visible(timeout=30000)
+                    page.clock.pause_at(
+                        page.evaluate("new Date(Date.now() + 1000).toISOString()")
+                    )
                     expect(page.get_by_role("status", name="Study")).to_have_text(
                         "Study cards ready"
                     )
-                    assert "sources" in sent, sent
                     assert "study-sync" not in sent, sent
                     assert page.evaluate("window.studyStatuses") == [], page.evaluate(
                         "window.studyStatuses"
