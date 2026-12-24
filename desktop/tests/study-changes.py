@@ -358,7 +358,7 @@ def main(artifacts: Path) -> None:
                     "restored": 0,
                     "failed": [],
                     "duplicates": [],
-                    "pending": 0,
+                    "pending": [],
                     "changed_cards": [],
                 }, noop
                 with closing(sqlite3.connect(record_path)) as record:
@@ -570,7 +570,7 @@ def main(artifacts: Path) -> None:
                 "restored": 0,
                 "failed": [],
                 "duplicates": [],
-                "pending": 0,
+                "pending": [],
                 "changed_cards": [],
             }, noop
             stop_host()

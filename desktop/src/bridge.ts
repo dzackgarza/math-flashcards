@@ -464,12 +464,16 @@ export const syncResultSchema = z.strictObject({
   moved: z.number().int(),
   removed: z.number().int(),
   restored: z.number().int(),
-  pending: z.number().int(),
+  pending: z.array(deckPathSchema),
   failed: z.array(
     z.strictObject({ path: deckPathSchema, message: z.string() }),
   ),
   duplicates: z.array(
-    z.strictObject({ card_id: cardIdSchema, paths: z.array(deckPathSchema) }),
+    z.strictObject({
+      path: deckPathSchema,
+      card_id: cardIdSchema,
+      paths: z.array(deckPathSchema),
+    }),
   ),
 });
 export const studyViewStartedSchema = z.strictObject({ view: rowIdSchema });
