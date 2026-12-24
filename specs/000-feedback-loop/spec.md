@@ -11,6 +11,7 @@
 |---|---|---|
 | `just test-file FILE [CASE]` (public) | `ai-test-focus --runner bun` on one `desktop/tests/*.test.ts` file or case | 60 s (ai-test-focus default) |
 | `just test-host FILE` (public) | `timeout 60 uv run FILE` for one host script under `desktop/` | 60 s |
+| `just test-native CHECK` (public) | One check of the release that is already built: `native`, `native-study`, `update`, `install` or `install-study` | 600 s |
 | `just test-commit` (commit gate) | `test` (`check-math`, `lint-prose-citations`, and `scripts/check-decks.py` in one Sage container process), `desktop-boundaries`, `desktop-types` (`tsc --noEmit`), `desktop-source-test` (four `bun test` files), and the `StudyLifecycle.cfg` machine check | none stated; 42.7 s at a load average of 8.0 to 9.0 (148 to 181 s for the last passing commits before 1ea72c48b) |
 | `just test-push` (push gate) | `test` | none stated |
 | `just test-tier1` (private) | `test-commit`, `desktop-offline-test` (two cases in a Sage container with no network), the study scenario and six study browser scenarios, the analysis test | constitution V: under five minutes; 265.8 s on 2026-12-05 ([001 plan](../001-in-app-review/plan.md), Timing triage) |
@@ -47,6 +48,7 @@ The gates use the prepared Python environment that `desktop/runtime.txt` names. 
 ### Functional Requirements
 
 - **FR-001**: The focused commands MUST be `just test-file` and `just test-host`, each bounded at 60 s. *Current state: met.*
+- **FR-006**: Each release check MUST have a focused command, `just test-native`, that runs it alone against the release that is already built. After a failure of one, correct it with this command before the whole of `just install` runs again. *Current state: met.*
 - **FR-002**: Tier 1 (`just test-tier1`) MUST complete, setup included, in under five minutes (constitution V). *Current state: met on 2026-12-05, at 265.8 s. `desktop-offline-test`, 20.3 s, joined the tier later and replaced the same cases of the commit gate.*
 - **FR-003**: The commit and push gates MUST hold only checks that take seconds and build, install and fetch nothing. *Current state: met. `desktop-dependencies` prepares each dependency; the gates run with it.*
 - **FR-004**: Each wrapped test run MUST keep its log and timings with the repository, identified by revision, environment, inputs and result (constitution XII). *Current state: met for runs wrapped by `desktop/tests/evidence.py` (`test-history/`). Runs through `ai-test-focus` keep their log under `<git-common-dir>/ai-review-ci/test-focus/`, outside Git ([ai#84](https://github.com/dzackgarza/ai/issues/84)).*

@@ -886,13 +886,13 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
         assert not failures, "\n".join(failures)
 
 
-def wait_for_text(text: str) -> None:
+def wait_for_text(text: str, *, top: int = 0) -> None:
     """Wait for rendered native state before sending the next input."""
     deadline = time.monotonic() + 30
     observed = ""
     with mss.MSS() as screen:
         while time.monotonic() < deadline:
-            shot = screen.grab({"left": 250, "top": 0, "width": 1190, "height": 200})
+            shot = screen.grab({"left": 250, "top": top, "width": 1190, "height": 200})
             result = subprocess.run(
                 ["tesseract", "stdin", "stdout", "--psm", "6"],
                 input=mss.tools.to_png(shot.rgb, shot.size),
@@ -903,6 +903,14 @@ def wait_for_text(text: str) -> None:
             if text in observed:
                 return
             time.sleep(0.1)
+        shot = screen.grab({"left": 0, "top": 0, "width": 1440, "height": 1000})
+        mss.tools.to_png(
+            shot.rgb,
+            shot.size,
+            output=str(
+                Path(__file__).parents[1] / "test-artifacts" / "native-wait.png"
+            ),
+        )
     raise AssertionError(f"Expected native text {text!r}; observed {observed!r}")
 
 
@@ -1367,9 +1375,9 @@ def main(
                         text=True,
                         timeout=30,
                     ).splitlines()[0]
-                    time.sleep(3)
+                    wait_for_text("Select a deck in the sidebar", top=440)
                     command_action("Precalculus")
-                    time.sleep(3)
+                    wait_for_text("30 cards")
                     package.write_bytes(b"external package edit")
                     source_path.write_text(
                         source_path.read_text().replace("after update", "after restart")
