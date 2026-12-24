@@ -39,6 +39,7 @@ export function SideEditor({
   mathjax,
   editable,
   onChange,
+  onCreate,
   onNewDiagram,
   onEditDiagram,
   workspace,
@@ -55,6 +56,7 @@ export function SideEditor({
   mathjax: MathJaxRuntime | null;
   editable: boolean;
   onChange: (value: string) => void;
+  onCreate?: () => void;
   onNewDiagram?: () => void;
   onEditDiagram?: (target: DiagramTarget) => void;
   workspace: string;
@@ -187,6 +189,7 @@ export function SideEditor({
         onCreateEditor={(created) => {
           setView(created);
           setDiagramCount(created.state.field(diagrams).targets.length);
+          onCreate?.();
         }}
         aria-label={label}
       />
