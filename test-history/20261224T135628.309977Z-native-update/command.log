@@ -1,0 +1,96 @@
+dbus-daemon[5980]: [session uid=0 pid=5980] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Installed 14 packages in 8ms
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.14.6 interpreter at: /root/.cache/uv/environments-v2/install-fbde77c538b00af1/bin/python3
+Creating virtual environment at: /tmp/flashcards-native-36ib2nb4/installation/math-flashcards/releases/release-mrt1o9q3/environment
+Activate with: source /tmp/flashcards-native-36ib2nb4/installation/math-flashcards/releases/release-mrt1o9q3/environment/bin/activate
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using script environment at: /tmp/flashcards-native-36ib2nb4/installation/math-flashcards/releases/release-mrt1o9q3/environment
+   Updating https://github.com/dzackgarza/ankdown-for-math (HEAD)
+    Updated https://github.com/dzackgarza/ankdown-for-math (a4db53a99562eadfd3742a930cd20761a02a1954)
+Resolved 34 packages in 1.32s
+Prepared 34 packages in 10ms
+Installed 34 packages in 10ms
+Bytecode compiled 1180 files in 601ms
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@a4db53a99562eadfd3742a930cd20761a02a1954)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+Traceback (most recent call last):
+  File "/home/user/lane4/desktop/linux/install.py", line 278, in <module>
+    app()
+    ~~~^^
+  File "/root/.cache/uv/environments-v2/install-fbde77c538b00af1/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/root/.cache/uv/environments-v2/install-fbde77c538b00af1/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/user/lane4/desktop/linux/install.py", line 274, in main
+    print(install(spec))
+          ~~~~~~~^^^^^^
+  File "/home/user/lane4/desktop/linux/install.py", line 216, in install
+    subprocess.run(["desktop-file-validate", str(staged_entry)], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'desktop-file-validate'
+Traceback (most recent call last):
+  File "/home/user/lane4/desktop/tests/native.py", line 1589, in <module>
+    app()
+    ~~~^^
+  File "/root/.cache/uv/environments-v2/native-0b7bd2a2ec798d9e/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/root/.cache/uv/environments-v2/native-0b7bd2a2ec798d9e/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/user/lane4/desktop/tests/native.py", line 1016, in main
+    subprocess.run(install_arguments, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['uv', 'run', '--upgrade', '/home/user/lane4/desktop/linux/install.py', '/home/user/lane4/desktop/src-tauri/target/release', '--data-dir', '/tmp/flashcards-native-36ib2nb4/installation', '--bin-dir', '/tmp/flashcards-native-36ib2nb4/commands']' returned non-zero exit status 1.

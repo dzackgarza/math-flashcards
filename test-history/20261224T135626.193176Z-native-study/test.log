@@ -1,0 +1,35 @@
+Traceback (most recent call last):
+  File "/home/user/lane4/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/user/lane4/desktop/tests/native-study.py", line 600, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/user/lane4/desktop/tests/native-study.py", line 124, in main
+    service.start()
+    ~~~~~~~~~~~~~^^
+  File "/root/.cache/uv/environments-v2/native-study-406fbccebc251282/lib/python3.14/site-packages/selenium/webdriver/common/service.py", line 109, in start
+    self._start_process(self._path)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/root/.cache/uv/environments-v2/native-study-406fbccebc251282/lib/python3.14/site-packages/selenium/webdriver/common/service.py", line 236, in _start_process
+    self.process = subprocess.Popen(
+                   ~~~~~~~~~~~~~~~~^
+        cmd,
+        ^^^^
+    ...<7 lines>...
+        **self.popen_kw,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/bin/WebKitWebDriver'

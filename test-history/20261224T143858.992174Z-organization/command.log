@@ -1,0 +1,13 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+1: starting server using command "bunx vite --host 127.0.0.1 --port 1421"
+and when url "[ 'http-get://127.0.0.1:1421' ]" is responding with HTTP status code 200
+running tests using command "uv run /home/user/lane4/desktop/tests/organization.py --workspace /tmp/flashcards-organize-ltldxehe/workspace"
+
+
+  VITE v8.4.6  ready in 310 ms
+
+  ➜  Local:   http://127.0.0.1:1421/
+[vite-plugin-static-copy] Collected 386 items.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Tree drag merges decks, moves and reorders cards, and splits through a new deck; the context menu renames and deletes decks; every out-of-date package updates at once.

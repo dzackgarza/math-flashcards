@@ -1,0 +1,207 @@
+dbus-daemon[1522]: [session uid=0 pid=1522] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.14.6 interpreter at: /root/.cache/uv/environments-v2/install-fbde77c538b00af1/bin/python3
+Creating virtual environment at: /tmp/flashcards-native-hrw51u_k/installation/math-flashcards/releases/release-2zhkdlk3/environment
+Activate with: source /tmp/flashcards-native-hrw51u_k/installation/math-flashcards/releases/release-2zhkdlk3/environment/bin/activate
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using script environment at: /tmp/flashcards-native-hrw51u_k/installation/math-flashcards/releases/release-2zhkdlk3/environment
+   Updating https://github.com/dzackgarza/ankdown-for-math (HEAD)
+    Updated https://github.com/dzackgarza/ankdown-for-math (952665762ee54fd8643e0afd608af7a82cb26680)
+Resolved 34 packages in 1.43s
+   Building ankdown @ git+https://github.com/dzackgarza/ankdown-for-math@952665762ee54fd8643e0afd608af7a82cb26680
+      Built ankdown @ git+https://github.com/dzackgarza/ankdown-for-math@952665762ee54fd8643e0afd608af7a82cb26680
+Prepared 34 packages in 234ms
+Installed 34 packages in 7ms
+Bytecode compiled 1180 files in 543ms
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@952665762ee54fd8643e0afd608af7a82cb26680)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+/tmp/flashcards-native-hrw51u_k/installation/applications/dev.math.flashcards.desktop
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+dbus-daemon[1522]: [session uid=0 pid=1522] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.2' (uid=0 pid=1788 comm="/tmp/flashcards-native-hrw51u_k/installation/math-")
+dbus-daemon[1522]: [session uid=0 pid=1522] Activating service name='org.freedesktop.portal.Documents' requested by ':1.3' (uid=0 pid=1795 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[1522]: [session uid=0 pid=1522] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.4' (uid=0 pid=1801 comm="/usr/libexec/xdg-document-portal")
+dbus-daemon[1522]: [session uid=0 pid=1522] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[1522]: [session uid=0 pid=1522] Successfully activated service 'org.freedesktop.portal.Documents'
+Ignoring invalid max threads value 4294967295 > max (100000).
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.867: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.867: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+dbus-daemon[1522]: [session uid=0 pid=1522] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.3' (uid=0 pid=1795 comm="/usr/libexec/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:1817): dbind-WARNING **: 14:11:22.881: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(xdg-desktop-portal-gtk:1817): xdg-desktop-portal-gtk-WARNING **: 14:11:22.884: error: Could not connect: No such file or directory
+
+dbus-daemon[1522]: [session uid=0 pid=1522] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.903: Failed to create RealtimeKit proxy: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.903: No skeleton to export
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.903: Choosing gtk.portal for org.freedesktop.impl.portal.FileChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.905: Choosing gtk.portal for org.freedesktop.impl.portal.AppChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.906: Choosing gtk.portal for org.freedesktop.impl.portal.Print as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.907: Choosing gtk.portal for org.freedesktop.impl.portal.Notification as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.907: Choosing gtk.portal for org.freedesktop.impl.portal.Inhibit as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.908: Choosing gtk.portal for org.freedesktop.impl.portal.Access as a last-resort fallback
+[W][02000.378929] pw.conf      | [          conf.c: 1031 try_load_conf()] can't load config client.conf: No such file or directory
+[E][02000.378949] pw.conf      | [          conf.c: 1060 pw_conf_load_conf_for_context()] can't load config client.conf: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.910: Failed connect to PipeWire: Couldn't create PipeWire context
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.910: Choosing gtk.portal for org.freedesktop.impl.portal.Account as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.911: Choosing gtk.portal for org.freedesktop.impl.portal.Email as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1795): xdg-desktop-portal-WARNING **: 14:11:22.911: Choosing gtk.portal for org.freedesktop.impl.portal.DynamicLauncher as a last-resort fallback
+dbus-daemon[1522]: [session uid=0 pid=1522] Successfully activated service 'org.freedesktop.portal.Desktop'
+WM_CLASS(STRING) = "desktop", "Desktop"
+
+Native window: 4194307
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.14.6 interpreter at: /root/.cache/uv/environments-v2/install-fbde77c538b00af1/bin/python3
+Creating virtual environment at: /tmp/flashcards-native-hrw51u_k/installation/math-flashcards/releases/release-q6sce__n/environment
+Activate with: source /tmp/flashcards-native-hrw51u_k/installation/math-flashcards/releases/release-q6sce__n/environment/bin/activate
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using script environment at: /tmp/flashcards-native-hrw51u_k/installation/math-flashcards/releases/release-q6sce__n/environment
+   Updating https://github.com/dzackgarza/ankdown-for-math (HEAD)
+    Updated https://github.com/dzackgarza/ankdown-for-math (952665762ee54fd8643e0afd608af7a82cb26680)
+Resolved 34 packages in 1.40s
+Prepared 34 packages in 9ms
+Installed 34 packages in 10ms
+Bytecode compiled 1180 files in 772ms
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@952665762ee54fd8643e0afd608af7a82cb26680)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+/tmp/flashcards-native-hrw51u_k/installation/applications/dev.math.flashcards.desktop
+Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+Traceback (most recent call last):
+  File "/home/user/lane4/desktop/tests/native.py", line 1371, in main
+    window = subprocess.check_output(
+             ~~~~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<8 lines>...
+        timeout=30,
+        ^^^^^^^^^^^
+    ).splitlines()[0]
+    ^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['xdotool', 'search', '--sync', '--onlyvisible', '--name', 'Math Flashcards']' timed out after 30 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/lane4/desktop/tests/native.py", line 1594, in <module>
+    app()
+    ~~~^^
+  File "/root/.cache/uv/environments-v2/native-0b7bd2a2ec798d9e/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/root/.cache/uv/environments-v2/native-0b7bd2a2ec798d9e/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/user/lane4/desktop/tests/native.py", line 997, in main
+    ExitStack() as cleanup,
+    ~~~~~~~~~^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/contextlib.py", line 619, in __exit__
+    raise exc
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/contextlib.py", line 604, in __exit__
+    if cb(*exc_details):
+       ~~^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/contextlib.py", line 482, in _exit_wrapper
+    callback(*args, **kwds)
+    ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['docker', 'rm', '--force', '00ef592f869a75ccc0e6d4961b88184cb2868a90e66cf2c31ba41322dc43e4a7']' returned non-zero exit status 1.

@@ -1,0 +1,114 @@
+dbus-daemon[32503]: [session uid=0 pid=32503] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.14.6 interpreter at: /root/.cache/uv/environments-v2/install-fbde77c538b00af1/bin/python3
+Creating virtual environment at: /tmp/flashcards-native-whwktz11/installation/math-flashcards/releases/release-o_5jxq12/environment
+Activate with: source /tmp/flashcards-native-whwktz11/installation/math-flashcards/releases/release-o_5jxq12/environment/bin/activate
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using script environment at: /tmp/flashcards-native-whwktz11/installation/math-flashcards/releases/release-o_5jxq12/environment
+   Updating https://github.com/dzackgarza/ankdown-for-math (HEAD)
+    Updated https://github.com/dzackgarza/ankdown-for-math (a4db53a99562eadfd3742a930cd20761a02a1954)
+Resolved 34 packages in 1.27s
+Prepared 34 packages in 9ms
+Installed 34 packages in 7ms
+Bytecode compiled 1180 files in 534ms
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@a4db53a99562eadfd3742a930cd20761a02a1954)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+/tmp/flashcards-native-whwktz11/installation/applications/dev.math.flashcards.desktop
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+dbus-daemon[32503]: [session uid=0 pid=32503] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.2' (uid=0 pid=32709 comm="/tmp/flashcards-native-whwktz11/installation/math-")
+dbus-daemon[32503]: [session uid=0 pid=32503] Activating service name='org.freedesktop.portal.Documents' requested by ':1.3' (uid=0 pid=32716 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[32503]: [session uid=0 pid=32503] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.4' (uid=0 pid=32722 comm="/usr/libexec/xdg-document-portal")
+dbus-daemon[32503]: [session uid=0 pid=32503] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[32503]: [session uid=0 pid=32503] Successfully activated service 'org.freedesktop.portal.Documents'
+Ignoring invalid max threads value 4294967295 > max (100000).
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.422: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.422: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+dbus-daemon[32503]: [session uid=0 pid=32503] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.3' (uid=0 pid=32716 comm="/usr/libexec/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:32738): dbind-WARNING **: 14:09:44.433: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(xdg-desktop-portal-gtk:32738): xdg-desktop-portal-gtk-WARNING **: 14:09:44.436: error: Could not connect: No such file or directory
+
+dbus-daemon[32503]: [session uid=0 pid=32503] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.457: Failed to create RealtimeKit proxy: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.457: No skeleton to export
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.457: Choosing gtk.portal for org.freedesktop.impl.portal.FileChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.458: Choosing gtk.portal for org.freedesktop.impl.portal.AppChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.458: Choosing gtk.portal for org.freedesktop.impl.portal.Print as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.459: Choosing gtk.portal for org.freedesktop.impl.portal.Notification as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.459: Choosing gtk.portal for org.freedesktop.impl.portal.Inhibit as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.460: Choosing gtk.portal for org.freedesktop.impl.portal.Access as a last-resort fallback
+[W][01901.930779] pw.conf      | [          conf.c: 1031 try_load_conf()] can't load config client.conf: No such file or directory
+[E][01901.930808] pw.conf      | [          conf.c: 1060 pw_conf_load_conf_for_context()] can't load config client.conf: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.462: Failed connect to PipeWire: Couldn't create PipeWire context
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.462: Choosing gtk.portal for org.freedesktop.impl.portal.Account as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.463: Choosing gtk.portal for org.freedesktop.impl.portal.Email as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:32716): xdg-desktop-portal-WARNING **: 14:09:44.464: Choosing gtk.portal for org.freedesktop.impl.portal.DynamicLauncher as a last-resort fallback
+dbus-daemon[32503]: [session uid=0 pid=32503] Successfully activated service 'org.freedesktop.portal.Desktop'
+WM_CLASS(STRING) = "desktop", "Desktop"
+
+Native window: 4194307
+15eb484f95a8fd8cc1f5953ff123ec893ca0cad08cd55deafd7ab0584982305c
+Traceback (most recent call last):
+  File "/home/user/lane4/desktop/tests/native.py", line 1589, in <module>
+    app()
+    ~~~^^
+  File "/root/.cache/uv/environments-v2/native-0b7bd2a2ec798d9e/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/root/.cache/uv/environments-v2/native-0b7bd2a2ec798d9e/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/user/lane4/desktop/tests/native.py", line 1206, in main
+    wait_for_text("or start a new store")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lane4/desktop/tests/native.py", line 914, in wait_for_text
+    raise AssertionError(f"Expected native text {text!r}; observed {observed!r}")
+AssertionError: Expected native text 'or start a new store'; observed "Action failed x [Ermo 2] No such file or directory: '/home/user/lane4/deckse-whwktz11' Category Theory + © Checking Anki package... = 33 cards Q Card 1 of 33 {@ Delete card"
