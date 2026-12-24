@@ -74,7 +74,7 @@ desktop-dependencies:
     [ -d desktop/.renderer ] || env -u GIT_INDEX_FILE git clone --quiet --filter=tree:0 --sparse --branch main https://github.com/dzackgarza/pandoc-config desktop/.renderer
     env -u GIT_INDEX_FILE git -C desktop/.renderer sparse-checkout set styles filters templates
     env -u GIT_INDEX_FILE git -C desktop/.renderer pull --quiet --ff-only --no-recurse-submodules
-    cd desktop && bun update
+    cd desktop && bun update --backend=copyfile
     cd desktop/src-tauri && cargo update --quiet
     uv run --upgrade desktop/backend.py prepare
     "$(cat desktop/runtime.txt)" -I desktop/scripts/anki-release.py
