@@ -1,3 +1,11 @@
+ai_review_ci_schema_version := "1"
+ai_review_ci_profile := "rust"
+ai_review_ci_ref := "main"
+ai_review_ci_release_channel := "main"
+ai_review_ci_workflow_template_version := "1"
+ai_review_ci_local_delegation := "global-justfile"
+ai_review_ci_default_branch := "main"
+
 [private]
 default:
     @just --list
@@ -27,15 +35,21 @@ lint-prose-citations:
     uv run --offline scripts/lint-prose-citations.py
 
 [private]
-test-push: test
+test-push: && test
+    @just -f ~/ai-review-ci/justfiles/rust.just -d . test-push
 
 [private]
-test-commit: test desktop-boundaries desktop-types desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg")
+test-ci:
+    @just -f ~/ai-review-ci/justfiles/rust.just -d . test-ci
 
-[doc("Run one test file under desktop/, as tests/NAME.test.ts, or one exact case of it")]
+[private]
+test-commit: && test desktop-boundaries desktop-types desktop-source-test (machine "specs/001-in-app-review/machines/StudyLifecycle.cfg")
+    @just -f ~/ai-review-ci/justfiles/rust.just -d . test-commit
+
+[doc("Run one test file, as tests/NAME.test.ts or desktop/tests/NAME.test.ts, or one exact case of it")]
 [working-directory("desktop")]
 test-file file case="":
-    ai-test-focus --runner bun --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
+    ai-test-focus --runner bun --file {{quote(trim_start_match(file, "desktop/"))}} {{if case == "" { "" } else { "--case " + quote(case) }}}
 
 [doc("Run one host test script under desktop/ that needs no browser, as tests/study-core.py, or one named case of it")]
 [working-directory("desktop")]
