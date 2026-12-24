@@ -1,0 +1,124 @@
+Downloading selenium (11.7MiB)
+ Downloaded selenium
+Installed 24 packages in 21ms
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=1000 pid=3910238 comm="/home/dzack/gitclones/math-flashcards/desktop/src-")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.gtk.vfs.Daemon' requested by ':1.1' (uid=1000 pid=3910253 comm="/usr/lib/at-spi-bus-launcher")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Successfully activated service 'org.a11y.Bus'
+fusermount3: failed to access mountpoint /run/user/1000/gvfs: Permission denied
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=3910275 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.4' (uid=1000 pid=3910238 comm="/home/dzack/gitclones/math-flashcards/desktop/src-")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+error: fuse init failed: /run/user/1000/doc is in use by another instance
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.528: Document portal fuse mount point unknown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name :1.7 was not provided by any .service files
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910317): Gtk-WARNING **: 11:17:51.538: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910321): Gtk-WARNING **: 11:17:51.550: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910326): Gtk-WARNING **: 11:17:51.572: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.573: Failed to create settings proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.573: Not providing Settings portal: No working backend
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910329): Gtk-WARNING **: 11:17:51.586: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.588: Failed to create file chooser proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910357): Gtk-WARNING **: 11:17:51.596: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.598: Failed to create app chooser proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910360): Gtk-WARNING **: 11:17:51.611: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.612: Failed to create print proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910365): Gtk-WARNING **: 11:17:51.626: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.627: Failed to create notification proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910368): Gtk-WARNING **: 11:17:51.635: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.637: Failed to create inhibit proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.637: The location portal requires an access impl
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.637: The camera portal requires an access impl
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.637: Choosing wlr.portal for org.freedesktop.impl.portal.Screenshot via the deprecated UseIn key
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.637: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.637: The screenshot portal requires an access impl
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910371): Gtk-WARNING **: 11:17:51.646: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.648: Failed to create account proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910374): Gtk-WARNING **: 11:17:51.661: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.662: Failed to create email proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:3910377): Gtk-WARNING **: 11:17:51.672: cannot open display: :107
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.674: Failed to create dynamic_launcher proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.gtk: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.674: Choosing wlr.portal for org.freedesktop.impl.portal.ScreenCast via the deprecated UseIn key
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.wlr' requested by ':1.5' (uid=1000 pid=3910299 comm="/usr/lib/xdg-desktop-portal")
+2026/12/24 11:17:51 [ERROR] - wayland: failed to connect to display
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.impl.portal.desktop.wlr' failed: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+
+(/usr/lib/xdg-desktop-portal:3910299): xdg-desktop-portal-WARNING **: 11:17:51.682: Failed to create screen cast proxy: Error calling StartServiceByName for org.freedesktop.impl.portal.desktop.wlr: Process org.freedesktop.impl.portal.desktop.wlr exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=3910275 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+WM_CLASS(STRING) = "desktop", "Desktop"
+
+Native window: 4194308
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=3910275 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+Second launch exits and focuses the existing window.
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=3910275 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=3910275 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=3910275 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=3910275 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=3910275 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.3' (uid=1000 pid=3910275 comm="/usr/bin/dbus-broker-launch --config-file=/usr/sha")
+dbus-daemon[3910058]: [session uid=1000 pid=3910058 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+Native app opens the default workspace, saves workspace changes, and restores them after restart.
+A connection to the bus can't be made
+XIO:  fatal IO error 11 (Resource temporarily unavailable) on X server ":107"
+      after 0 requests (0 known processed) with 0 events remaining.

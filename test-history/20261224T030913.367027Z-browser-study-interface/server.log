@@ -1,0 +1,15 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.4.5  ready in 275 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+127.0.0.1 - - [24/Dec/2026 11:10:56] "GET /picture.svg HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 11:10:56] "GET /picture.svg HTTP/1.1" 200 -
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261224T030917.557687Z-study-interface
+error: recipe `desktop-web` was terminated on line 112 by signal 2
