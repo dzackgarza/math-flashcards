@@ -1,0 +1,49 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.14.6 interpreter at: /tmp/flashcards-installed-study-s4cok606/cache/uv/environments-v2/install-fbde77c538b00af1/bin/python3
+Creating virtual environment at: /tmp/flashcards-installed-study-s4cok606/data/math-flashcards/releases/release-jjiizyll/environment
+Activate with: source /tmp/flashcards-installed-study-s4cok606/data/math-flashcards/releases/release-jjiizyll/environment/bin/activate
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using script environment at: /tmp/flashcards-installed-study-s4cok606/data/math-flashcards/releases/release-jjiizyll/environment
+   Updating https://github.com/dzackgarza/ankdown-for-math (HEAD)
+    Updated https://github.com/dzackgarza/ankdown-for-math (a4db53a99562eadfd3742a930cd20761a02a1954)
+Resolved 34 packages in 1.26s
+Prepared 34 packages in 11ms
+Installed 34 packages in 9ms
+Bytecode compiled 1180 files in 584ms
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@a4db53a99562eadfd3742a930cd20761a02a1954)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+/tmp/flashcards-installed-study-s4cok606/data/applications/dev.math.flashcards.desktop
