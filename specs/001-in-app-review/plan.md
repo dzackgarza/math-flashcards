@@ -44,7 +44,7 @@ inside the app.
 
 **Language/Version**: Python ≥ 3.12 (bridge; the prepared runtime is 3.14), TypeScript with React (window), Rust (Tauri 2 shell), Lua (Pandoc filters)
 
-**Primary Dependencies**: `anki` (PyPI wheel, new), Python's `sqlite3` (standard library, for the learning record and for the read-only connection of the analyses), `tauri-plugin-single-instance` (new), Import Linter (new, commit gate only, through `uvx`), Pydantic, filelock (guards the derived data and the caches of the bridge, not the store), platformdirs, `@dzack/pandoc-editor`, the existing Lezer Pandoc parser, MathJax 4, Mantine, Zod, Tauri 2
+**Primary Dependencies**: `anki` (PyPI wheel, new), Python's `sqlite3` (standard library, for the learning record and for the read-only connection of the analyses), `tauri-plugin-single-instance` (new), Import Linter (new, commit gate only, through `uvx`), Pydantic, filelock (guards the derived data and the caches of the bridge, not the store), platformdirs, `@dzack/pandoc-editor`, the existing Lezer Pandoc parser, MathJax 4, Mantine, Zod, Tauri 2; for the generated study contract, json-schema-to-typescript and Ajv (build only)
 
 **Storage**: One store for each workspace under `user_data_path("math-flashcards")/study/<store ID>/`: an Anki collection (SQLite) with its media folder, the learning record `record.sqlite3` (SQLite, schema owned by the app, rows only inserted) with `record-media/` and `record-assets/`, `store.json`, and `backups/` with Anki `.colpkg` files and record copies
 
@@ -147,7 +147,8 @@ desktop/
 │       └── calibration.py
 ├── .importlinter            # new: the import contracts between the parts
 ├── src/                     # THE INTERFACE
-│   ├── bridge.ts            # Zod schemas and request types for the study and analysis actions
+│   ├── bridge.ts            # requests to the backend; Zod schemas of the other actions
+│   ├── generated/           # study types and validators, generated from study/values.py
 │   ├── study-screen.tsx     # new: study screen, attach list, settings, record location, copy, fit, finished state
 │   ├── study.ts             # new: session state, timing of reveal, grade, focus, and editor views, sync loop, count tree mapping
 │   ├── statistics.tsx       # new: list of analyses and one renderer for every result table

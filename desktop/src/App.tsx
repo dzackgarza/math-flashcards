@@ -152,6 +152,7 @@ import {
   type PackageCheck,
   StudyError,
   studyRereadSchema,
+  studyDoneSchema,
 } from "./bridge";
 
 type Task = "Idle" | "Loading" | "Generating" | "Organizing";
@@ -368,7 +369,9 @@ export default function App() {
   const [statisticsRecord, setStatisticsRecord] = useState<string | null>(null);
   const studyCurrent = useRef(study);
   studyCurrent.current = study;
-  const studyEnding = useRef<Promise<Record<string, never>> | null>(null);
+  const studyEnding = useRef<Promise<z.infer<typeof studyDoneSchema>> | null>(
+    null,
+  );
   const [attachment, setAttachment] = useState<Extract<
     StudyOpen,
     { state: "Unattached" }
@@ -1245,7 +1248,7 @@ export default function App() {
   function endStudy(session: number) {
     studyEnding.current ??= request(
       { action: "study-end", workspace, session },
-      z.strictObject({}),
+      studyDoneSchema,
     ).finally(() => {
       studyEnding.current = null;
     });

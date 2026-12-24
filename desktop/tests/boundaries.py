@@ -68,6 +68,9 @@ def main() -> None:
     contract = (
         DESKTOP.parent / "specs/001-in-app-review/contracts/study-bridge.md"
     ).read_text()
+    assert sorted(sent_actions(GENERATED, sources[GENERATED])) == sorted(
+        CONTRACT_ACTION.findall(contract)
+    )
     assert not interface_violations(capabilities, sources, contract), (
         interface_violations(capabilities, sources, contract)
     )
@@ -95,10 +98,8 @@ def main() -> None:
         ),
         (
             {},
-            {
-                probe: 'export const studyRequestSchema = z.union([z.literal("study-erase")]);\n'
-            },
-            [f"{probe}: study-erase"],
+            {GENERATED: 'action: "study-open" | "study-erase";\n'},
+            [f"{GENERATED}: study-erase"],
         ),
     )
     for granted, written, expected in cases:
@@ -109,22 +110,20 @@ def main() -> None:
     print("The window keeps to the study bridge contract.")
 
 
+GENERATED = DESKTOP / "src/generated/study.d.ts"
 WINDOW_FILE_ACCESS = {"fs:allow-watch", "fs:allow-unwatch"}
 FILE_SYSTEM_IMPORT = re.compile(
     r"import\s*\{([^}]*)\}\s*from\s*\"@tauri-apps/plugin-fs\""
 )
 SQL_IMPORT = re.compile(r"from\s*\"(@tauri-apps/plugin-sql[^\"]*)\"")
 STUDY_ACTION = re.compile(r"action:\s*\"(study-[a-z-]+)\"")
-SCHEMA_ACTION = re.compile(r"\"(study-[a-z-]+)\"")
+GENERATED_ACTION = re.compile(r"\"(study-[a-z-]+)\"")
 CONTRACT_ACTION = re.compile(r"^\| `(study-[a-z-]+)` \|", re.M)
 
 
-def sent_actions(text: str) -> list[str]:
-    actions = STUDY_ACTION.findall(text)
-    start = text.find("export const studyRequestSchema")
-    if start >= 0:
-        actions += SCHEMA_ACTION.findall(text[start : text.index("]);", start)])
-    return list(dict.fromkeys(actions))
+def sent_actions(path: Path, text: str) -> list[str]:
+    pattern = GENERATED_ACTION if path == GENERATED else STUDY_ACTION
+    return list(dict.fromkeys(pattern.findall(text)))
 
 
 def interface_violations(
@@ -152,7 +151,7 @@ def interface_violations(
     actions = [
         f"{path}: {action}"
         for path, text in sources.items()
-        for action in sent_actions(text)
+        for action in sent_actions(path, text)
         if action not in allowed
     ]
     return granted + imported + actions
