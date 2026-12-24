@@ -1,0 +1,184 @@
+[2026-12-24][04:32:59][desktop_lib][INFO] event=app-start release=0.1.0 pid=882286 os=linux arch=x86_64
+[2026-12-24][04:32:59][desktop_lib][INFO] event=request-started action=assets input_bytes=19
+[2026-12-24][04:32:59][desktop_lib][INFO] event=request-started action=cached-manifest input_bytes=105
+[2026-12-24][04:32:59][desktop_lib][INFO] event=backend-started action=assets
+[2026-12-24][04:32:59][desktop_lib][INFO] event=backend-started action=cached-manifest
+[2026-12-24][04:33:00][desktop_lib][INFO] event=backend-exited action=assets status=exit status: 0
+[2026-12-24][04:33:00][desktop_lib][INFO] event=request-completed action=assets outcome=ok elapsed_ms=278.71997
+[2026-12-24][04:33:00][desktop_lib][INFO] event=backend-exited action=cached-manifest status=exit status: 0
+[2026-12-24][04:33:00][desktop_lib][INFO] event=request-completed action=cached-manifest outcome=ok elapsed_ms=509.044184
+[2026-12-24][04:33:00][desktop_lib][INFO] event=request-started action=manifest input_bytes=98
+[2026-12-24][04:33:00][desktop_lib][INFO] event=backend-started action=manifest
+[2026-12-24][04:33:00][desktop_lib][INFO] event=backend-exited action=manifest status=exit status: 0
+[2026-12-24][04:33:00][desktop_lib][INFO] event=request-completed action=manifest outcome=ok elapsed_ms=248.93104699999998
+[2026-12-24][04:33:00][desktop_lib][INFO] event=request-started action=compile-diagrams input_bytes=102
+[2026-12-24][04:33:00][desktop_lib][INFO] event=backend-started action=compile-diagrams
+[2026-12-24][04:33:00][desktop_lib][INFO] event=request-started action=cache-manifest input_bytes=104
+[2026-12-24][04:33:00][desktop_lib][INFO] event=request-started action=sources input_bytes=157
+[2026-12-24][04:33:00][desktop_lib][INFO] event=backend-started action=cache-manifest
+[2026-12-24][04:33:00][desktop_lib][INFO] event=backend-started action=sources
+[2026-12-24][04:33:00][desktop_lib][INFO] event=request-started action=study-open input_bytes=85
+[2026-12-24][04:33:00][desktop_lib][INFO] event=request-started action=study-open input_bytes=85
+[2026-12-24][04:33:00][desktop_lib][INFO] event=study-host-started pid=882791 elapsed_ms=0.388326
+[2026-12-24][04:33:01][desktop_lib][INFO] event=backend-exited action=sources status=exit status: 0
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-completed action=sources outcome=ok elapsed_ms=272.222046
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-started action=cached-checks input_bytes=239
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-started action=study-open input_bytes=85
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-started action=search input_bytes=497
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-started action=problems input_bytes=575
+[2026-12-24][04:33:01][desktop_lib][INFO] event=backend-exited action=cache-manifest status=exit status: 0
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-completed action=cache-manifest outcome=ok elapsed_ms=468.98321300000003
+[2026-12-24][04:33:01][desktop_lib][INFO] event=backend-started action=cached-checks
+[2026-12-24][04:33:01][desktop_lib][INFO] event=backend-exited action=cached-checks status=exit status: 0
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-completed action=cached-checks outcome=ok elapsed_ms=473.287694
+[2026-12-24][04:33:01][desktop_lib][INFO] event=backend-started action=search
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-started action=checks input_bytes=232
+[2026-12-24][04:33:01][desktop_lib][INFO] event=backend-exited action=search status=exit status: 0
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-completed action=search outcome=ok elapsed_ms=723.2511820000001
+[2026-12-24][04:33:01][desktop_lib][INFO] event=backend-started action=problems
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-started action=store-search input_bytes=2973
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=1105.764647
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=1107.0074459999998
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=848.130987
+[2026-12-24][04:33:01][desktop_lib][INFO] event=request-started action=study-sync input_bytes=3144
+[2026-12-24][04:33:02][desktop_lib][INFO] event=backend-exited action=problems status=exit status: 0
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-completed action=problems outcome=ok elapsed_ms=1034.675909
+[2026-12-24][04:33:02][desktop_lib][INFO] event=backend-started action=checks
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-completed action=study-sync outcome=ok elapsed_ms=291.369954
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=2.263356
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-started action=store-problems input_bytes=623
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-started action=study-open input_bytes=88
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=2.1094880000000003
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-started action=study-open input_bytes=88
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=2.8159359999999998
+[2026-12-24][04:33:02][desktop_lib][INFO] event=backend-exited action=checks status=exit status: 0
+[2026-12-24][04:33:02][desktop_lib][INFO] event=request-completed action=checks outcome=ok elapsed_ms=1268.574083
+[2026-12-24][04:33:02][desktop_lib][INFO] event=backend-started action=store-search
+[2026-12-24][04:33:03][desktop_lib][INFO] event=request-started action=study-open input_bytes=88
+[2026-12-24][04:33:03][desktop_lib][INFO] event=study-host-reaped pid=882791
+[2026-12-24][04:33:03][desktop_lib][INFO] event=study-host-started pid=883233 elapsed_ms=0.259514
+[2026-12-24][04:33:03][desktop_lib][INFO] event=backend-exited action=store-search status=exit status: 0
+[2026-12-24][04:33:03][desktop_lib][INFO] event=request-completed action=store-search outcome=ok elapsed_ms=1352.0070770000002
+[2026-12-24][04:33:03][desktop_lib][INFO] event=backend-started action=store-problems
+[2026-12-24][04:33:03][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=347.395609
+[2026-12-24][04:33:03][desktop_lib][INFO] event=request-started action=study-attach input_bytes=171
+[2026-12-24][04:33:03][desktop_lib][ERROR] event=request-completed action=study-attach outcome=error elapsed_ms=3.416762 error={"kind":"UnknownStore","message":"Unknown store: 00000000-0000-0000-0000-000000000000"}
+[2026-12-24][04:33:03][desktop_lib][INFO] event=request-started action=load input_bytes=113
+[2026-12-24][04:33:03][desktop_lib][INFO] event=backend-started action=load
+[2026-12-24][04:33:03][desktop_lib][INFO] event=backend-exited action=store-problems status=exit status: 0
+[2026-12-24][04:33:03][desktop_lib][INFO] event=request-completed action=store-problems outcome=ok elapsed_ms=1121.871747
+[2026-12-24][04:33:03][desktop_lib][INFO] event=backend-exited action=load status=exit status: 0
+[2026-12-24][04:33:03][desktop_lib][INFO] event=request-completed action=load outcome=ok elapsed_ms=336.444904
+[2026-12-24][04:33:03][desktop_lib][INFO] event=request-started action=checks input_bytes=194
+[2026-12-24][04:33:03][desktop_lib][INFO] event=backend-started action=checks
+[2026-12-24][04:33:04][desktop_lib][INFO] event=request-started action=study-view-start input_bytes=143
+[2026-12-24][04:33:04][desktop_lib][INFO] event=request-completed action=study-view-start outcome=ok elapsed_ms=55.875463
+[2026-12-24][04:33:04][desktop_lib][INFO] event=request-started action=study-viewed input_bytes=128
+[2026-12-24][04:33:04][desktop_lib][INFO] event=request-completed action=study-viewed outcome=ok elapsed_ms=17.401388999999998
+[2026-12-24][04:33:04][desktop_lib][INFO] event=request-started action=study-view-start input_bytes=134
+[2026-12-24][04:33:04][desktop_lib][INFO] event=request-completed action=study-view-start outcome=ok elapsed_ms=32.107279000000005
+[2026-12-24][04:33:05][desktop_lib][INFO] event=backend-exited action=checks status=exit status: 0
+[2026-12-24][04:33:05][desktop_lib][INFO] event=request-completed action=checks outcome=ok elapsed_ms=1499.072236
+[2026-12-24][04:33:05][desktop_lib][INFO] event=request-started action=study-open input_bytes=85
+[2026-12-24][04:33:05][desktop_lib][INFO] event=request-completed action=study-open outcome=ok elapsed_ms=2.734598
+[2026-12-24][04:33:05][desktop_lib][INFO] event=request-started action=manifest input_bytes=98
+[2026-12-24][04:33:05][desktop_lib][INFO] event=backend-started action=manifest
+[2026-12-24][04:33:06][desktop_lib][INFO] event=backend-exited action=manifest status=exit status: 0
+[2026-12-24][04:33:06][desktop_lib][INFO] event=request-completed action=manifest outcome=ok elapsed_ms=395.953569
+[2026-12-24][04:33:06][desktop_lib][INFO] event=request-started action=saved-sources input_bytes=163
+[2026-12-24][04:33:06][desktop_lib][INFO] event=backend-started action=saved-sources
+[2026-12-24][04:33:06][desktop_lib][INFO] event=backend-exited action=saved-sources status=exit status: 0
+[2026-12-24][04:33:06][desktop_lib][INFO] event=request-completed action=saved-sources outcome=ok elapsed_ms=388.77412
+[2026-12-24][04:33:06][desktop_lib][INFO] event=request-started action=study-sync input_bytes=3144
+[2026-12-24][04:33:06][desktop_lib][INFO] event=request-completed action=study-sync outcome=ok elapsed_ms=10.856009
+[2026-12-24][04:33:06][desktop_lib][INFO] event=request-started action=study-viewed input_bytes=129
+[2026-12-24][04:33:06][desktop_lib][INFO] event=request-completed action=study-viewed outcome=ok elapsed_ms=14.708834000000001
+[2026-12-24][04:33:06][desktop_lib][INFO] event=request-started action=study-begin input_bytes=115
+[2026-12-24][04:33:06][desktop_lib][INFO] event=request-completed action=study-begin outcome=ok elapsed_ms=40.86314
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=120
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=12.197417999999999
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-started action=study-answer input_bytes=189
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=71.051908
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=1.8112810000000001
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=120
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=7.179602999999999
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-started action=study-answer input_bytes=190
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=50.975341
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:07][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=2.586832
+[2026-12-24][04:33:08][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=120
+[2026-12-24][04:33:08][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=16.491417000000002
+[2026-12-24][04:33:08][desktop_lib][INFO] event=request-started action=study-answer input_bytes=189
+[2026-12-24][04:33:08][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=57.940922
+[2026-12-24][04:33:08][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:08][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=2.630266
+[2026-12-24][04:33:09][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=120
+[2026-12-24][04:33:09][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=14.550811
+[2026-12-24][04:33:09][desktop_lib][INFO] event=request-started action=study-answer input_bytes=190
+[2026-12-24][04:33:09][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=64.431771
+[2026-12-24][04:33:09][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:09][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=2.52471
+[2026-12-24][04:33:09][desktop_lib][INFO] event=request-started action=render-diagram input_bytes=181
+[2026-12-24][04:33:09][desktop_lib][INFO] event=backend-started action=render-diagram
+[2026-12-24][04:33:09][desktop_lib][INFO] event=backend-exited action=render-diagram status=exit status: 0
+[2026-12-24][04:33:09][desktop_lib][INFO] event=request-completed action=render-diagram outcome=ok elapsed_ms=626.7146879999999
+[2026-12-24][04:33:22][desktop_lib][INFO] event=backend-exited action=compile-diagrams status=exit status: 0
+[2026-12-24][04:33:22][desktop_lib][INFO] event=request-completed action=compile-diagrams outcome=ok elapsed_ms=22157.457521
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=122
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=23.766441
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-started action=study-answer input_bytes=191
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=42.766712
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=2.486894
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=120
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=15.117833000000001
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-started action=study-answer input_bytes=189
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=32.75016
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:23][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=1.749971
+[2026-12-24][04:33:24][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=120
+[2026-12-24][04:33:24][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=12.611192
+[2026-12-24][04:33:24][desktop_lib][INFO] event=request-started action=study-answer input_bytes=189
+[2026-12-24][04:33:24][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=40.746013999999995
+[2026-12-24][04:33:24][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:24][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=1.867914
+[2026-12-24][04:33:24][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=120
+[2026-12-24][04:33:24][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=11.29412
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-started action=study-answer input_bytes=189
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=87.218879
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=1.556861
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=120
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=15.167669
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-started action=study-answer input_bytes=189
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=51.955105
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:25][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=2.4134260000000003
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=121
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-started action=study-answer input_bytes=190
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=37.193377999999996
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=71.43625100000001
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=2.191508
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=121
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=32.954403
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-started action=study-answer input_bytes=190
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=46.894951999999996
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:26][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=2.080978
+[2026-12-24][04:33:27][desktop_lib][INFO] event=request-started action=study-reveal input_bytes=121
+[2026-12-24][04:33:27][desktop_lib][INFO] event=request-started action=study-answer input_bytes=190
+[2026-12-24][04:33:27][desktop_lib][INFO] event=request-completed action=study-reveal outcome=ok elapsed_ms=102.040295
+[2026-12-24][04:33:27][desktop_lib][INFO] event=request-completed action=study-answer outcome=ok elapsed_ms=120.59733899999999
+[2026-12-24][04:33:27][desktop_lib][INFO] event=request-started action=study-end input_bytes=96
+[2026-12-24][04:33:27][desktop_lib][INFO] event=request-completed action=study-end outcome=ok elapsed_ms=6.375077
+[2026-12-24][04:33:27][desktop_lib][INFO] event=request-started action=study-counts input_bytes=87
+[2026-12-24][04:33:27][desktop_lib][INFO] event=request-completed action=study-counts outcome=ok elapsed_ms=1.937484
+[2026-12-24][04:33:28][desktop_lib][INFO] event=request-started action=study-view-start input_bytes=134
+[2026-12-24][04:33:28][desktop_lib][INFO] event=request-completed action=study-view-start outcome=ok elapsed_ms=16.564609
+[2026-12-24][04:33:28][desktop_lib][INFO] event=request-started action=study-viewed input_bytes=128
+[2026-12-24][04:33:28][desktop_lib][INFO] event=request-completed action=study-viewed outcome=ok elapsed_ms=11.673203
+[2026-12-24][04:33:28][desktop_lib][INFO] event=study-host-closed pid=883233 status=exit status: 0 elapsed_ms=103.198932
+[2026-12-24][04:33:28][desktop_lib][INFO] event=app-exit pid=882286

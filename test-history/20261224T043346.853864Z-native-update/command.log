@@ -1,0 +1,82 @@
+Installed 14 packages in 16ms
+Using CPython 3.13.5 interpreter at: /home/dzack/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13
+Creating virtual environment at: /tmp/flashcards-native-zj3cbcz2/installation/math-flashcards/releases/release-hignkqme/environment
+Activate with: source /tmp/flashcards-native-zj3cbcz2/installation/math-flashcards/releases/release-hignkqme/environment/bin/activate
+Using script environment at: /tmp/flashcards-native-zj3cbcz2/installation/math-flashcards/releases/release-hignkqme/environment
+Resolved 34 packages in 2.41s
+Prepared 34 packages in 19ms
+Installed 34 packages in 42ms
+Bytecode compiled 1180 files in 480ms
+ + ankdown==0.4.0 (from git+https://github.com/dzackgarza/ankdown-for-math@a4db53a99562eadfd3742a930cd20761a02a1954)
+ + anki==26.11
+ + annotated-types==0.8.0
+ + attrs==26.1.0
+ + cached-property==2.0.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + chevron==0.14.0
+ + cyclopts==5.9.0
+ + decorator==5.3.2
+ + distro==1.9.0
+ + docstring-parser==0.18.0
+ + filelock==4.7.0
+ + frozendict==2.5.1
+ + genanki==0.13.1
+ + idna==3.22
+ + markdown==3.11.4
+ + markdown-it-py==4.4.0
+ + mdurl==0.1.2
+ + orjson==3.13.0
+ + platformdirs==4.16.0
+ + protobuf==7.37.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.1
+ + pysocks==1.7.1
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + send2trash==2.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+/tmp/flashcards-native-zj3cbcz2/installation/applications/dev.math.flashcards.desktop
+a6bf2fe804e95c831f7343034c28481864bf98127e4d868571d808c57acc2892
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native.py", line 1581, in <module>
+    app()
+    ~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/native-6c96489658ec1b3f/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/home/dzack/.cache/uv/environments-v2/native-6c96489658ec1b3f/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/native.py", line 1063, in main
+    window = subprocess.check_output(
+             ~~~~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<8 lines>...
+        timeout=30,
+        ^^^^^^^^^^^
+    ).splitlines()[0]
+    ^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['xdotool', 'search', '--sync', '--onlyvisible', '--name', 'Math Flashcards']' timed out after 30 seconds

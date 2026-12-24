@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/backend.py", line 54, in <module>
+    app()
+    ~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/backend-bd261e903a9711ce/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/home/dzack/.cache/uv/environments-v2/backend-bd261e903a9711ce/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/home/dzack/gitclones/math-flashcards/desktop/study/host.py", line 113, in main
+    result = answer(store, request)
+  File "/home/dzack/gitclones/math-flashcards/desktop/study/session.py", line 346, in answer
+    return next_card(store, request.session, leech)
+  File "/home/dzack/gitclones/math-flashcards/desktop/study/session.py", line 248, in next_card
+    presentation = store.record.presentation(facts)
+  File "/home/dzack/gitclones/math-flashcards/desktop/study/record.py", line 315, in presentation
+    return self.insert(
+           ~~~~~~~~~~~^
+        "insert into presentation (at_ms, utc_offset_min, writer, "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        tuple(fields.values()),
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/gitclones/math-flashcards/desktop/study/record.py", line 350, in insert
+    cursor = self.connection.execute(sql, (at_ms, offset, self.writer, *values))
+sqlite3.IntegrityError: refused by the test

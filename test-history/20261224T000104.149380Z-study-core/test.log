@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/747260977907/scratchpad/mfwt/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/tmp/claude-1000/s/747260977907/scratchpad/mfwt/desktop/tests/study-core.py", line 351, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/tmp/claude-1000/s/747260977907/scratchpad/mfwt/desktop/tests/study-core.py", line 343, in main
+    blocked_decks(desktop, Path(directory) / "blocked", artifacts)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/747260977907/scratchpad/mfwt/desktop/tests/study-core.py", line 184, in blocked_decks
+    assert first["pending"] == ["Owner.md", "Second.md"], first
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'added': 1, 'updated': 0, 'moved': 0, 'removed': 0, 'restored': 0, 'failed': [], 'duplicates': [], 'pending': 2, 'changed_cards': ['own']}

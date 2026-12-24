@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/747260977907/scratchpad/mfwt/desktop/backend.py", line 55, in <module>
+    app()
+    ~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/backend-bd261e903a9711ce/lib/python3.14/site-packages/cyclopts/core.py", line 2316, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "/home/dzack/.cache/uv/environments-v2/backend-bd261e903a9711ce/lib/python3.14/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "/tmp/claude-1000/s/747260977907/scratchpad/mfwt/desktop/study/host.py", line 125, in main
+    result = undo(store, request.session)
+  File "/tmp/claude-1000/s/747260977907/scratchpad/mfwt/desktop/study/session.py", line 129, in undo
+    store.record.undo(response)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/claude-1000/s/747260977907/scratchpad/mfwt/desktop/study/record.py", line 336, in undo
+    return self.insert(
+           ~~~~~~~~~~~^
+        "insert into undo (at_ms, utc_offset_min, writer, response) values (?, ?, ?, ?)",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        (response,),
+        ^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/claude-1000/s/747260977907/scratchpad/mfwt/desktop/study/record.py", line 350, in insert
+    cursor = self.connection.execute(sql, (at_ms, offset, self.writer, *values))
+sqlite3.IntegrityError: refused by the test
