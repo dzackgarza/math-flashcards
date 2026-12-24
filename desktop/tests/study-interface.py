@@ -1436,24 +1436,33 @@ def sidebar_status(window: Window, prepared: Path, artifacts: Path) -> None:
         "Study needs attention",
         "Duplicate card p1: P01.md, P11.md",
     ], alert_lines(study_alert(window))
-    syncs = Held(window.page, "study-sync", passes=1)
-    run_command(window, "Study")
-    syncs.wait()
-    (prepared / "P02.md").write_text(
-        card_markdown("p2", "Recall p2, saved again.", "Answer p2.")
-    )
-    syncs.release()
     failure = window.page.get_by_role("alert").filter(has_text="Action failed")
-    expect(failure).to_contain_text(
-        "The workspace changed while preparing Study.", timeout=30000
-    )
-    expect(window.study).to_have_count(0)
-    window.screenshot(artifacts, "changed-while-preparing")
-    expect(study_status(window)).to_have_text("Study needs attention", timeout=30000)
-    run_command(window, "Study")
-    expect(window.study).to_be_visible(timeout=30000)
-    window.button("Return to editor").click()
-    expect(window.study).to_have_count(0)
+    for batches in (1, 0):
+        syncs = Held(window.page, "study-sync", passes=batches)
+        run_command(window, "Study")
+        syncs.wait()
+        (prepared / "P02.md").write_text(
+            card_markdown("p2", f"Recall p2, saved at batch {batches}.", "Answer p2.")
+        )
+        syncs.release()
+        expect(failure).to_contain_text(
+            "The workspace changed while preparing Study.", timeout=30000
+        )
+        expect(window.study).to_have_count(0)
+        window.screenshot(artifacts, f"changed-while-preparing-{batches}")
+        window.page.get_by_role("button", name="Dismiss error", exact=True).click()
+        expect(failure).to_have_count(0)
+        expect(study_status(window)).to_have_text(
+            "Study needs attention", timeout=30000
+        )
+        assert alert_lines(study_alert(window)) == [
+            "Study needs attention",
+            "Duplicate card p1: P01.md, P11.md",
+        ], alert_lines(study_alert(window))
+        run_command(window, "Study")
+        expect(window.study).to_be_visible(timeout=30000)
+        window.button("Return to editor").click()
+        expect(window.study).to_have_count(0)
     (prepared / "P11.md").unlink()
     expect(study_status(window)).to_have_text("Study cards ready", timeout=30000)
     window.page.get_by_role("button", name="Workspace", exact=True).click()
