@@ -67,7 +67,7 @@ desktop-browser:
     uv run --upgrade --no-project --with playwright playwright install chromium
 
 [private]
-desktop-dependencies:
+desktop-dependencies: && desktop-contract
     [ -d desktop/.parser ] || env -u GIT_INDEX_FILE git clone --quiet --filter=tree:0 --sparse --branch develop https://github.com/dzackgarza/Zettlr-pandoc-mathjax desktop/.parser
     env -u GIT_INDEX_FILE git -C desktop/.parser sparse-checkout set vendor/lezer-markdown-pandoc
     env -u GIT_INDEX_FILE git -C desktop/.parser pull --quiet --ff-only --no-recurse-submodules
@@ -116,8 +116,16 @@ desktop-build: desktop-types
     cd desktop && bunx tauri build --no-bundle
     @just -f ~/ai-review-ci/justfiles/rust.just -d . _rust-sweep
 
+[doc("Generate the window's Study types and validators from the models of the host")]
 [private]
-desktop-types:
+[working-directory("desktop")]
+desktop-contract:
+    mkdir -p src/generated
+    PYTHONPATH=. "$(cat runtime.txt)" scripts/study-schema.py > src/generated/study.schema.json
+    bun scripts/study-contract.ts
+
+[private]
+desktop-types: desktop-contract
     cd desktop && bunx tsc --noEmit
 
 [private]
@@ -195,7 +203,7 @@ desktop-analysis-test:
     uv run --no-project python desktop/tests/analysis.py
 
 [private]
-desktop-boundaries:
+desktop-boundaries: desktop-contract
     UV_OFFLINE=1 uv run --no-project desktop/tests/evidence.py boundaries desktop/tests/fixtures -- uv run --no-project desktop/tests/boundaries.py
 
 [private]
@@ -208,7 +216,7 @@ desktop-corpus-test:
 
 [private]
 desktop-source-test:
-    uv run --no-project desktop/tests/evidence.py source desktop/tests/fixtures -- bun test --cwd desktop tests/paired-cards.test.ts tests/organization.test.ts tests/workspace.test.ts tests/cache-lock.test.ts
+    uv run --no-project desktop/tests/evidence.py source desktop/tests/fixtures -- bun test --cwd desktop tests/paired-cards.test.ts tests/organization.test.ts tests/workspace.test.ts tests/cache-lock.test.ts tests/study-contract.test.ts
 
 [private]
 desktop-offline-test:

@@ -152,6 +152,7 @@ import {
   type PackageCheck,
   StudyError,
   studyRereadSchema,
+  studyDoneSchema,
 } from "./bridge";
 
 type Task = "Idle" | "Loading" | "Generating" | "Organizing";
@@ -1247,7 +1248,7 @@ export default function App() {
     if (!active.ended)
       await request(
         { action: "study-end", workspace, session: active.session },
-        z.strictObject({}),
+        studyDoneSchema,
       );
     studyCurrent.current = null;
     setStudy(null);
@@ -1264,7 +1265,7 @@ export default function App() {
     if (ended && !active.ended)
       await request(
         { action: "study-end", workspace, session: active.session },
-        z.strictObject({}),
+        studyDoneSchema,
       );
     const updated = { ...active, next, ended, undoReason };
     studyCurrent.current = updated;

@@ -13,6 +13,7 @@ import {
   sourcesSchema,
   type StudyOpen,
   type StudyDeck,
+  studyDoneSchema,
   type SourceResult,
   type SyncResult,
   type Entry,
@@ -141,7 +142,7 @@ export async function recordReveal(
 ) {
   await request(
     { action: "study-reveal", workspace, presentation, reveal_ms },
-    z.strictObject({}),
+    studyDoneSchema,
   );
 }
 
@@ -159,7 +160,7 @@ export async function endPresentation(
       reveal_ms,
       unfocused_ms,
     },
-    z.strictObject({}),
+    studyDoneSchema,
   );
 }
 
@@ -448,7 +449,7 @@ export function useEditorViews(
             shown_ms,
             unfocused_ms,
           },
-          z.strictObject({}),
+          studyDoneSchema,
         );
       });
       void writing.current.catch((failure) => reportError(String(failure)));

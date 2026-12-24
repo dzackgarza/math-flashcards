@@ -1,33 +1,26 @@
 """Native Study values and bridge contract (specs/001-in-app-review/data-model.md)."""
 
-from pathlib import PurePosixPath
+import re
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, FiniteFloat
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 
 class Value(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid", json_schema_serialization_defaults_required=True
+    )
 
 
-def deck_path(value: str) -> str:
-    parts = value.split("/")
-    if (
-        not value.endswith(".md")
-        or PurePosixPath(value).is_absolute()
-        or "\\" in value
-        or any(part in {"", ".", ".."} for part in parts)
-        or parts[0] == "apkg"
-    ):
-        raise ValueError("Use a relative Markdown deck path.")
-    return value
-
+DECK_PATH = re.compile(r"^(?!apkg/)(?:(?!\.{1,2}/)[^/\\]+/)*[^/\\]*\.md(?![\s\S])")
+LARGEST_INTEGER = 2**53 - 1
 
 type CardId = Annotated[str, Field(min_length=1)]
-type DeckPath = Annotated[str, AfterValidator(deck_path)]
+type DeckPath = Annotated[str, Field(pattern=DECK_PATH)]
 type Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-type RowId = Annotated[int, Field(gt=0)]
-type Milliseconds = Annotated[int, Field(ge=0)]
+type Integer = Annotated[int, Field(ge=-LARGEST_INTEGER, le=LARGEST_INTEGER)]
+type RowId = Annotated[int, Field(gt=0, le=LARGEST_INTEGER)]
+type Milliseconds = Annotated[int, Field(ge=0, le=LARGEST_INTEGER)]
 type Grade = Literal["again", "hard", "good", "easy"]
 type Queue = Literal["new", "learning", "review"]
 
@@ -81,9 +74,9 @@ class Settings(Value):
 
 
 class Counts(Value):
-    new: int
-    learning: int
-    review: int
+    new: Integer
+    learning: Integer
+    review: Integer
 
 
 class DeckCounts(Value):
@@ -120,8 +113,8 @@ class StudyCard(Value):
 class StudyFinished(Value):
     state: Literal["Finished"] = "Finished"
     studied_today: str
-    next_learning_seconds: int | None
-    learning_later: int
+    next_learning_seconds: Integer | None
+    learning_later: Integer
     review_limit_reached: bool
     new_limit_reached: bool
     leech: bool
@@ -134,6 +127,9 @@ type StudyNext = Annotated[StudyCard | StudyFinished, Field(discriminator="state
 
 class StudyReady(Value):
     state: Literal["Ready"] = "Ready"
+
+
+type StudyReread = Annotated[StudyFinished | StudyReady, Field(discriminator="state")]
 
 
 class Begun(Value):
@@ -153,11 +149,11 @@ class Duplicate(Value):
 
 
 class SyncResult(Value):
-    added: int
-    updated: int
-    moved: int
-    removed: int
-    restored: int
+    added: Integer
+    updated: Integer
+    moved: Integer
+    removed: Integer
+    restored: Integer
     failed: list[FailedDeck]
     duplicates: list[Duplicate]
     pending: list[DeckPath]
@@ -170,14 +166,14 @@ class StoreSummary(Value):
     path_exists: bool
     created: str
     last_used: str
-    cards: int
-    responses: int
+    cards: Integer
+    responses: Integer
 
 
 class Fit(Value):
     parameters: list[FiniteFloat]
     current: list[FiniteFloat]
-    reviews: int
+    reviews: Integer
     log_loss: FiniteFloat
     rmse_bins: FiniteFloat
     current_log_loss: FiniteFloat
