@@ -4,17 +4,17 @@ The specification is [spec.md](spec.md). PE is `packages/pandoc-editor/src` in Z
 
 <!-- itree-task-document:v1:start -->
 
-## Milestone v1.1: Cards use the host and the settings of Zettlr
+## Milestone v1.0: One editor for each field
 
-Deliverable: A card uses the owner's settings of Zettlr. Equations, headings, emphasis, code, quotes, lists, task boxes and rules pass the comparison cases.
+Deliverable: A field of a card is one editor document, and its `tikzcd` diagrams show inside it. This closes issue 13.
 
-Inspect: Read the evidence of the scenario `comparison` in `test-history/`. Then open a card with an equation and a list, and the same text in Zettlr.
+Inspect: Open a card with text above and below a `tikzcd` diagram. Select across the diagram, copy and undo. Then study a card whose answer has images.
 
-Acceptance: `just install` passes on the last commit of the milestone. Budget: 15 hours.
+Acceptance: `just install`. Budget: 4 hours.
 
 ### Unit 1: T121
 
-Paths: desktop/src/editor.tsx, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/README.md, desktop/tests/**
+Paths: desktop/src/editor.tsx, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/README.md, desktop/tests/**, justfile
 
 Budget: 4h
 
@@ -26,6 +26,14 @@ Budget: 4h
     goals = []
     description = "One editor document for each field: the work of [issue 13](https://github.com/dzackgarza/math-flashcards/issues/13), with its correction of the text on **View larger** (FR-102)."
     acceptance = "the acceptance criteria of issue 13; `editor`, `study-interface`, `quiver`; diagram-view.test.ts (new)"
+
+## Milestone v1.1: Cards use the host and the settings of Zettlr
+
+Deliverable: A card uses the owner's settings of Zettlr. Equations, headings, emphasis, code, quotes, lists, task boxes and rules show, take the cursor and edit as in Zettlr. Their menus and the command keys come in milestones 1.2 and 1.7.
+
+Inspect: Read the evidence of the scenario `comparison` in `test-history/`. Then open a card with an equation and a list, and the same text in Zettlr.
+
+Acceptance: `just install`. Budget: 11 hours.
 
 ### Unit 2: T122
 
@@ -44,7 +52,7 @@ Budget: 1h
 
 ### Unit 3: T123
 
-Paths: desktop/backend.py, desktop/src/bridge.ts, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/tests/**
+Paths: desktop/backend.py, desktop/src/bridge.ts, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/tests/**, justfile
 
 Budget: 2h
 
@@ -59,7 +67,7 @@ Budget: 2h
 
 ### Unit 4: T124
 
-Paths: desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/backend.py, desktop/src/bridge.ts, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/src/App.css, desktop/package.json, desktop/bun.lock
+Paths: desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/backend.py, desktop/src/bridge.ts, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/src/App.css, justfile, desktop/package.json, desktop/bun.lock
 
 Budget: 4h
 
@@ -74,7 +82,7 @@ Budget: 4h
 
 ### Unit 5: T125
 
-Paths: desktop/tests/**
+Paths: desktop/tests/**, justfile
 
 Budget: 4h
 
@@ -84,16 +92,16 @@ Budget: 4h
     requirements = ["FR-001","FR-004","FR-040","FR-048","FR-090"]
     evidence = {"pending":"The task is not started."}
     goals = []
-    description = "Interpreter MF/tests/comparison.py, parameters of the test page, scenario `comparison` with a selector for sections and cases."
-    acceptance = "`comparison` (new): text-and-tables 3 to 11, without the menu item 1 of 3.4 and without the commands of 4.5, 5.4, 8, 9 and 11"
+    description = "Interpreter MF/tests/comparison.py, parameters of the test page, scenario `comparison` with a selector for sections and cases, and the list of the cases that wait (`desktop/tests/comparison-waiting.json`)."
+    acceptance = "`comparison` (new): the cases that \"Cases of the comparison set\" of the specification gives to this task"
 
 ## Milestone v1.2: Document structure, labels and view modes on cards
 
-Deliverable: A card with a labelled theorem, a fold, a footnote and a Mermaid figure looks and edits as the same text in Zettlr. Preview, Raw and readability are controls above the fields.
+Deliverable: A card with a labelled theorem, a fold, a footnote and a Mermaid figure looks and edits as the same text in Zettlr, and an equation has its menu. Preview, Raw and readability are controls above the fields.
 
 Inspect: Follow steps 1, 2 and 13 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md).
 
-Acceptance: `just install` passes on the last commit of the milestone. Budget: 15 hours.
+Acceptance: `just install`. Budget: 15 hours.
 
 ### Unit 6: T126
 
@@ -112,7 +120,7 @@ Budget: 1h
 
 ### Unit 7: T127
 
-Paths: desktop/src/references.ts, desktop/src/reference-dialogs.tsx, desktop/src/App.tsx, desktop/tests/**
+Paths: desktop/src/references.ts, desktop/src/reference-dialogs.tsx, desktop/src/App.tsx, desktop/tests/**, justfile
 
 Budget: 4h
 
@@ -138,7 +146,7 @@ Budget: 4h
     evidence = {"pending":"The task is not started."}
     goals = []
     description = "`documents.references`, `references.showUses`, and `references.createLabel` with its dialog. The dependency on PE is updated."
-    acceptance = "`references`: count and list; `comparison`: links 9.1 to 9.4, links 9.6 for a display equation, text-and-tables 3.4"
+    acceptance = "`references`: count and list; `comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task"
 
 ### Unit 9: T129
 
@@ -152,12 +160,12 @@ Budget: 3h
     requirements = ["FR-001","FR-021","FR-044","FR-047","FR-048"]
     evidence = {"pending":"The task is not started."}
     goals = []
-    description = "The settings of the constructs of Zettlr milestone 1.2 reach the editor, with the dark value of the view for Mermaid. Their cases run."
-    acceptance = "`comparison`: blocks 3 and 5 to 8, text-and-tables 13, 15 and 19 to 23, each without the cases of the text menu"
+    description = "The settings of the constructs of Zettlr milestone 1.2 reach the editor, with the dark value of the view for Mermaid. Their cases leave the list of waiting cases."
+    acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task"
 
 ### Unit 10: T130
 
-Paths: desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/backend.py, desktop/src/bridge.ts, desktop/src/App.tsx, desktop/src/study-screen.tsx
+Paths: desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/backend.py, desktop/src/bridge.ts, desktop/src/App.tsx, desktop/src/study-screen.tsx, justfile
 
 Budget: 3h
 
@@ -170,13 +178,13 @@ Budget: 3h
     description = "Controls of the view mode in the line above the fields, `view.json`, values for Study."
     acceptance = "`view-modes` (new): both fields, restart, keys of one field; `study`"
 
-## Milestone v1.3: Links, images and Study
+## Milestone v1.3: Images, link previews and Study
 
-Deliverable: Links and images of a card open, preview and edit as in Zettlr. Study shows the same rendering, and no control changes the deck.
+Deliverable: An image of a card shows, opens, copies, and takes a new caption as in Zettlr. A link shows its target and its preview. Study shows the same rendering, and no control changes the deck. A link opens by Mod-click from milestone 1.5.
 
 Inspect: Follow step 8 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md). Then study that deck and compare its bytes before and after.
 
-Acceptance: `just install` passes on the last commit of the milestone. Budget: 14 hours.
+Acceptance: `just install`. Budget: 14 hours.
 
 ### Unit 11: T131
 
@@ -195,7 +203,7 @@ Budget: 1h
 
 ### Unit 12: T132
 
-Paths: desktop/backend.py, desktop/src/bridge.ts, desktop/tests/diagram-runtime.py
+Paths: desktop/backend.py, desktop/src/bridge.ts, desktop/tests/diagram-runtime.py, justfile
 
 Budget: 4h
 
@@ -210,7 +218,7 @@ Budget: 4h
 
 ### Unit 13: T133
 
-Paths: desktop/backend.py, desktop/src/bridge.ts, desktop/src-tauri/**, desktop/vite.config.ts, desktop/tests/**
+Paths: desktop/backend.py, desktop/src/bridge.ts, desktop/src-tauri/**, desktop/vite.config.ts, desktop/tests/**, justfile
 
 Budget: 2h
 
@@ -250,8 +258,8 @@ Budget: 3h
     requirements = ["FR-001","FR-008","FR-055","FR-056","FR-060","FR-061","FR-064"]
     evidence = {"pending":"The task is not started."}
     goals = []
-    description = "The cases of links, images and read-only fields run."
-    acceptance = "`comparison`: links 2 to 4, blocks 1, and the sections of milestones 1.1 and 1.2 with access `read`; `study`, `study-preservation`"
+    description = "The cases of links, images and read-only fields leave the list of waiting cases."
+    acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `study`, `study-preservation`"
 
 ## Milestone v1.4: Figures inside the field, and the preview pane
 
@@ -259,7 +267,7 @@ Deliverable: A field is one editor with its figures inside. Quiver and the visua
 
 Inspect: Follow part 4 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md).
 
-Acceptance: `just install` passes on the last commit of the milestone. Budget: 20 hours.
+Acceptance: `just install`. Budget: 20 hours.
 
 ### Unit 16: T136
 
@@ -278,7 +286,7 @@ Budget: 1h
 
 ### Unit 17: T137
 
-Paths: desktop/backend.py, desktop/tests/tikz-edit-host.py
+Paths: desktop/backend.py, desktop/tests/tikz-edit-host.py, justfile
 
 Budget: 4h
 
@@ -293,7 +301,7 @@ Budget: 4h
 
 ### Unit 18: T138
 
-Paths: desktop/src-tauri/src/lib.rs, desktop/vite.config.ts, desktop/src/tikz-editor.ts, desktop/tests/tikz-editor.test.ts
+Paths: desktop/src-tauri/src/lib.rs, desktop/vite.config.ts, desktop/src/tikz-editor.ts, desktop/tests/tikz-editor.test.ts, justfile
 
 Budget: 3h
 
@@ -319,11 +327,11 @@ Budget: 4h
     evidence = {"pending":"The task is not started."}
     goals = []
     description = "`tikz.openEditor`, `closeEditor`, `onEditEvent`, `editorName`, `extract`, `onRendersChanged`. `openEditor` opens Quiver for `tikzcd` and the visual editor for `tikz`. The dependency on PE is updated."
-    acceptance = "`comparison`: blocks 2.1 to 2.8 and 2.10 for every form but the `tikzcd` figures that the widget of T121 still shows; `quiver`"
+    acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `quiver`"
 
 ### Unit 20: T140
 
-Paths: desktop/src/editor.tsx, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/README.md, desktop/tests/**
+Paths: desktop/src/editor.tsx, desktop/src/App.tsx, desktop/src/study-screen.tsx, desktop/README.md, desktop/tests/**, justfile
 
 Budget: 4h
 
@@ -334,11 +342,11 @@ Budget: 4h
     evidence = {"pending":"The task is not started."}
     goals = []
     description = "The figure of the package shows every diagram of a field. The widget of T121, `QuiverPreview`, `ReadOnlyDiagram`, `diagramTargets`, **View larger** and the display of a `q.uiver.app` address go. **New diagram** stays."
-    acceptance = "`comparison`: blocks 2.1 to 2.8 and 2.10; `quiver` with a small program as the visual editor, `study`, `study-draft`, `source-roundtrip`, `paired-cards`; native case: no editor process stays after exit"
+    acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `quiver` with a small program as the visual editor, `study`, `study-draft`, `source-roundtrip`, `paired-cards`; native case: no editor process stays after exit"
 
 ### Unit 21: T141
 
-Paths: desktop/backend.py, desktop/package.json, desktop/bun.lock, desktop/vite.config.ts, desktop/src/tikz-pane.tsx, desktop/src/App.tsx, desktop/src/bridge.ts, desktop/src-tauri/src/lib.rs, desktop/tests/**
+Paths: desktop/backend.py, desktop/package.json, desktop/bun.lock, desktop/vite.config.ts, desktop/src/tikz-pane.tsx, desktop/src/App.tsx, desktop/src/bridge.ts, desktop/src-tauri/src/lib.rs, desktop/tests/**, justfile
 
 Budget: 4h
 
@@ -349,15 +357,15 @@ Budget: 4h
     evidence = {"pending":"The task is not started."}
     goals = []
     description = "Preview pane at the right of the fields; action `preview-diagram`."
-    acceptance = "`tikz-pane` (new); `comparison`: blocks 2.9; diagram-runtime.py: no new file in the store"
+    acceptance = "`tikz-pane` (new); `comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; diagram-runtime.py: no new file in the store"
 
 ## Milestone v1.5: Citations, references, wikilinks and frames on cards
 
-Deliverable: A citation, a cross reference, a footnote, a wikilink, a tag and a frame on a card show, open a tooltip and follow as in Zettlr.
+Deliverable: A citation, a cross reference, a footnote, a wikilink, a tag and a frame on a card show and open their tooltips as in Zettlr. A Mod-click follows each of them, and each link.
 
 Inspect: Follow steps 5, 6, 7 and 9 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md), then part 5.
 
-Acceptance: `just install` passes on the last commit of the milestone. Budget: 25 hours.
+Acceptance: `just install`. Budget: 25 hours.
 
 ### Unit 22: T142
 
@@ -376,7 +384,7 @@ Budget: 1h
 
 ### Unit 23: T143
 
-Paths: desktop/backend.py, desktop/package.json, desktop/bun.lock, desktop/src/citation-worker.ts, desktop/src/bridge.ts, desktop/src-tauri/src/lib.rs, desktop/vite.config.ts, desktop/tests/**
+Paths: desktop/backend.py, desktop/package.json, desktop/bun.lock, desktop/src/citation-worker.ts, desktop/src/bridge.ts, desktop/src-tauri/src/lib.rs, desktop/vite.config.ts, desktop/tests/**, justfile, desktop/src-tauri/tauri.conf.json
 
 Budget: 4h
 
@@ -406,7 +414,7 @@ Budget: 3h
 
 ### Unit 25: T145
 
-Paths: desktop/src/wikilinks.ts, desktop/src/App.tsx, desktop/src/search.ts, desktop/backend.py, desktop/src/bridge.ts, desktop/tests/**
+Paths: desktop/src/wikilinks.ts, desktop/src/App.tsx, desktop/src/search.ts, desktop/backend.py, desktop/src/bridge.ts, desktop/tests/**, justfile
 
 Budget: 3h
 
@@ -446,8 +454,8 @@ Budget: 3h
     requirements = ["FR-001","FR-021","FR-023","FR-024","FR-025","FR-030","FR-031","FR-033","FR-034","FR-045","FR-056"]
     evidence = {"pending":"The task is not started."}
     goals = []
-    description = "The cases of citations, references, footnotes, wikilinks, tags and frames run."
-    acceptance = "`comparison`: links 5 to 8, 10 and 11, blocks 4, text-and-tables 14, each without the cases of the text menu"
+    description = "The cases of citations, references, footnotes, wikilinks, tags, frames and the Mod-click leave the list of waiting cases."
+    acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task"
 
 ### Unit 28: T148
 
@@ -485,7 +493,7 @@ Deliverable: A label rename changes all decks after a preview. A field shows the
 
 Inspect: Follow steps 10 and 11 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md).
 
-Acceptance: `just install` passes on the last commit of the milestone. Budget: 19 hours.
+Acceptance: `just install`. Budget: 19 hours.
 
 ### Unit 30: T150
 
@@ -519,7 +527,7 @@ Budget: 4h
 
 ### Unit 32: T152
 
-Paths: desktop/backend.py, desktop/checks/**, desktop/src-tauri/tauri.conf.json, desktop/tests/checks-host.py
+Paths: desktop/backend.py, desktop/checks/**, desktop/src-tauri/tauri.conf.json, desktop/tests/checks-host.py, justfile
 
 Budget: 3h
 
@@ -549,7 +557,7 @@ Budget: 3h
 
 ### Unit 34: T154
 
-Paths: desktop/src/references.ts, desktop/src/reference-dialogs.tsx, desktop/src/organize.tsx, desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/src/checks.ts, desktop/src/App.tsx, desktop/package.json, desktop/bun.lock
+Paths: desktop/src/references.ts, desktop/src/reference-dialogs.tsx, desktop/src/organize.tsx, desktop/src/editor-host.ts, desktop/src/editor.tsx, desktop/tests/**, desktop/src/checks.ts, desktop/src/App.tsx, justfile, desktop/package.json, desktop/bun.lock
 
 Budget: 4h
 
@@ -560,11 +568,11 @@ Budget: 4h
     evidence = {"pending":"The task is not started."}
     goals = []
     description = "`references.renameKey` over the dialog of T151. Group `checks`: text of the deck with both fields, findings of Flowmark and TikZ in each field, counts in the label line. The dependency on PE is updated."
-    acceptance = "checks.test.ts (new), `checks` (new); `references`: rename, Cancel, Apply, undo; `comparison`: links 9.5"
+    acceptance = "checks.test.ts (new), `checks` (new); `references`: rename, Cancel, Apply, undo; `comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task"
 
 ### Unit 35: T155
 
-Paths: desktop/backend.py, desktop/checks/**, desktop/src/checks.ts, desktop/src/App.tsx, desktop/tests/**
+Paths: desktop/backend.py, desktop/checks/**, desktop/src/checks.ts, desktop/src/App.tsx, desktop/tests/**, justfile
 
 Budget: 4h
 
@@ -579,11 +587,11 @@ Budget: 4h
 
 ## Milestone v1.7: Tables and menus on cards, installed
 
-Deliverable: A table on a card has cell editing, keys and menus. The text menu has the formats, insertions and transforms. The installed app shows each construct of the comparison set.
+Deliverable: A table on a card has cell editing, keys and menus. The text menu and the command keys work, with the formats, insertions and transforms. The installed app shows each construct of the comparison set.
 
 Inspect: Follow step 3 of part 3 and part 6 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md).
 
-Acceptance: `just install` passes on the last commit of the milestone. Budget: 17 hours.
+Acceptance: `just install`. Budget: 17 hours.
 
 ### Unit 36: T156
 
@@ -613,7 +621,7 @@ Budget: 4h
     evidence = {"pending":"The task is not started."}
     goals = []
     description = "`menus.textItems`, `checks.suggest` and `tables.cellBindings`. The dependency on PE is updated."
-    acceptance = "`comparison`: text-and-tables 24, the commands of 4.5, 5.4, 8, 9 and 11, links 9.6 for the other objects, and the cases of the text menu that T129 and T147 left"
+    acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task"
 
 ### Unit 38: T158
 
@@ -627,8 +635,8 @@ Budget: 3h
     requirements = ["FR-001","FR-060","FR-080"]
     evidence = {"pending":"The task is not started."}
     goals = []
-    description = "The cases of tables run, in an editor and in a read-only field."
-    acceptance = "`comparison`: text-and-tables 2, also with access `read`; `study-preservation`"
+    description = "The cases of tables leave the list of waiting cases, in an editor and in a read-only field."
+    acceptance = "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `study-preservation`"
 
 ### Unit 39: T159
 
@@ -642,8 +650,8 @@ Budget: 3h
     requirements = ["FR-001","FR-002","FR-090","FR-091"]
     evidence = {"pending":"The task is not started."}
     goals = []
-    description = "Unused entries of MF/vite.config.ts go. The whole set runs, with the cases of the checks."
-    acceptance = "`comparison` with no selector"
+    description = "Unused entries of MF/vite.config.ts go. The cases of the checks run. The list of waiting cases is empty and goes."
+    acceptance = "`comparison` with every case of the set"
 
 ### Unit 40: T161
 
@@ -669,7 +677,7 @@ Budget: 2h
 - [ ] T160 id = "T160"
     order = 40
     prerequisites = ["T159","T161"]
-    requirements = ["FR-100","FR-102"]
+    requirements = ["FR-102"]
     evidence = {"pending":"The task is not started."}
     goals = []
     description = "Final state of the documents of the card app that FR-102 names. TODO.md goes when its conditions hold."
