@@ -674,10 +674,10 @@ function Presentation({
       }, 0);
     };
   }, []);
-  useEffect(() => {
-    if (!revealed) return;
-    let active = true;
-    const images = Array.from(area.current?.querySelectorAll("img") ?? []);
+  function scrollToAnswer() {
+    const images = Array.from(
+      area.current?.querySelectorAll<HTMLImageElement>("img.card-image") ?? [],
+    );
     void Promise.all(
       images.map((image) =>
         image.src && image.complete
@@ -687,13 +687,8 @@ function Presentation({
               image.addEventListener("error", () => resolve(), { once: true });
             }),
       ),
-    ).then(() => {
-      if (active) rule.current?.scrollIntoView({ block: "start" });
-    });
-    return () => {
-      active = false;
-    };
-  }, [revealed]);
+    ).then(() => rule.current?.scrollIntoView({ block: "start" }));
+  }
   function reveal(at: number) {
     if (clock.current.revealed !== null || sending.current) return;
     const revealed = Math.max(clock.current.started, at);
@@ -834,6 +829,7 @@ function Presentation({
               mathjax={mathjax}
               editable={false}
               onChange={() => {}}
+              onCreate={scrollToAnswer}
               workspace={workspace}
               path={card.deck}
             />
