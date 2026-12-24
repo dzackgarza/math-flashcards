@@ -67,14 +67,25 @@ def await_study_ready(wait: WebDriverWait) -> None:
 
 
 def start_study_store(wait: WebDriverWait) -> None:
-    """Answer the dialog that covers a second workspace until it has a store."""
+    """Answer the dialog of a second workspace and wait until its decks are clear."""
     dialog = "//*[@role='dialog'][.//*[normalize-space()='Choose a study store']]"
     wait.until(
         lambda browser: browser.find_element(
             By.XPATH, f"{dialog}//button[normalize-space()='Start new']"
         )
     ).click()
-    wait.until(lambda browser: not browser.find_elements(By.XPATH, dialog))
+    wait.until(
+        lambda browser: browser.execute_script("""
+            const entry = document.querySelector("[data-deck]");
+            if (!entry) return false;
+            const box = entry.getBoundingClientRect();
+            const top = document.elementFromPoint(
+              box.x + box.width / 2,
+              box.y + box.height / 2,
+            );
+            return entry.contains(top);
+        """)
+    )
 
 
 def measure_quiver_native(entry: Path | None) -> None:
@@ -201,6 +212,12 @@ def measure_quiver_native(entry: Path | None) -> None:
                     )
                 )
                 wait.until(
+                    lambda browser: browser.execute_script(
+                        "return [...document.querySelectorAll('.card-row')]"
+                        ".every(row => row.querySelector('.card-row-back'))"
+                    )
+                )
+                wait.until(
                     lambda browser: (
                         browser.find_element(
                             By.CSS_SELECTOR,
@@ -241,6 +258,13 @@ def measure_quiver_native(entry: Path | None) -> None:
                         By.CSS_SELECTOR, ".side-editor.back .cm-content"
                     )
                 )
+                driver.find_element(By.TAG_NAME, "body").send_keys(Keys.CONTROL, "k")
+                wait.until(
+                    lambda browser: browser.find_element(
+                        By.XPATH,
+                        "//*[@data-action][contains(normalize-space(), 'Compile diagrams')]",
+                    )
+                ).click()
                 preview = wait.until(
                     lambda browser: browser.find_element(
                         By.CSS_SELECTOR,
