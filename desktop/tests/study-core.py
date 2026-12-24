@@ -150,6 +150,51 @@ def remote_image(desktop: Path, root: Path, artifacts: Path) -> None:
     assert retained == [], retained
 
 
+def blocked_decks(desktop: Path, root: Path, artifacts: Path) -> None:
+    """A deck that waits is told apart from one that a duplicate stops."""
+    root.mkdir()
+    new_store(desktop, root, artifacts)
+    workspace = root / "workspace"
+    names = ["Changed.md", "Owner.md", "Second.md"]
+
+    def request(name: str, card: str) -> dict[str, Json]:
+        value = sync_request(
+            desktop,
+            workspace,
+            name,
+            [
+                {
+                    "id": card,
+                    "front": name,
+                    "back": "Answer",
+                    "tags": [],
+                    "media": [],
+                    "references": {},
+                }
+            ],
+        )
+        return value | {"paths": names}
+
+    for name in names:
+        (workspace / name).write_text(f"{name}\n")
+    accepted = [request("Changed.md", "own"), request("Owner.md", "shared")]
+    duplicate = request("Second.md", "shared")
+    opening = {"action": "study-open", "workspace": str(workspace)}
+    _, first, second = host(desktop, root, artifacts, [opening, *accepted])
+    assert first["pending"] == ["Owner.md", "Second.md"], first
+    assert second["pending"] == ["Second.md"], second
+    (workspace / "Changed.md").write_text("Changed.md, saved again\n")
+    _, stopped = host(desktop, root, artifacts, [opening, duplicate])
+    assert stopped["duplicates"] == [
+        {
+            "path": "Second.md",
+            "card_id": "shared",
+            "paths": ["Owner.md", "Second.md"],
+        }
+    ], stopped
+    assert stopped["pending"] == ["Changed.md", "Second.md"], stopped
+
+
 def leech_event(desktop: Path, root: Path, artifacts: Path) -> None:
     """`leech` is Anki's event for one grade, not the tag that the card keeps."""
     root.mkdir()
@@ -295,6 +340,7 @@ def main(artifacts: Path) -> None:
         finally:
             collection.close()
         remote_image(desktop, Path(directory), artifacts)
+        blocked_decks(desktop, Path(directory) / "blocked", artifacts)
         leech_event(desktop, Path(directory) / "leech", artifacts)
 
 
