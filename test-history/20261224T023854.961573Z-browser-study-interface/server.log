@@ -1,0 +1,106 @@
+1: starting server using command "just -f ../justfile desktop-web"
+and when url "[ 'http-get://127.0.0.1:1420' ]" is responding with HTTP status code 200
+WAIT_ON_INTERVAL is set to 100
+running tests using command "xvfb-run -a uv run --upgrade tests/study-interface.py"
+
+cd desktop && bunx vite --host 127.0.0.1
+
+  VITE v8.4.5  ready in 326 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+[vite-plugin-static-copy] Collected 386 items.
+127.0.0.1 - - [24/Dec/2026 10:40:40] "GET /picture.svg HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 10:40:40] "GET /picture.svg HTTP/1.1" 200 -
+node:events:486
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: write EPIPE
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:1025:11)
+    at Socket._write (node:net:1037:8)
+    at writeOrBuffer (node:internal/streams/writable:570:12)
+    at _write (node:internal/streams/writable:499:10)
+    at Writable.write (node:internal/streams/writable:508:10)
+    at file:///home/dzack/gitclones/math-flashcards/desktop/node_modules/.vite-temp/vite.config.ts.timestamp-1798079935385-8ff83d9d6161a8.mjs:154:25
+    at file:///home/dzack/gitclones/math-flashcards/desktop/node_modules/p-limit/index.js:34:31
+    at run (file:///home/dzack/gitclones/math-flashcards/desktop/node_modules/p-limit/index.js:34:56)
+Emitted 'error' event on Socket instance at:
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  errno: -32,
+  code: 'EPIPE',
+  syscall: 'write'
+}
+
+Node.js v25.8.2
+error: recipe `desktop-web` failed on line 112 with exit code 1
+Test evidence: /home/dzack/gitclones/math-flashcards/test-history/20261224T023859.337524Z-study-interface
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1601, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1587, in main
+    unreadable_store(window, artifacts)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-interface.py", line 1302, in unreadable_store
+    expect(study_status(window)).to_have_text("Study preparation failed", timeout=30000)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/sync_api/_generated.py", line 15745, in to_have_text
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_have_text(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 660, in to_have_text
+    await self._expect_impl(
+    ...<9 lines>...
+    )
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/dzack/.cache/uv/environments-v2/study-interface-912a2e2fd07e31c8/lib/python3.14/site-packages/playwright/_impl/_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have text 'Study preparation failed'
+Actual value: Study cards ready 
+Call log:
+  - Expect "to_have_text" get_by_role("status", name="Study") with timeout 30000ms
+  - waiting for get_by_role("status", name="Study")
+    64 × locator resolved to <p role="status" data-size="xs" aria-label="Study" class="mantine-focus-auto m_b6d8b162 mantine-Text-root">Study cards ready</p>
+       - unexpected value "Study cards ready"
+
+Aria snapshot:
+- status "Study": Study cards ready
+Error: Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py
+    at makeError (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/lib/error.js:60:11)
+    at handlePromise (/home/dzack/gitclones/math-flashcards/desktop/node_modules/execa/index.js:118:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  shortMessage: 'Command failed with exit code 1: xvfb-run -a uv run --upgrade tests/study-interface.py',
+  command: 'xvfb-run -a uv run --upgrade tests/study-interface.py',
+  escapedCommand: '"xvfb-run -a uv run --upgrade tests/study-interface.py"',
+  exitCode: 1,
+  signal: undefined,
+  signalDescription: undefined,
+  stdout: undefined,
+  stderr: undefined,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  killed: false
+}

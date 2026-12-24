@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/evidence.py", line 63, in evidence
+    yield directory
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-bridge.py", line 105, in <module>
+    main(artifacts)
+    ~~~~^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-bridge.py", line 94, in main
+    core_stops_during_write(root, workspace)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-bridge.py", line 57, in core_stops_during_write
+    assert answered(reopened) == 200
+           ~~~~~~~~^^^^^^^^^^
+  File "/home/dzack/gitclones/math-flashcards/desktop/tests/study-bridge.py", line 36, in answered
+    assert failure is None, f"The bridge gave no answer: {failure!r}"
+           ^^^^^^^^^^^^^^^
+AssertionError: The bridge gave no answer: ConnectionResetError(104, 'Connection reset by peer')

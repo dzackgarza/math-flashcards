@@ -188,6 +188,7 @@ desktop-test scenario="full": desktop-browser
 desktop-study-test: (desktop-test "study")
     uv run --upgrade desktop/tests/study-core.py
     uv run --upgrade desktop/tests/study-recording.py
+    uv run --upgrade desktop/tests/study-bridge.py
 
 [private]
 desktop-analysis-test:
