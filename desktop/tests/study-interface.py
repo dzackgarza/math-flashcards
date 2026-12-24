@@ -1213,12 +1213,10 @@ def sidebar_status(window: Window, prepared: Path, artifacts: Path) -> None:
     expect(alert.get_by_role("button")).to_have_count(0)
     window.screenshot(artifacts, "study-needs-attention")
     window.page.get_by_role("button", name="Workspace", exact=True).click()
-    expect(
-        window.page.locator(".mantine-Popover-dropdown").get_by_role(
-            "button", name="Study", exact=True
-        )
-    ).to_be_enabled()
+    menu = window.page.locator(".mantine-Popover-dropdown")
+    expect(menu.get_by_role("button", name="Study", exact=True)).to_be_enabled()
     window.page.keyboard.press("Escape")
+    expect(menu).to_have_count(0)
     (workspace / "Twice.md").write_text(
         card_markdown("o1", "Recall o1 again.", "Answer o1.")
     )
