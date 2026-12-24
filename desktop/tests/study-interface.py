@@ -68,6 +68,8 @@ NEW_LIMIT = (
     "you introduce, the higher your short-term review workload will become."
 )
 LONG_LINES = 60
+TALL_IMAGES = 3
+TALL_WIDTH = 300
 DIAGRAM = '\\begin{tikzcd}\nA \\arrow[r, "f"] & B\n\\end{tikzcd}'
 IMAGES = (
     "![gone](gone.png)\n\n![undecodable](undecodable.png)\n\n"
@@ -397,7 +399,7 @@ def bottom_bar_and_keys(window: Window, artifacts: Path) -> None:
     expect(window.study).not_to_be_visible()
 
 
-def png() -> bytes:
+def png(width: int = 1, height: int = 1) -> bytes:
     def chunk(kind: bytes, data: bytes) -> bytes:
         return (
             struct.pack(">I", len(data))
@@ -408,8 +410,8 @@ def png() -> bytes:
 
     return (
         b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
-        + chunk(b"IDAT", zlib.compress(b"\x00\x00\x00\x00\x00"))
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress((b"\x00" + bytes(4 * width)) * height))
         + chunk(b"IEND", b"")
     )
 
@@ -1409,6 +1411,51 @@ def image_texts(window: Window, store: Path, artifacts: Path) -> None:
     window.screenshot(artifacts, "remote-images-editor")
 
 
+def answer_images_arrive_late(window: Window, artifacts: Path) -> None:
+    held: list[Route] = []
+    window.begin("Slow.md")
+    expect(window.button("Show Answer")).to_be_visible()
+    window.page.route("**/api/study-media?**", held.append)
+    window.page.keyboard.press("Space")
+    expect(window.study.get_by_text("Slow answer.", exact=True)).to_be_visible()
+    pictures = window.study.get_by_role("img", name="tall", exact=True)
+    expect(pictures).to_have_count(TALL_IMAGES)
+    deadline = time.monotonic() + 10
+    while len(held) <= TALL_IMAGES and time.monotonic() < deadline:
+        window.page.wait_for_timeout(50)
+    assert len(held) == TALL_IMAGES + 1, [route.request.url for route in held]
+    window.screenshot(artifacts, "answer-images-awaited")
+    for route in held:
+        route.continue_()
+    window.page.unroute("**/api/study-media?**", held.append)
+    for picture in pictures.all():
+        expect(picture).to_have_js_property("naturalWidth", TALL_WIDTH)
+    expect(
+        window.study.get_by_text(
+            "Cannot load image: Error: Image request failed: 404", exact=True
+        )
+    ).to_be_visible()
+    answer_at_top(window)
+    window.screenshot(artifacts, "answer-images-arrived")
+    window.button("Return to editor").click()
+    expect(window.study).to_have_count(0)
+
+
+def answer_at_top(window: Window) -> None:
+    rule = window.study.get_by_role("separator")
+    expect(rule).to_be_visible()
+    placed = poll(
+        lambda: rule.evaluate(CARD_AREA_PROBE),
+        lambda observed: (
+            observed["area"] is not None
+            and abs(observed["rule"] - observed["area"]) <= 2
+        ),
+    )
+    assert placed["area"] is not None and abs(placed["rule"] - placed["area"]) <= 2, (
+        placed
+    )
+
+
 def long_card(window: Window, artifacts: Path) -> None:
     window.begin("Long.md")
     heading = window.study.get_by_role("heading", name="Study", exact=True)
@@ -1435,18 +1482,7 @@ def long_card(window: Window, artifacts: Path) -> None:
     window.screenshot(artifacts, "long-front-scrolled")
     window.page.keyboard.press("Space")
     expect(window.study.get_by_text("Long back line 1.", exact=True)).to_be_visible()
-    rule = window.study.get_by_role("separator")
-    expect(rule).to_be_visible()
-    placed = poll(
-        lambda: rule.evaluate(CARD_AREA_PROBE),
-        lambda observed: (
-            observed["area"] is not None
-            and abs(observed["rule"] - observed["area"]) <= 2
-        ),
-    )
-    assert placed["area"] is not None and abs(placed["rule"] - placed["area"]) <= 2, (
-        placed
-    )
+    answer_at_top(window)
     window.screenshot(artifacts, "long-revealed")
 
 
@@ -1515,6 +1551,17 @@ def main(artifacts: Path) -> None:
                 "images",
                 f"{IMAGES}\n\n![HTTP inline]({http})\n\n![HTTPS reference][remote]",
                 f"Images answer.\n\n[remote]: {https}",
+            )
+        )
+        (workspace / "tall.png").write_bytes(png(TALL_WIDTH, 400))
+        (workspace / "Slow.md").write_text(
+            card_markdown(
+                "slow",
+                "\n\n".join(
+                    f"Slow front line {line}." for line in range(1, LONG_LINES)
+                ),
+                "Slow answer.\n\n![gone](gone.png)\n\n"
+                + "\n\n".join(["![tall](tall.png)"] * TALL_IMAGES),
             )
         )
         (workspace / "Long.md").write_text(
@@ -1610,6 +1657,7 @@ def main(artifacts: Path) -> None:
                 another_workspace(window, other)
                 sidebar_status(window, Path(prepared), artifacts)
                 image_texts(window, Path(opened["store"]), artifacts)
+                answer_images_arrive_late(window, artifacts)
                 core_stops_during_edit(window, workspace, artifacts)
                 long_card(window, artifacts)
                 stopped_core(window, api, artifacts)
