@@ -273,7 +273,6 @@ function workbenchBackend(): Plugin {
                     "search",
                     "store-search",
                     "cache-manifest",
-                    "sources",
                     "checks",
                     "cached-checks",
                     "review",

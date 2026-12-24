@@ -185,8 +185,8 @@ async fn request(
         let queue = match scope.action.as_str() {
             "render-diagram" => &slots.diagram,
             "compile-diagrams" => &slots.diagram_job,
-            "assets" | "asset-version" | "sources" | "checks" | "cached-checks" | "review"
-            | "generate" | "list" | "problems" | "store-problems" | "cache-manifest" | "search"
+            "assets" | "asset-version" | "checks" | "cached-checks" | "review" | "generate"
+            | "list" | "problems" | "store-problems" | "cache-manifest" | "search"
             | "store-search" => &slots.background,
             _ => &slots.foreground,
         };
