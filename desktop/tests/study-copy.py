@@ -268,8 +268,7 @@ def restore(artifacts: Path) -> None:
             study = page.get_by_role("region", name="Study session")
             image = study.get_by_role("img", name="Triangle", exact=True)
             expect(image).to_be_visible()
-            expect(image).to_have_js_property("complete", True)
-            assert image.evaluate("image => image.naturalWidth") > 0
+            expect(image).not_to_have_js_property("naturalWidth", 0)
             study.get_by_role("button", name="Show answer", exact=False).click()
             study.get_by_role("button", name="Easy", exact=False).click()
             expect(

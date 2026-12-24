@@ -460,8 +460,7 @@ def main(artifacts: Path) -> None:
                 expect(study).to_contain_text("M edited in the editor.")
                 image = study.get_by_role("img", name="Recorded shape")
                 expect(image).to_be_visible()
-                expect(image).to_have_js_property("complete", True)
-                assert image.evaluate("image => image.naturalWidth > 0")
+                expect(image).not_to_have_js_property("naturalWidth", 0)
                 study.get_by_role("button", name="Good", exact=False).click()
                 expect(
                     study.get_by_role(
@@ -487,8 +486,7 @@ def main(artifacts: Path) -> None:
                 study.get_by_role("button", name="Show answer", exact=False).click()
                 image = study.get_by_role("img", name="Recorded shape")
                 expect(image).to_be_visible()
-                expect(image).to_have_js_property("complete", True)
-                assert image.evaluate("image => image.naturalWidth > 0")
+                expect(image).not_to_have_js_property("naturalWidth", 0)
                 study.get_by_role("button", name="Easy", exact=False).click()
                 expect(
                     study.get_by_role(

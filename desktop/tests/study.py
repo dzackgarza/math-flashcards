@@ -412,8 +412,7 @@ def main(artifacts: Path) -> None:
                         "img", name="A triangle", exact=True
                     )
                     expect(editor_image).to_be_visible()
-                    expect(editor_image).to_have_js_property("complete", True)
-                    assert editor_image.evaluate("image => image.naturalWidth > 0")
+                    expect(editor_image).not_to_have_js_property("naturalWidth", 0)
                     page.screenshot(path=str(artifacts / "editor-reference-image.png"))
                     response = api.post(
                         "/api/request",
@@ -954,10 +953,7 @@ def main(artifacts: Path) -> None:
                             expect(picture).to_have_attribute(
                                 "src", re.compile("^blob:")
                             )
-                            expect(picture).to_have_js_property("complete", True)
-                            assert picture.evaluate(
-                                "image => image.complete && image.naturalWidth > 0"
-                            )
+                            expect(picture).not_to_have_js_property("naturalWidth", 0)
                             page.screenshot(path=str(artifacts / "study-image.png"))
                             page.set_viewport_size({"width": 760, "height": 620})
                             expect(picture).to_be_in_viewport()
@@ -986,9 +982,8 @@ def main(artifacts: Path) -> None:
                                 "img", name="Collapsed triangle", exact=True
                             )
                             expect(referenced).to_be_visible()
-                            expect(referenced).to_have_js_property("complete", True)
-                            assert referenced.evaluate(
-                                "image => image.naturalWidth > 0"
+                            expect(referenced).not_to_have_js_property(
+                                "naturalWidth", 0
                             )
                         expect(
                             study.get_by_role("button", name="Easy", exact=False)
