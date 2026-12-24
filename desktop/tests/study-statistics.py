@@ -252,7 +252,14 @@ def main(artifacts: Path) -> None:
                         expect(
                             study.get_by_role("button", name="Undo", exact=True)
                         ).to_be_disabled()
-                study.get_by_role("button", name="Show answer", exact=False).click()
+                with page.expect_response(
+                    lambda response: (
+                        response.url.endswith("/api/request")
+                        and response.request.post_data_json["action"] == "study-reveal"
+                    )
+                ) as revealed:
+                    study.get_by_role("button", name="Show answer", exact=False).click()
+                assert revealed.value.ok, revealed.value.text()
                 with closing(sqlite3.connect(opened["record"])) as record:
                     before = list(record.iterdump())
                     recall = [
