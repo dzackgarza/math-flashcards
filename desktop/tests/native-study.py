@@ -557,6 +557,12 @@ def main(artifacts: Path) -> None:
                             f'select * from "{name}" order by id'
                         ).fetchall()
                         assert current[: len(previous)] == previous, name
+                WebDriverWait(driver, 120).until(
+                    conditions.text_to_be_present_in_element(
+                        (By.CSS_SELECTOR, '[role="status"][aria-label="Diagrams"]'),
+                        "Diagrams compiled",
+                    )
+                )
                 misplaced = [
                     str(path.relative_to(root))
                     for path in root.rglob("*")
