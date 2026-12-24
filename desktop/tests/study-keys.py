@@ -23,7 +23,6 @@ from playwright.sync_api import (
     sync_playwright,
 )
 
-
 POINTER_PROBE = """() => {
   window.pointerActions = 0;
   window.addEventListener("pointerdown", () => window.pointerActions++, true);
@@ -53,8 +52,10 @@ def tab_to(page: Page, target: Locator) -> None:
 
 def answered_by(page: Page, press: Callable[[], None], grade: str) -> None:
     with page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json.get("action") == "study-answer"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json.get("action") == "study-answer"
+        )
     ) as answered:
         press()
     assert answered.value.ok, answered.value.text()
@@ -63,138 +64,143 @@ def answered_by(page: Page, press: Callable[[], None], grade: str) -> None:
 
 def undone_by(page: Page, key: str) -> None:
     with page.expect_response(
-        lambda response: response.url.endswith("/api/request")
-        and response.request.post_data_json.get("action") == "study-undo"
+        lambda response: (
+            response.url.endswith("/api/request")
+            and response.request.post_data_json.get("action") == "study-undo"
+        )
     ) as undone:
         page.keyboard.press(key)
     assert undone.value.ok, undone.value.text()
 
 
-def keyboard_session(page: Page, api: APIRequestContext, artifacts: Path) -> None:
-    with tempfile.TemporaryDirectory(prefix="flashcards-study-keys-second-") as directory:
-        workspace = Path(directory)
-        (workspace / "Keyboard.md").write_text(
-            "".join(
-                f'::: {{.front card-id="key{number}"}}\nRecall key{number}.\n:::\n\n'
-                f'::: {{.back card-id="key{number}"}}\nAnswer key{number}.\n:::\n\n'
-                for number in range(1, 7)
-            )
+def keyboard_session(
+    page: Page, api: APIRequestContext, workspace: Path, artifacts: Path
+) -> None:
+    (workspace / "Keyboard.md").write_text(
+        "".join(
+            f'::: {{.front card-id="key{number}"}}\nRecall key{number}.\n:::\n\n'
+            f'::: {{.back card-id="key{number}"}}\nAnswer key{number}.\n:::\n\n'
+            for number in range(1, 7)
         )
-        page.get_by_role("button", name="Workspace", exact=True).click()
-        page.get_by_label("Workspace folder").fill(str(workspace))
-        page.get_by_role("button", name="Open workspace", exact=True).click()
-        stores = page.get_by_role("dialog", name="Choose a study store")
-        expect(stores).to_be_visible(timeout=30000)
-        page.evaluate(POINTER_PROBE)
-        page.keyboard.press("Escape")
-        expect(stores).not_to_be_visible()
-        expect(page.get_by_role("status", name="Study")).to_have_text(
-            "Choose a study store"
-        )
-        command(page, "Study")
-        expect(stores).to_be_visible()
-        tab_to(page, stores.get_by_role("button", name="Start new", exact=True))
-        page.keyboard.press("Enter")
-        expect(stores).not_to_be_visible()
-        expect(page.get_by_role("status", name="Study")).to_have_text(
-            "Study cards ready", timeout=30000
-        )
-        record = api.post(
+    )
+    page.get_by_role("button", name="Workspace", exact=True).click()
+    page.get_by_label("Workspace folder").fill(str(workspace))
+    page.get_by_role("button", name="Open workspace", exact=True).click()
+    stores = page.get_by_role("dialog", name="Choose a study store")
+    expect(stores).to_be_visible(timeout=30000)
+    page.evaluate(POINTER_PROBE)
+    page.keyboard.press("Escape")
+    expect(stores).not_to_be_visible()
+    expect(page.get_by_role("status", name="Study")).to_have_text(
+        "Choose a study store"
+    )
+    command(page, "Study")
+    expect(stores).to_be_visible()
+    tab_to(page, stores.get_by_role("button", name="Start new", exact=True))
+    page.keyboard.press("Enter")
+    expect(stores).not_to_be_visible()
+    expect(page.get_by_role("status", name="Study")).to_have_text(
+        "Study cards ready", timeout=30000
+    )
+    record = api.post(
+        "/api/request",
+        data={"action": "study-open", "workspace": str(workspace)},
+    ).json()["record"]
+
+    page.keyboard.press("Control+K")
+    for name in ("Study", "Statistics", "Compile diagrams"):
+        expect(
+            page.locator("[data-action]").filter(has_text=re.compile(rf"^{name}$"))
+        ).to_have_count(1)
+    page.keyboard.press("Escape")
+    command(page, "Study")
+    study = page.get_by_role("region", name="Study session")
+    show = study.get_by_role("button", name="Show Answer", exact=False)
+    easy = study.get_by_role("button", name="Easy", exact=False)
+    expect(show).to_be_focused()
+
+    page.keyboard.press("Space")
+    expect(study).to_contain_text("Answer key1.")
+    answered_by(page, lambda: page.keyboard.press("Enter"), "good")
+    expect(show).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(study).to_contain_text("Answer key2.")
+    page.keyboard.press("Tab")
+    expect(easy).to_be_focused()
+    answered_by(page, lambda: page.keyboard.press("Space"), "easy")
+    for key, grade in (("1", "again"), ("2", "hard"), ("3", "good")):
+        expect(show).to_be_focused()
+        page.keyboard.press(key)
+        expect(easy).to_have_count(0)
+        page.keyboard.press("Space")
+        expect(easy).to_be_visible()
+        answered_by(page, lambda key=key: page.keyboard.press(key), grade)
+    undone_by(page, "u")
+    expect(show).to_be_focused()
+    undone_by(page, "Control+z")
+    expect(show).to_be_focused()
+    expect(study).to_contain_text("Recall key4.")
+
+    page.keyboard.press("e")
+    returning = page.get_by_role("button", name="Return to Study", exact=True)
+    expect(returning).to_be_visible()
+    command(page, "Study")
+    expect(returning).not_to_be_visible()
+    expect(show).to_be_focused()
+
+    page.keyboard.press("o")
+    settings = page.get_by_role("dialog", name="Study settings")
+    new_cards = settings.get_by_label("New cards per day", exact=True)
+    expect(new_cards).to_have_value("20")
+    tab_to(page, new_cards)
+    page.keyboard.press("Control+a")
+    page.keyboard.type("25")
+    tab_to(page, settings.get_by_role("button", name="Save settings", exact=True))
+    page.keyboard.press("Enter")
+    expect(settings).not_to_be_visible()
+    assert (
+        api.post(
             "/api/request",
             data={"action": "study-open", "workspace": str(workspace)},
-        ).json()["record"]
+        ).json()["settings"]["new_per_day"]
+        == 25
+    )
+    page.keyboard.press("o")
+    expect(settings).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(settings).not_to_be_visible()
 
-        page.keyboard.press("Control+K")
-        for name in ("Study", "Statistics", "Compile diagrams"):
-            expect(
-                page.locator("[data-action]").filter(has_text=re.compile(rf"^{name}$"))
-            ).to_have_count(1)
-        page.keyboard.press("Escape")
-        command(page, "Study")
-        study = page.get_by_role("region", name="Study session")
-        show = study.get_by_role("button", name="Show Answer", exact=False)
-        easy = study.get_by_role("button", name="Easy", exact=False)
-        expect(show).to_be_focused()
+    command(page, "Statistics")
+    statistics = page.get_by_role("dialog", name="Statistics")
+    calibration = statistics.get_by_role("button", name="Calibration", exact=True)
+    expect(calibration).to_be_visible()
+    tab_to(page, calibration)
+    page.keyboard.press("Enter")
+    expect(statistics.locator("caption")).to_have_text("Calibration")
+    page.screenshot(path=str(artifacts / "keyboard-statistics.png"))
+    page.keyboard.press("Escape")
+    expect(statistics).not_to_be_visible()
+    expect(show).to_be_visible()
 
-        page.keyboard.press("Space")
-        expect(study).to_contain_text("Answer key1.")
-        answered_by(page, lambda: page.keyboard.press("Enter"), "good")
-        expect(show).to_be_focused()
-        page.keyboard.press("Enter")
-        expect(study).to_contain_text("Answer key2.")
-        page.keyboard.press("Tab")
-        expect(easy).to_be_focused()
-        answered_by(page, lambda: page.keyboard.press("Space"), "easy")
-        for key, grade in (("1", "again"), ("2", "hard"), ("3", "good")):
-            expect(show).to_be_focused()
-            page.keyboard.press(key)
-            expect(easy).to_have_count(0)
-            page.keyboard.press("Space")
-            expect(easy).to_be_visible()
-            answered_by(page, lambda key=key: page.keyboard.press(key), grade)
-        undone_by(page, "u")
-        expect(show).to_be_focused()
-        undone_by(page, "Control+z")
-        expect(show).to_be_focused()
-        expect(study).to_contain_text("Recall key4.")
-
-        page.keyboard.press("e")
-        returning = page.get_by_role("button", name="Return to Study", exact=True)
-        expect(returning).to_be_visible()
-        command(page, "Study")
-        expect(returning).not_to_be_visible()
-        expect(show).to_be_focused()
-
-        page.keyboard.press("o")
-        settings = page.get_by_role("dialog", name="Study settings")
-        new_cards = settings.get_by_label("New cards per day", exact=True)
-        expect(new_cards).to_have_value("20")
-        tab_to(page, new_cards)
-        page.keyboard.press("Control+a")
-        page.keyboard.type("25")
-        tab_to(page, settings.get_by_role("button", name="Save settings", exact=True))
-        page.keyboard.press("Enter")
-        expect(settings).not_to_be_visible()
-        assert (
-            api.post(
-                "/api/request",
-                data={"action": "study-open", "workspace": str(workspace)},
-            ).json()["settings"]["new_per_day"]
-            == 25
-        )
-        page.keyboard.press("o")
-        expect(settings).to_be_visible()
-        page.keyboard.press("Escape")
-        expect(settings).not_to_be_visible()
-
-        command(page, "Statistics")
-        statistics = page.get_by_role("dialog", name="Statistics")
-        calibration = statistics.get_by_role("button", name="Calibration", exact=True)
-        expect(calibration).to_be_visible()
-        tab_to(page, calibration)
-        page.keyboard.press("Enter")
-        expect(statistics.locator("caption")).to_have_text("Calibration")
-        page.screenshot(path=str(artifacts / "keyboard-statistics.png"))
-        page.keyboard.press("Escape")
-        expect(statistics).not_to_be_visible()
-        expect(show).to_be_visible()
-
-        page.keyboard.press("Escape")
-        expect(study).not_to_be_visible()
-        assert page.evaluate("window.pointerActions") == 0
-        with closing(sqlite3.connect(record)) as connection:
-            assert connection.execute(
-                "select grade from response order by id"
-            ).fetchall() == [("good",), ("easy",), ("again",), ("hard",), ("good",)]
-            assert connection.execute("select count(*) from undo").fetchone() == (2,)
-            assert connection.execute(
-                "select cause from session_end order by id"
-            ).fetchall() == [("left",)]
+    page.keyboard.press("Escape")
+    expect(study).not_to_be_visible()
+    assert page.evaluate("window.pointerActions") == 0
+    with closing(sqlite3.connect(record)) as connection:
+        assert connection.execute(
+            "select grade from response order by id"
+        ).fetchall() == [("good",), ("easy",), ("again",), ("hard",), ("good",)]
+        assert connection.execute("select count(*) from undo").fetchone() == (2,)
+        assert connection.execute(
+            "select cause from session_end order by id"
+        ).fetchall() == [("left",)]
 
 
 def main(artifacts: Path) -> None:
     grades = ("again", "hard", "good", "easy")
-    with tempfile.TemporaryDirectory(prefix="flashcards-study-keys-") as directory:
+    with (
+        tempfile.TemporaryDirectory(prefix="flashcards-study-keys-") as directory,
+        tempfile.TemporaryDirectory(prefix="flashcards-study-keys-second-") as second,
+    ):
         workspace = Path(directory)
         for grade in grades:
             (workspace / f"{grade}.md").write_text(
@@ -267,7 +273,10 @@ def main(artifacts: Path) -> None:
                     assert answered.value.ok, answered.value.text()
                     if answered.value.json()["state"] == "Finished":
                         expect(
-                            study.get_by_role("heading", name="Congratulations! You have finished this deck for now.")
+                            study.get_by_role(
+                                "heading",
+                                name="Congratulations! You have finished this deck for now.",
+                            )
                         ).to_be_visible()
                     else:
                         expect(
@@ -297,7 +306,7 @@ def main(artifacts: Path) -> None:
                         "select revlog_id,revlog_cid,revlog_usn,revlog_ease,revlog_ivl,revlog_last_ivl,revlog_factor,revlog_time_ms,revlog_type from response order by revlog_id"
                     ).fetchall()
                 assert [row[3] for row in responses] == [1, 2, 3, 4]
-                keyboard_session(page, api, artifacts)
+                keyboard_session(page, api, Path(second), artifacts)
             finally:
                 (artifacts / "window.txt").write_text(page.locator("body").inner_text())
                 browser.close()
