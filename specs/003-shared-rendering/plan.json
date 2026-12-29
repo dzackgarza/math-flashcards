@@ -1,0 +1,1629 @@
+{
+  "schema_version": "speckit.plan.v1",
+  "feature": "003-shared-rendering",
+  "title": "Tasks for shared rendering with the card app",
+  "issue": "dzackgarza/zettlr-pandoc#254",
+  "workflow": "owner-sdd",
+  "requirements": [
+    {
+      "id": "FR-006",
+      "statement": "Requirement FR-006 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-006"
+    },
+    {
+      "id": "FR-102",
+      "statement": "Requirement FR-102 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-102"
+    },
+    {
+      "id": "FR-002",
+      "statement": "Requirement FR-002 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-002"
+    },
+    {
+      "id": "FR-040",
+      "statement": "Requirement FR-040 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-040"
+    },
+    {
+      "id": "FR-041",
+      "statement": "Requirement FR-041 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-041"
+    },
+    {
+      "id": "FR-042",
+      "statement": "Requirement FR-042 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-042"
+    },
+    {
+      "id": "FR-043",
+      "statement": "Requirement FR-043 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-043"
+    },
+    {
+      "id": "FR-001",
+      "statement": "Requirement FR-001 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-001"
+    },
+    {
+      "id": "FR-003",
+      "statement": "Requirement FR-003 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-003"
+    },
+    {
+      "id": "FR-048",
+      "statement": "Requirement FR-048 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-048"
+    },
+    {
+      "id": "FR-004",
+      "statement": "Requirement FR-004 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-004"
+    },
+    {
+      "id": "FR-090",
+      "statement": "Requirement FR-090 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-090"
+    },
+    {
+      "id": "FR-020",
+      "statement": "Requirement FR-020 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-020"
+    },
+    {
+      "id": "FR-023",
+      "statement": "Requirement FR-023 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-023"
+    },
+    {
+      "id": "FR-027",
+      "statement": "Requirement FR-027 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-027"
+    },
+    {
+      "id": "FR-026",
+      "statement": "Requirement FR-026 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-026"
+    },
+    {
+      "id": "FR-021",
+      "statement": "Requirement FR-021 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-021"
+    },
+    {
+      "id": "FR-044",
+      "statement": "Requirement FR-044 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-044"
+    },
+    {
+      "id": "FR-047",
+      "statement": "Requirement FR-047 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-047"
+    },
+    {
+      "id": "FR-045",
+      "statement": "Requirement FR-045 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-045"
+    },
+    {
+      "id": "FR-046",
+      "statement": "Requirement FR-046 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-046"
+    },
+    {
+      "id": "FR-050",
+      "statement": "Requirement FR-050 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-050"
+    },
+    {
+      "id": "FR-051",
+      "statement": "Requirement FR-051 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-051"
+    },
+    {
+      "id": "FR-056",
+      "statement": "Requirement FR-056 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-056"
+    },
+    {
+      "id": "FR-008",
+      "statement": "Requirement FR-008 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-008"
+    },
+    {
+      "id": "FR-055",
+      "statement": "Requirement FR-055 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-055"
+    },
+    {
+      "id": "FR-060",
+      "statement": "Requirement FR-060 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-060"
+    },
+    {
+      "id": "FR-061",
+      "statement": "Requirement FR-061 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-061"
+    },
+    {
+      "id": "FR-064",
+      "statement": "Requirement FR-064 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-064"
+    },
+    {
+      "id": "FR-052",
+      "statement": "Requirement FR-052 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-052"
+    },
+    {
+      "id": "FR-054",
+      "statement": "Requirement FR-054 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-054"
+    },
+    {
+      "id": "FR-030",
+      "statement": "Requirement FR-030 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-030"
+    },
+    {
+      "id": "FR-032",
+      "statement": "Requirement FR-032 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-032"
+    },
+    {
+      "id": "FR-053",
+      "statement": "Requirement FR-053 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-053"
+    },
+    {
+      "id": "FR-031",
+      "statement": "Requirement FR-031 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-031"
+    },
+    {
+      "id": "FR-033",
+      "statement": "Requirement FR-033 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-033"
+    },
+    {
+      "id": "FR-034",
+      "statement": "Requirement FR-034 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-034"
+    },
+    {
+      "id": "FR-024",
+      "statement": "Requirement FR-024 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-024"
+    },
+    {
+      "id": "FR-025",
+      "statement": "Requirement FR-025 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-025"
+    },
+    {
+      "id": "FR-022",
+      "statement": "Requirement FR-022 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-022"
+    },
+    {
+      "id": "FR-062",
+      "statement": "Requirement FR-062 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-062"
+    },
+    {
+      "id": "FR-063",
+      "statement": "Requirement FR-063 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-063"
+    },
+    {
+      "id": "FR-007",
+      "statement": "Requirement FR-007 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-007"
+    },
+    {
+      "id": "FR-083",
+      "statement": "Requirement FR-083 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-083"
+    },
+    {
+      "id": "FR-084",
+      "statement": "Requirement FR-084 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-084"
+    },
+    {
+      "id": "FR-085",
+      "statement": "Requirement FR-085 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-085"
+    },
+    {
+      "id": "FR-087",
+      "statement": "Requirement FR-087 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-087"
+    },
+    {
+      "id": "FR-086",
+      "statement": "Requirement FR-086 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-086"
+    },
+    {
+      "id": "FR-080",
+      "statement": "Requirement FR-080 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-080"
+    },
+    {
+      "id": "FR-081",
+      "statement": "Requirement FR-081 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-081"
+    },
+    {
+      "id": "FR-082",
+      "statement": "Requirement FR-082 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-082"
+    },
+    {
+      "id": "FR-091",
+      "statement": "Requirement FR-091 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-091"
+    },
+    {
+      "id": "FR-092",
+      "statement": "Requirement FR-092 (see spec.md)",
+      "acceptance": "Verified by tasks referencing FR-092"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "v1.0",
+      "title": "One editor for each field",
+      "deliverable": "A field of a card is one editor document, and its `tikzcd` diagrams show inside it. This closes issue 13.",
+      "inspect": "Open a card with text above and below a `tikzcd` diagram. Select across the diagram, copy and undo. Then study a card whose answer has images.",
+      "acceptance_cmd": "`just install`. Budget: 4 hours.",
+      "budget_hours": 4
+    },
+    {
+      "id": "v1.1",
+      "title": "Cards use the host and the settings of Zettlr",
+      "deliverable": "A card uses the owner's settings of Zettlr. Equations, headings, emphasis, code, quotes, lists, task boxes and rules show, take the cursor and edit as in Zettlr. Their menus and the command keys come in milestones 1.2 and 1.7.",
+      "inspect": "Read the evidence of the scenario `comparison` in `test-history/`. Then open a card with an equation and a list, and the same text in Zettlr.",
+      "acceptance_cmd": "`just install`. Budget: 11 hours.",
+      "budget_hours": 11
+    },
+    {
+      "id": "v1.2",
+      "title": "Document structure, labels and view modes on cards",
+      "deliverable": "A card with a labelled theorem, a fold, a footnote and a Mermaid figure looks and edits as the same text in Zettlr, and an equation has its menu. Preview, Raw and readability are controls above the fields.",
+      "inspect": "Follow steps 1, 2 and 13 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md).",
+      "acceptance_cmd": "`just install`. Budget: 15 hours.",
+      "budget_hours": 15
+    },
+    {
+      "id": "v1.3",
+      "title": "Images, link previews and Study",
+      "deliverable": "An image of a card shows, opens, copies, and takes a new caption as in Zettlr. A link shows its target and its preview. Study shows the same rendering, and no control changes the deck. A link opens by Mod-click from milestone 1.5.",
+      "inspect": "Follow step 8 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md). Then study that deck and compare its bytes before and after.",
+      "acceptance_cmd": "`just install`. Budget: 14 hours.",
+      "budget_hours": 14
+    },
+    {
+      "id": "v1.4",
+      "title": "Figures inside the field, and the preview pane",
+      "deliverable": "A field is one editor with its figures inside. Quiver and the visual editor change a figure. The preview pane shows the figure at the cursor. The citation formatter of milestone 1.5 runs in the app.",
+      "inspect": "Follow part 4 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md).",
+      "acceptance_cmd": "`just install`. Budget: 24 hours.",
+      "budget_hours": 24
+    },
+    {
+      "id": "v1.5",
+      "title": "Citations, references, wikilinks and frames on cards",
+      "deliverable": "A citation, a cross reference, a footnote, a wikilink, a tag and a frame on a card show and open their tooltips as in Zettlr. A Mod-click follows each of them, and each link.",
+      "inspect": "Follow steps 5, 6, 7, 9 and 14 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md), then part 5.",
+      "acceptance_cmd": "`just install`. Budget: 23 hours.",
+      "budget_hours": 23
+    },
+    {
+      "id": "v1.6",
+      "title": "Rename and checks on cards",
+      "deliverable": "A label rename changes all decks after a preview. A field shows the findings of Flowmark, the TikZ compiler, the spelling check and LanguageTool on its own text.",
+      "inspect": "Follow steps 10 and 11 of part 3 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md).",
+      "acceptance_cmd": "`just install`. Budget: 19 hours.",
+      "budget_hours": 19
+    },
+    {
+      "id": "v1.7",
+      "title": "Tables and menus on cards, installed",
+      "deliverable": "A table on a card has cell editing, keys and menus. The text menu and the command keys work, with the formats, insertions and transforms. The installed app shows each construct of the comparison set.",
+      "inspect": "Follow step 3 of part 3 and part 6 of [quickstart.md](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/quickstart.md).",
+      "acceptance_cmd": "`just install`. Budget: 17 hours.",
+      "budget_hours": 17
+    }
+  ],
+  "units": [
+    {
+      "id": "U01",
+      "milestone_id": "v1.0",
+      "paths": [
+        "desktop/src/editor.tsx",
+        "desktop/src/App.tsx",
+        "desktop/src/study-screen.tsx",
+        "desktop/README.md",
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T121"
+      ]
+    },
+    {
+      "id": "U02",
+      "milestone_id": "v1.1",
+      "paths": [
+        "specs/003-shared-rendering/spec.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T122"
+      ]
+    },
+    {
+      "id": "U03",
+      "milestone_id": "v1.1",
+      "paths": [
+        "desktop/backend.py",
+        "desktop/src/bridge.ts",
+        "desktop/src/App.tsx",
+        "desktop/src/study-screen.tsx",
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 2,
+      "agent_class": "standard",
+      "task_ids": [
+        "T123"
+      ]
+    },
+    {
+      "id": "U04",
+      "milestone_id": "v1.1",
+      "paths": [
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/tests/**",
+        "desktop/backend.py",
+        "desktop/src/bridge.ts",
+        "desktop/src/App.tsx",
+        "desktop/src/study-screen.tsx",
+        "desktop/src/App.css",
+        "justfile",
+        "desktop/package.json",
+        "desktop/bun.lock"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T124"
+      ]
+    },
+    {
+      "id": "U05",
+      "milestone_id": "v1.1",
+      "paths": [
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T125"
+      ]
+    },
+    {
+      "id": "U06",
+      "milestone_id": "v1.2",
+      "paths": [
+        "specs/003-shared-rendering/spec.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T126"
+      ]
+    },
+    {
+      "id": "U07",
+      "milestone_id": "v1.2",
+      "paths": [
+        "desktop/src/references.ts",
+        "desktop/src/reference-dialogs.tsx",
+        "desktop/src/App.tsx",
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T127"
+      ]
+    },
+    {
+      "id": "U08",
+      "milestone_id": "v1.2",
+      "paths": [
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/tests/**",
+        "desktop/src/reference-dialogs.tsx",
+        "desktop/package.json",
+        "desktop/bun.lock"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T128"
+      ]
+    },
+    {
+      "id": "U09",
+      "milestone_id": "v1.2",
+      "paths": [
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/src/App.css",
+        "desktop/src-tauri/tauri.conf.json",
+        "desktop/vite.config.ts",
+        "desktop/tests/**"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T129"
+      ]
+    },
+    {
+      "id": "U10",
+      "milestone_id": "v1.2",
+      "paths": [
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/tests/**",
+        "desktop/backend.py",
+        "desktop/src/bridge.ts",
+        "desktop/src/App.tsx",
+        "desktop/src/study-screen.tsx",
+        "justfile"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T130"
+      ]
+    },
+    {
+      "id": "U11",
+      "milestone_id": "v1.3",
+      "paths": [
+        "specs/003-shared-rendering/spec.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T131"
+      ]
+    },
+    {
+      "id": "U12",
+      "milestone_id": "v1.3",
+      "paths": [
+        "desktop/backend.py",
+        "desktop/src/bridge.ts",
+        "desktop/tests/diagram-runtime.py",
+        "justfile"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T132"
+      ]
+    },
+    {
+      "id": "U13",
+      "milestone_id": "v1.3",
+      "paths": [
+        "desktop/backend.py",
+        "desktop/src/bridge.ts",
+        "desktop/src-tauri/**",
+        "desktop/vite.config.ts",
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 2,
+      "agent_class": "standard",
+      "task_ids": [
+        "T133"
+      ]
+    },
+    {
+      "id": "U14",
+      "milestone_id": "v1.3",
+      "paths": [
+        "desktop/src/study-screen.tsx",
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/tests/**",
+        "desktop/src-tauri/capabilities/**",
+        "desktop/backend.py",
+        "desktop/src/bridge.ts",
+        "desktop/src-tauri/**",
+        "desktop/vite.config.ts",
+        "desktop/src/card-images.ts",
+        "desktop/src/image-source.ts",
+        "desktop/package.json",
+        "desktop/bun.lock"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T134"
+      ]
+    },
+    {
+      "id": "U15",
+      "milestone_id": "v1.3",
+      "paths": [
+        "desktop/tests/**"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T135"
+      ]
+    },
+    {
+      "id": "U16",
+      "milestone_id": "v1.4",
+      "paths": [
+        "specs/003-shared-rendering/spec.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T136"
+      ]
+    },
+    {
+      "id": "U17",
+      "milestone_id": "v1.4",
+      "paths": [
+        "desktop/backend.py",
+        "desktop/tests/tikz-edit-host.py",
+        "justfile"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T137"
+      ]
+    },
+    {
+      "id": "U18",
+      "milestone_id": "v1.4",
+      "paths": [
+        "desktop/src-tauri/src/lib.rs",
+        "desktop/vite.config.ts",
+        "desktop/src/tikz-editor.ts",
+        "desktop/tests/tikz-editor.test.ts",
+        "justfile"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T138"
+      ]
+    },
+    {
+      "id": "U19",
+      "milestone_id": "v1.4",
+      "paths": [
+        "desktop/src/quiver.tsx",
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/tests/**",
+        "desktop/package.json",
+        "desktop/bun.lock"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T139"
+      ]
+    },
+    {
+      "id": "U20",
+      "milestone_id": "v1.4",
+      "paths": [
+        "desktop/backend.py",
+        "desktop/package.json",
+        "desktop/bun.lock",
+        "desktop/src/citation-worker.ts",
+        "desktop/src/bridge.ts",
+        "desktop/src-tauri/src/lib.rs",
+        "desktop/vite.config.ts",
+        "desktop/tests/**",
+        "justfile",
+        "desktop/src-tauri/tauri.conf.json"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T143"
+      ]
+    },
+    {
+      "id": "U21",
+      "milestone_id": "v1.4",
+      "paths": [
+        "desktop/src/editor.tsx",
+        "desktop/src/App.tsx",
+        "desktop/src/study-screen.tsx",
+        "desktop/README.md",
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T140"
+      ]
+    },
+    {
+      "id": "U22",
+      "milestone_id": "v1.4",
+      "paths": [
+        "desktop/backend.py",
+        "desktop/package.json",
+        "desktop/bun.lock",
+        "desktop/vite.config.ts",
+        "desktop/src/tikz-pane.tsx",
+        "desktop/src/App.tsx",
+        "desktop/src/bridge.ts",
+        "desktop/src-tauri/src/lib.rs",
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T141"
+      ]
+    },
+    {
+      "id": "U23",
+      "milestone_id": "v1.5",
+      "paths": [
+        "specs/003-shared-rendering/spec.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T142"
+      ]
+    },
+    {
+      "id": "U24",
+      "milestone_id": "v1.5",
+      "paths": [
+        "desktop/backend.py",
+        "desktop/src/bridge.ts",
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/tests/**"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T144"
+      ]
+    },
+    {
+      "id": "U25",
+      "milestone_id": "v1.5",
+      "paths": [
+        "desktop/src/wikilinks.ts",
+        "desktop/src/App.tsx",
+        "desktop/src/search.ts",
+        "desktop/backend.py",
+        "desktop/src/bridge.ts",
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T145"
+      ]
+    },
+    {
+      "id": "U26",
+      "milestone_id": "v1.5",
+      "paths": [
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/tests/**",
+        "desktop/src/App.tsx",
+        "desktop/src-tauri/tauri.conf.json",
+        "desktop/vite.config.ts",
+        "desktop/package.json",
+        "desktop/bun.lock"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T146"
+      ]
+    },
+    {
+      "id": "U27",
+      "milestone_id": "v1.5",
+      "paths": [
+        "desktop/tests/**"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T147"
+      ]
+    },
+    {
+      "id": "U28",
+      "milestone_id": "v1.5",
+      "paths": [
+        "desktop/src/editor.tsx",
+        "desktop/src/editor-host.ts",
+        "desktop/src/App.css",
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 2,
+      "agent_class": "standard",
+      "task_ids": [
+        "T162"
+      ]
+    },
+    {
+      "id": "U29",
+      "milestone_id": "v1.5",
+      "paths": [
+        "desktop/src/study-screen.tsx",
+        "desktop/src/editor-host.ts",
+        "desktop/tests/study-keys.py",
+        "desktop/tests/study-interface.py"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T148"
+      ]
+    },
+    {
+      "id": "U30",
+      "milestone_id": "v1.5",
+      "paths": [
+        "desktop/src/math.ts",
+        "desktop/src/review.tsx",
+        "desktop/src/problem-drawer.tsx",
+        "desktop/src/organize.tsx",
+        "desktop/src/App.tsx",
+        "desktop/src/problems.ts",
+        "desktop/tests/**"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T149"
+      ]
+    },
+    {
+      "id": "U31",
+      "milestone_id": "v1.6",
+      "paths": [
+        "specs/003-shared-rendering/spec.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T150"
+      ]
+    },
+    {
+      "id": "U32",
+      "milestone_id": "v1.6",
+      "paths": [
+        "desktop/src/references.ts",
+        "desktop/src/reference-dialogs.tsx",
+        "desktop/src/organize.tsx",
+        "desktop/tests/**"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T151"
+      ]
+    },
+    {
+      "id": "U33",
+      "milestone_id": "v1.6",
+      "paths": [
+        "desktop/backend.py",
+        "desktop/checks/**",
+        "desktop/src-tauri/tauri.conf.json",
+        "desktop/tests/checks-host.py",
+        "justfile"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T152"
+      ]
+    },
+    {
+      "id": "U34",
+      "milestone_id": "v1.6",
+      "paths": [
+        "desktop/src-tauri/**",
+        "desktop/vite.config.ts",
+        "desktop/src/bridge.ts",
+        "desktop/tests/installation.py",
+        "desktop/tests/boundaries.py"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T153"
+      ]
+    },
+    {
+      "id": "U35",
+      "milestone_id": "v1.6",
+      "paths": [
+        "desktop/src/references.ts",
+        "desktop/src/reference-dialogs.tsx",
+        "desktop/src/organize.tsx",
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/tests/**",
+        "desktop/src/checks.ts",
+        "desktop/src/App.tsx",
+        "justfile",
+        "desktop/package.json",
+        "desktop/bun.lock"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T154"
+      ]
+    },
+    {
+      "id": "U36",
+      "milestone_id": "v1.6",
+      "paths": [
+        "desktop/backend.py",
+        "desktop/checks/**",
+        "desktop/src/checks.ts",
+        "desktop/src/App.tsx",
+        "desktop/tests/**",
+        "justfile"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T155"
+      ]
+    },
+    {
+      "id": "U37",
+      "milestone_id": "v1.7",
+      "paths": [
+        "specs/003-shared-rendering/spec.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T156"
+      ]
+    },
+    {
+      "id": "U38",
+      "milestone_id": "v1.7",
+      "paths": [
+        "desktop/src/menu.tsx",
+        "desktop/src/editor-host.ts",
+        "desktop/src/editor.tsx",
+        "desktop/tests/**",
+        "desktop/package.json",
+        "desktop/bun.lock"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T157"
+      ]
+    },
+    {
+      "id": "U39",
+      "milestone_id": "v1.7",
+      "paths": [
+        "desktop/tests/**"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T158"
+      ]
+    },
+    {
+      "id": "U40",
+      "milestone_id": "v1.7",
+      "paths": [
+        "desktop/vite.config.ts",
+        "desktop/tests/**"
+      ],
+      "budget_hours": 3,
+      "agent_class": "standard",
+      "task_ids": [
+        "T159"
+      ]
+    },
+    {
+      "id": "U41",
+      "milestone_id": "v1.7",
+      "paths": [
+        "desktop/tests/native.py",
+        "desktop/tests/installation.py"
+      ],
+      "budget_hours": 4,
+      "agent_class": "standard",
+      "task_ids": [
+        "T161"
+      ]
+    },
+    {
+      "id": "U42",
+      "milestone_id": "v1.7",
+      "paths": [
+        "desktop/README.md",
+        "README.md",
+        "TODO.md",
+        "docs/**",
+        "specs/001-in-app-review/**"
+      ],
+      "budget_hours": 2,
+      "agent_class": "standard",
+      "task_ids": [
+        "T160"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T121",
+      "description": "One editor document for each field: the work of [issue 13](https://github.com/dzackgarza/math-flashcards/issues/13), with its correction of the text on **View larger** (FR-102).",
+      "prerequisites": [],
+      "requirements": [
+        "FR-006",
+        "FR-102"
+      ],
+      "acceptance": "the acceptance criteria of issue 13; `editor`, `study-interface`, `quiver`; diagram-view.test.ts (new)",
+      "expected_evidence": "recorded acceptance evidence"
+    },
+    {
+      "id": "T122",
+      "description": "Zettlr milestone 1.1 is delivered: [milestone 1.1](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-002"
+      ],
+      "acceptance": "The commits of Zettlr milestone 1.1 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed.",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T123",
+      "description": "Action `settings` of the backend.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-040",
+        "FR-041",
+        "FR-042",
+        "FR-043"
+      ],
+      "acceptance": "settings.py (new)",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T124",
+      "description": "`MF/src/editor-host.ts` with `ui`, `math` and `menus.show`. The app reads the settings at the start, gives them to `markdownEditor`, and shows a refusal in place of the fields. The dependency on PE is updated.",
+      "prerequisites": [
+        "T121",
+        "T122",
+        "T123"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-040",
+        "FR-041",
+        "FR-042",
+        "FR-048"
+      ],
+      "acceptance": "`editor`, `settings` (new)",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T125",
+      "description": "Interpreter MF/tests/comparison.py, parameters of the test page, scenario `comparison` with a selector for sections and cases, and the list of the cases that wait (`desktop/tests/comparison-waiting.json`).",
+      "prerequisites": [
+        "T122",
+        "T124"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-004",
+        "FR-040",
+        "FR-048",
+        "FR-090"
+      ],
+      "acceptance": "`comparison` (new): the cases that \"Cases of the comparison set\" of the specification gives to this task",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T126",
+      "description": "Zettlr milestone 1.2 is delivered: [milestone 1.2](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-002"
+      ],
+      "acceptance": "The commits of Zettlr milestone 1.2 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed.",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T127",
+      "description": "Index over all decks with the live text of the open deck. A target opens its card, side and position. List of the uses of a key.",
+      "prerequisites": [
+        "T122"
+      ],
+      "requirements": [
+        "FR-020",
+        "FR-023",
+        "FR-027"
+      ],
+      "acceptance": "references.test.ts (new), `references` (new): target in another deck, invalid open deck",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T128",
+      "description": "`documents.references`, `references.showUses`, and `references.createLabel` with its dialog. The dependency on PE is updated.",
+      "prerequisites": [
+        "T125",
+        "T126",
+        "T127"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-026",
+        "FR-027"
+      ],
+      "acceptance": "`references`: count and list; `comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T129",
+      "description": "The settings of the constructs of Zettlr milestone 1.2 reach the editor, with the dark value of the view for Mermaid. Their cases leave the list of waiting cases.",
+      "prerequisites": [
+        "T125",
+        "T128"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-021",
+        "FR-044",
+        "FR-047",
+        "FR-048"
+      ],
+      "acceptance": "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T130",
+      "description": "Controls of the view mode in the line above the fields, `view.json`, values for Study.",
+      "prerequisites": [
+        "T124",
+        "T128"
+      ],
+      "requirements": [
+        "FR-044",
+        "FR-045",
+        "FR-046",
+        "FR-047"
+      ],
+      "acceptance": "`view-modes` (new): both fields, restart, keys of one field; `study`",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T131",
+      "description": "Zettlr milestone 1.3 is delivered: [milestone 1.3](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-002"
+      ],
+      "acceptance": "The commits of Zettlr milestone 1.3 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed.",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T132",
+      "description": "The diagram job compiles every TikZ form; `render-diagram` gives the forms of FR-050 and the compiler log; rebuild of one figure.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-050",
+        "FR-051"
+      ],
+      "acceptance": "diagram-runtime.py with cases for `tikzpicture`, fenced TikZ, `.tikz` files, `\\input`, a failed figure",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T133",
+      "description": "Action `fetch-page` with a queue of its own.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-056"
+      ],
+      "acceptance": "pages.py (new) against a local page server",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T134",
+      "description": "Groups `links` and `images`, and `tikz.render` over `render-diagram`. The editor of a card passes `access` `edit` and Study passes `read`. MF/src/card-images.ts goes. The dependency on PE is updated.",
+      "prerequisites": [
+        "T124",
+        "T131",
+        "T132",
+        "T133"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-008",
+        "FR-055",
+        "FR-056",
+        "FR-060",
+        "FR-061",
+        "FR-064"
+      ],
+      "acceptance": "`editor` against a local page server, `study-interface`, `offline`",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T135",
+      "description": "The cases of links, images and read-only fields leave the list of waiting cases.",
+      "prerequisites": [
+        "T125",
+        "T134"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-008",
+        "FR-055",
+        "FR-056",
+        "FR-060",
+        "FR-061",
+        "FR-064"
+      ],
+      "acceptance": "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `study`, `study-preservation`",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T136",
+      "description": "Zettlr milestone 1.4 is delivered: [milestone 1.4](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-002"
+      ],
+      "acceptance": "The commits of Zettlr milestone 1.4 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed.",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T137",
+      "description": "Process `tikz-edit-host`.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-052"
+      ],
+      "acceptance": "tikz-edit-host.py (new): open, save, two saves, absent command, close, end of input",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T138",
+      "description": "Event path in Rust and in the browser build, and MF/src/tikz-editor.ts.",
+      "prerequisites": [
+        "T122",
+        "T123",
+        "T137"
+      ],
+      "requirements": [
+        "FR-052"
+      ],
+      "acceptance": "tikz-editor.test.ts (new): the browser build's server with a small program as the editor (open, save, close, end of the server)",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T139",
+      "description": "`tikz.openEditor`, `closeEditor`, `onEditEvent`, `editorName`, `extract`, `onRendersChanged`. `openEditor` opens Quiver for `tikzcd` and the visual editor for `tikz`. The dependency on PE is updated.",
+      "prerequisites": [
+        "T125",
+        "T132",
+        "T134",
+        "T136",
+        "T138"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-050",
+        "FR-051",
+        "FR-052",
+        "FR-054"
+      ],
+      "acceptance": "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `quiver`",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T143",
+      "description": "Formatter in a web worker, actions `citation-source` and `store-citation-parse`, watch of the library files.",
+      "prerequisites": [
+        "T123",
+        "T136",
+        "T139"
+      ],
+      "requirements": [
+        "FR-030",
+        "FR-032"
+      ],
+      "acceptance": "citations.py (new), citations.test.ts (new), a case of native-study.py: the worker gives a citation in the window of the built app",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T140",
+      "description": "The figure of the package shows every diagram of a field. The widget of T121, `QuiverPreview`, `ReadOnlyDiagram`, `diagramTargets`, **View larger** and the display of a `q.uiver.app` address go. **New diagram** stays.",
+      "prerequisites": [
+        "T121",
+        "T139"
+      ],
+      "requirements": [
+        "FR-006",
+        "FR-008"
+      ],
+      "acceptance": "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `quiver` with a small program as the visual editor, `study`, `study-draft`, `source-roundtrip`, `paired-cards`; native case: no editor process stays after exit",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T141",
+      "description": "Preview pane at the right of the fields; action `preview-diagram`.",
+      "prerequisites": [
+        "T132",
+        "T136",
+        "T140"
+      ],
+      "requirements": [
+        "FR-053"
+      ],
+      "acceptance": "`tikz-pane` (new); `comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; diagram-runtime.py: no new file in the store",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T142",
+      "description": "Zettlr milestone 1.5 is delivered: [milestone 1.5](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-002"
+      ],
+      "acceptance": "The commits of Zettlr milestone 1.5 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed.",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T144",
+      "description": "Bibliographies of the front matter of a deck, one notice for each file with a problem, action `attachment-access`.",
+      "prerequisites": [
+        "T136",
+        "T143"
+      ],
+      "requirements": [
+        "FR-031",
+        "FR-033",
+        "FR-034"
+      ],
+      "acceptance": "citations.py, citations.test.ts",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T145",
+      "description": "Data for the next task: a `WikilinkIndex` over the decks, the search for a tag, and the allowed frame hosts in `view.json`.",
+      "prerequisites": [
+        "T122",
+        "T127",
+        "T130"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-024",
+        "FR-025",
+        "FR-045",
+        "FR-056"
+      ],
+      "acceptance": "wikilinks.test.ts (new), `view-modes`: a stored frame host after a restart",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T146",
+      "description": "Groups `citations`, `wikilinks`, `tags` and `frames`, with `references.open`, `documents.wikilinks`, `documents.labels` over the index of T127, and group `completion`; `frame-src`. The dependency on PE is updated.",
+      "prerequisites": [
+        "T127",
+        "T128",
+        "T134",
+        "T142",
+        "T143",
+        "T144",
+        "T145"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-021",
+        "FR-023",
+        "FR-024",
+        "FR-025",
+        "FR-030",
+        "FR-031",
+        "FR-033",
+        "FR-034",
+        "FR-045",
+        "FR-056"
+      ],
+      "acceptance": "`editor`, `references`: a followed reference and a followed wikilink; `offline`",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T147",
+      "description": "The cases of citations, references, footnotes, wikilinks, tags, frames and the Mod-click leave the list of waiting cases.",
+      "prerequisites": [
+        "T125",
+        "T146"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-021",
+        "FR-023",
+        "FR-024",
+        "FR-025",
+        "FR-030",
+        "FR-031",
+        "FR-033",
+        "FR-034",
+        "FR-045",
+        "FR-056"
+      ],
+      "acceptance": "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T162",
+      "description": "Completion of the labels in a card editor: a label of another deck, its panel with the rendered definition, the keys of the settings, the place of the list in the window, and no list in Study. Its cases leave the list of waiting cases.",
+      "prerequisites": [
+        "T125",
+        "T146"
+      ],
+      "requirements": [
+        "FR-022",
+        "FR-060"
+      ],
+      "acceptance": "`references`: a label of another deck completed with its rendered panel; `comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T148",
+      "description": "Study: keys, focus and what a link, a reference, a wikilink and a tag do there (FR-062, FR-063).",
+      "prerequisites": [
+        "T134",
+        "T146"
+      ],
+      "requirements": [
+        "FR-062",
+        "FR-063"
+      ],
+      "acceptance": "`study-keys`, `study-interface`",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T149",
+      "description": "HTML conversion of the package for card text outside an editor. `previewHtml` and the delimiter table go.",
+      "prerequisites": [
+        "T134",
+        "T142",
+        "T146"
+      ],
+      "requirements": [
+        "FR-007",
+        "FR-008"
+      ],
+      "acceptance": "`workspace`, `paired-cards`, `full`, organization.py",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T150",
+      "description": "Zettlr milestone 1.6 is delivered: [milestone 1.6](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-002"
+      ],
+      "acceptance": "The commits of Zettlr milestone 1.6 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed.",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T151",
+      "description": "Rename of a key over all decks with preview and undo, as a dialog that takes a key and its new form.",
+      "prerequisites": [
+        "T122",
+        "T127"
+      ],
+      "requirements": [
+        "FR-026"
+      ],
+      "acceptance": "references.test.ts: the changes of each deck; organization.py: Apply and undo",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T152",
+      "description": "Process `check-host` with its host test; dictionaries and `language_tool.py` as resources.",
+      "prerequisites": [
+        "T137"
+      ],
+      "requirements": [
+        "FR-083"
+      ],
+      "acceptance": "checks-host.py (new)",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T153",
+      "description": "Event path, end at exit, installer.",
+      "prerequisites": [
+        "T138",
+        "T152"
+      ],
+      "requirements": [
+        "FR-083"
+      ],
+      "acceptance": "installation.py, boundaries.py",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T154",
+      "description": "`references.renameKey` over the dialog of T151. Group `checks`: text of the deck with both fields, findings of Flowmark and TikZ in each field, counts in the label line. The dependency on PE is updated.",
+      "prerequisites": [
+        "T125",
+        "T132",
+        "T140",
+        "T144",
+        "T145",
+        "T150",
+        "T151",
+        "T153"
+      ],
+      "requirements": [
+        "FR-026",
+        "FR-083",
+        "FR-084",
+        "FR-085",
+        "FR-087"
+      ],
+      "acceptance": "checks.test.ts (new), `checks` (new); `references`: rename, Cancel, Apply, undo; `comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T155",
+      "description": "Spelling with the packed dictionaries and `user.dic`; LanguageTool with its failure in the label line.",
+      "prerequisites": [
+        "T154"
+      ],
+      "requirements": [
+        "FR-083",
+        "FR-085",
+        "FR-086"
+      ],
+      "acceptance": "`checks` with a local LanguageTool server; native case: spelling, no check process after exit",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T156",
+      "description": "Zettlr milestone 1.7 is delivered: [milestone 1.7](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md) of Zettlr-Pandoc.",
+      "prerequisites": [],
+      "requirements": [
+        "FR-002"
+      ],
+      "acceptance": "The commits of Zettlr milestone 1.7 are on `develop` of Zettlr-Pandoc, and the record of its `just test-e2e` shows that it passed.",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T157",
+      "description": "`menus.textItems`, `checks.suggest` and `tables.cellBindings`. The dependency on PE is updated.",
+      "prerequisites": [
+        "T125",
+        "T128",
+        "T146",
+        "T155",
+        "T156"
+      ],
+      "requirements": [
+        "FR-040",
+        "FR-080",
+        "FR-081",
+        "FR-082"
+      ],
+      "acceptance": "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T158",
+      "description": "The cases of tables leave the list of waiting cases, in an editor and in a read-only field.",
+      "prerequisites": [
+        "T157"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-060",
+        "FR-080"
+      ],
+      "acceptance": "`comparison`: the cases that \"Cases of the comparison set\" of the specification gives to this task; `study-preservation`",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T159",
+      "description": "Unused entries of MF/vite.config.ts go. The cases of the checks run. The list of waiting cases is empty and goes.",
+      "prerequisites": [
+        "T149",
+        "T158"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-002",
+        "FR-090",
+        "FR-091"
+      ],
+      "acceptance": "`comparison` with every case of the set",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T161",
+      "description": "`just install` and User Story 7 in the installed app.",
+      "prerequisites": [
+        "T159"
+      ],
+      "requirements": [
+        "FR-092"
+      ],
+      "acceptance": "native.py with the comparison text; `just install`",
+      "expected_evidence": "The task is not started."
+    },
+    {
+      "id": "T160",
+      "description": "Final state of the documents of the card app that FR-102 names. TODO.md goes when its conditions hold.",
+      "prerequisites": [
+        "T159",
+        "T161"
+      ],
+      "requirements": [
+        "FR-102"
+      ],
+      "acceptance": "reading of the diff",
+      "expected_evidence": "The task is not started."
+    }
+  ]
+}
