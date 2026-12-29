@@ -44,7 +44,22 @@ FR-005 and FR-070 have no part here. The constitution already has the change tha
 
 ## The package in this repository
 
-`desktop/package.json` links the package from the checkout of Zettlr-Pandoc, and `just install` updates that link. The type of the host has no optional member. So a member that a later Zettlr milestone adds stops the type check here until `editor-host.ts` gives it. For this reason each milestone from 1.1 on uses the package as the Zettlr milestone of the same number leaves it, and Zettlr adds the next members after this milestone is delivered. One task of each milestone updates the package and gives all its new members.
+Each card milestone uses the matching editor revision. The receiving tasks name the supplying repository and task IDs under the common issue #254. Record the exact commit and its evidence before updating the package. T121 is the single-document editor from issue 13. Its recorded installation at `02685a1f4` supplies Zettlr T065 before the first host change. The rest of v1.1 supplies the Zettlr settings and the shared behaviour.
+
+`desktop/package.json` links the Zettlr checkout. `just install` refreshes the copy. The host requires every member, so each update changes the editor and its host together. T143 installs the citation formatter from T032 with the v1.4 editor. Pin that checkout until T146 supplies all v1.5 members. T156 takes the tested editor through T054 at a held commit for the installed comparison. T064 and T056 check delivery on `main` and `develop` after that comparison. See the [order of the two plans](https://github.com/dzackgarza/zettlr-pandoc/blob/develop/specs/002-shared-rendering/plan.md#inputs-from-the-other-application).
+
+In the task list PE means `packages/pandoc-editor/src` in Zettlr-Pandoc and MF means `desktop`. A scenario name in an acceptance criterion refers to `desktop/tests/`. “(new)” identifies a test to write. Contract numbers refer to the sections linked above.
+
+### T121 installation evidence
+
+The [original installation record](https://github.com/dzackgarza/math-flashcards/blob/88c67870046eeea7f77036540db488139e2b9653/specs/003-shared-rendering/tasks.md) includes the following checks for [02685a1f4](https://github.com/dzackgarza/math-flashcards/commit/02685a1f4).
+
+| Check | Evidence |
+| --- | --- |
+| unit | diagram-view.test.ts passes in desktop-source-test |
+| app | test-history 20261224T163349.938262Z-browser-editor, 20261224T163940.363434Z-browser-study-interface and 20261224T164227.607835Z-browser-quiver pass |
+| installed | 20261224T165041.244298Z-native, 20261224T165144.770180Z-native-study, 20261224T165221.302246Z-native-update and 20261224T165501.508566Z-installed-study pass |
+| install | one just install in a container at 02685a1f4 exits 0; its 51 records are 20261224T162940.896097Z-boundaries to 20261224T165501.508566Z-installed-study |
 
 ## Cases of the comparison set
 

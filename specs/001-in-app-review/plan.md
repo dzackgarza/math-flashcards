@@ -6,6 +6,10 @@
 
 **Owning issue**: [dzackgarza/math-flashcards#2](https://github.com/dzackgarza/math-flashcards/issues/2). The issue owns the plan, the tasks, the progress, and the evidence. This directory holds the design artifacts that the issue refers to.
 
+## Installed Study
+
+The [task list](tasks.md) groups the completed work by the actions a learner can perform. The [original checklist](https://github.com/dzackgarza/math-flashcards/blob/88c67870046eeea7f77036540db488139e2b9653/specs/001-in-app-review/tasks.md) retains the original order, requirement map, test conditions and implementation evidence. The [delivery record for issue 2](https://github.com/dzackgarza/math-flashcards/issues/2#issuecomment-8032659895) covers all 117 tasks and the installation of `02685a1f4`. Each inspection refers to that implemented behaviour.
+
 ## Summary
 
 The desktop app gains a **Study** function: spaced-repetition study of the cards in the

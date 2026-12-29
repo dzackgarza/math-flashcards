@@ -7,19 +7,77 @@
   "requirements": [],
   "milestones": [
     {
-      "id": "v1.0",
-      "title": "Tasks: Remediate Mathematical Coverage Gaps",
-      "deliverable": "Tasks: Remediate Mathematical Coverage Gaps",
-      "inspect": "see plan.md",
+      "id": "v1.1",
+      "title": "Read syzygies and regularity from a graded resolution",
+      "deliverable": "A researcher can find relations among generators, interpret graded Betti numbers and compare the resolution with a Koszul calculation.",
+      "inspect": "Use the explicit graded example in research.md. Recompute the relations, shifts and regularity, and check the hypothesis for exactness of the Koszul complex.",
       "acceptance_cmd": "just test",
-      "budget_hours": 25
+      "budget_hours": 5
+    },
+    {
+      "id": "v1.2",
+      "title": "Relate module length to local dimension",
+      "deliverable": "A reader can compute length along a short exact sequence and identify the dimension and height statements that apply to a Noetherian local ring.",
+      "inspect": "Work the length example and then state the local dimension theorem with its hypotheses. Check each equality and height bound against the cited source.",
+      "acceptance_cmd": "just test",
+      "budget_hours": 2
+    },
+    {
+      "id": "v1.3",
+      "title": "Pass from arithmetic functions to prime counting",
+      "deliverable": "A learner can invert a Dirichlet convolution and use partial summation to relate the prime-counting functions.",
+      "inspect": "Work the Möbius inversion example in Analytic Number Theory. Derive the displayed prime-counting relations and check the endpoint terms.",
+      "acceptance_cmd": "just test",
+      "budget_hours": 3
+    },
+    {
+      "id": "v1.4",
+      "title": "Compute the graded rings of a blowup",
+      "deliverable": "The reader can construct the Rees algebra, associated graded ring and special fibre and explain the divisor grading of the Cox ring for the plane example.",
+      "inspect": "Use the blowup at a point. Check the presentation, degrees and special fibre against the fan and divisor-class conventions in research.md.",
+      "acceptance_cmd": "just test",
+      "budget_hours": 3
+    },
+    {
+      "id": "v1.5",
+      "title": "Determine what reduction at a place preserves",
+      "deliverable": "A reader can compare valuations in an extension, form the generic and special fibres of an integral model and tell which reduction or alteration result applies.",
+      "inspect": "Use the worked equation and the extension formulas. Check the hypotheses of semistable reduction, Néron–Ogg–Shafarevich and the mixed-characteristic alteration statement separately.",
+      "acceptance_cmd": "just test",
+      "budget_hours": 4
+    },
+    {
+      "id": "v1.6",
+      "title": "Interpret local conditions in a global cohomology computation",
+      "deliverable": "The reader can identify the local conditions in the worked descent and state the duality results with the correct finite set and dual module.",
+      "inspect": "Check each local condition in the cited example and identify the maps and hypotheses of Tate local duality and Poitou–Tate in the deck.",
+      "acceptance_cmd": "just test",
+      "budget_hours": 2
+    },
+    {
+      "id": "v1.7",
+      "title": "Recover a finite-field zeta function from point counts",
+      "deliverable": "The reader can compute the zeta functions of projective space and a product and relate the factors to the trace formula and Betti degrees.",
+      "inspect": "Compare the first extension-field counts with the stated zeta function. Check the product computation and each claimed Weil property against the cited result.",
+      "acceptance_cmd": "just test",
+      "budget_hours": 1
+    },
+    {
+      "id": "v1.8",
+      "title": "Work through birational modifications and toric resolutions",
+      "deliverable": "A researcher can follow a point blowup, a flop and the resolution of a toric surface and distinguish the contractions in each example. The deck examples carry the checked hypotheses and sources.",
+      "inspect": "Trace the projective three-space example and Atiyah flop, then reconstruct the cyclic-quotient resolution from the fan. Check the weighted-projective-plane examples. Apply the full FR-001–018 and repository checks of T023–T025 to the complete collection.",
+      "acceptance_cmd": "just test",
+      "budget_hours": 7
     }
   ],
   "units": [
     {
       "id": "U01",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.1",
+      "paths": [
+        "specs/002-remediate-math-gaps/research.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -28,8 +86,10 @@
     },
     {
       "id": "U02",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.1",
+      "paths": [
+        "specs/002-remediate-math-gaps/research.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -37,39 +97,12 @@
       ]
     },
     {
-      "id": "U03",
-      "milestone_id": "v1.0",
-      "paths": [],
-      "budget_hours": 1,
-      "agent_class": "standard",
-      "task_ids": [
-        "T003"
-      ]
-    },
-    {
-      "id": "U04",
-      "milestone_id": "v1.0",
-      "paths": [],
-      "budget_hours": 1,
-      "agent_class": "standard",
-      "task_ids": [
-        "T004"
-      ]
-    },
-    {
-      "id": "U05",
-      "milestone_id": "v1.0",
-      "paths": [],
-      "budget_hours": 1,
-      "agent_class": "standard",
-      "task_ids": [
-        "T005"
-      ]
-    },
-    {
       "id": "U06",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.1",
+      "paths": [
+        "decks/Algebra/Homological Algebra.md",
+        "decks/Algebra/Commutative Algebra.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -77,29 +110,11 @@
       ]
     },
     {
-      "id": "U07",
-      "milestone_id": "v1.0",
-      "paths": [],
-      "budget_hours": 1,
-      "agent_class": "standard",
-      "task_ids": [
-        "T007"
-      ]
-    },
-    {
-      "id": "U08",
-      "milestone_id": "v1.0",
-      "paths": [],
-      "budget_hours": 1,
-      "agent_class": "standard",
-      "task_ids": [
-        "T008"
-      ]
-    },
-    {
       "id": "U09",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.1",
+      "paths": [
+        "decks/Algebraic Geometry/Cohomology.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -108,8 +123,11 @@
     },
     {
       "id": "U10",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.1",
+      "paths": [
+        "decks/Algebra/Homological Algebra.md",
+        "decks/Algebraic Geometry/Sheaves and Vector Bundles.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -117,9 +135,50 @@
       ]
     },
     {
+      "id": "U07",
+      "milestone_id": "v1.2",
+      "paths": [
+        "decks/Algebra/Modules and Linear Algebra.md",
+        "decks/Algebra/Commutative Algebra.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T007"
+      ]
+    },
+    {
+      "id": "U08",
+      "milestone_id": "v1.2",
+      "paths": [
+        "decks/Algebra/Commutative Algebra.md",
+        "decks/Algebraic Geometry/Schemes.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T008"
+      ]
+    },
+    {
+      "id": "U03",
+      "milestone_id": "v1.3",
+      "paths": [
+        "decks/Number Theory/Analytic Number Theory.md",
+        "docs/deck-subjects.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T003"
+      ]
+    },
+    {
       "id": "U11",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.3",
+      "paths": [
+        "decks/Number Theory/Analytic Number Theory.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -128,8 +187,10 @@
     },
     {
       "id": "U12",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.3",
+      "paths": [
+        "decks/Number Theory/Analytic Number Theory.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -137,9 +198,24 @@
       ]
     },
     {
+      "id": "U04",
+      "milestone_id": "v1.4",
+      "paths": [
+        "specs/002-remediate-math-gaps/research.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T004"
+      ]
+    },
+    {
       "id": "U13",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.4",
+      "paths": [
+        "decks/Algebra/Commutative Algebra.md",
+        "decks/Algebraic Geometry/Birational Geometry.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -148,8 +224,11 @@
     },
     {
       "id": "U14",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.4",
+      "paths": [
+        "decks/Algebraic Geometry/Toric Varieties.md",
+        "decks/Algebraic Geometry/Birational Geometry.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -157,9 +236,36 @@
       ]
     },
     {
+      "id": "U05",
+      "milestone_id": "v1.5",
+      "paths": [
+        "specs/002-remediate-math-gaps/research.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T005"
+      ]
+    },
+    {
+      "id": "U19",
+      "milestone_id": "v1.5",
+      "paths": [
+        "decks/Number Theory/Algebraic Number Theory.md"
+      ],
+      "budget_hours": 1,
+      "agent_class": "standard",
+      "task_ids": [
+        "T019"
+      ]
+    },
+    {
       "id": "U15",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.5",
+      "paths": [
+        "decks/Algebraic Geometry/Schemes.md",
+        "decks/Algebraic Geometry/Arithmetic Geometry.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -167,19 +273,24 @@
       ]
     },
     {
-      "id": "U16",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "id": "U20",
+      "milestone_id": "v1.5",
+      "paths": [
+        "decks/Algebraic Geometry/Arithmetic Geometry.md",
+        "decks/Algebraic Geometry/Curves and Surfaces.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
-        "T016"
+        "T020"
       ]
     },
     {
       "id": "U17",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.6",
+      "paths": [
+        "decks/Algebraic Geometry/Arithmetic Geometry.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -188,8 +299,10 @@
     },
     {
       "id": "U18",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.6",
+      "paths": [
+        "decks/Number Theory/Class Field Theory.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -197,29 +310,23 @@
       ]
     },
     {
-      "id": "U19",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "id": "U16",
+      "milestone_id": "v1.7",
+      "paths": [
+        "decks/Algebraic Geometry/Etale Cohomology.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
-        "T019"
-      ]
-    },
-    {
-      "id": "U20",
-      "milestone_id": "v1.0",
-      "paths": [],
-      "budget_hours": 1,
-      "agent_class": "standard",
-      "task_ids": [
-        "T020"
+        "T016"
       ]
     },
     {
       "id": "U21",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.8",
+      "paths": [
+        "decks/Algebraic Geometry/Birational Geometry.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -228,8 +335,10 @@
     },
     {
       "id": "U22",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.8",
+      "paths": [
+        "decks/Algebraic Geometry/Toric Varieties.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -238,8 +347,11 @@
     },
     {
       "id": "U23",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.8",
+      "paths": [
+        "decks/**/*.md",
+        "specs/002-remediate-math-gaps/research.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -248,8 +360,10 @@
     },
     {
       "id": "U24",
-      "milestone_id": "v1.0",
-      "paths": [],
+      "milestone_id": "v1.8",
+      "paths": [
+        "specs/002-remediate-math-gaps/research.md"
+      ],
       "budget_hours": 1,
       "agent_class": "standard",
       "task_ids": [
@@ -258,9 +372,13 @@
     },
     {
       "id": "U25",
-      "milestone_id": "v1.0",
-      "paths": [],
-      "budget_hours": 1,
+      "milestone_id": "v1.8",
+      "paths": [
+        "decks/**/*.md",
+        "docs/deck-subjects.md",
+        "specs/002-remediate-math-gaps/research.md"
+      ],
+      "budget_hours": 3,
       "agent_class": "standard",
       "task_ids": [
         "T025"
@@ -285,32 +403,24 @@
       "expected_evidence": "verification output"
     },
     {
-      "id": "T003",
-      "description": "Create `decks/Number Theory/Analytic Number Theory.md` with the repository's required title frontmatter and register the new subject in `docs/deck-subjects.md`",
-      "prerequisites": [],
-      "requirements": [],
-      "acceptance": "see spec.md and plan.md",
-      "expected_evidence": "verification output"
-    },
-    {
-      "id": "T004",
-      "description": "Resolve the fan, divisor-class, and grading conventions for the plane blown up at a point and the conventions for the explicit elliptic-curve descent; record the verified inputs in `specs/002-remediate-math-gaps/research.md`",
-      "prerequisites": [],
-      "requirements": [],
-      "acceptance": "see spec.md and plan.md",
-      "expected_evidence": "verification output"
-    },
-    {
-      "id": "T005",
-      "description": "Verify the exact theorem scope for general valuations, Poitou\u2013Tate duality, abelian-variety semistable reduction, and mixed-characteristic alterations against the sources mapped in `specs/002-remediate-math-gaps/research.md`",
-      "prerequisites": [],
-      "requirements": [],
-      "acceptance": "see spec.md and plan.md",
-      "expected_evidence": "verification output"
-    },
-    {
       "id": "T006",
-      "description": "[US1] Add syzygy modules, higher syzygies, minimal graded resolutions, Betti numbers, Hilbert syzygy, Auslander\u2013Buchsbaum, Hilbert\u2013Burch, and explicit ideal computations to `decks/Algebra/Homological Algebra.md` and `decks/Algebra/Commutative Algebra.md`",
+      "description": "[US1] Add syzygy modules, higher syzygies, minimal graded resolutions, Betti numbers, Hilbert syzygy, Auslander–Buchsbaum, Hilbert–Burch, and explicit ideal computations to `decks/Algebra/Homological Algebra.md` and `decks/Algebra/Commutative Algebra.md`",
+      "prerequisites": [],
+      "requirements": [],
+      "acceptance": "see spec.md and plan.md",
+      "expected_evidence": "verification output"
+    },
+    {
+      "id": "T009",
+      "description": "[US1] Add numerical Castelnuovo–Mumford regularity, the graded Betti formula, and named ideal/sheaf computations to `decks/Algebraic Geometry/Cohomology.md`",
+      "prerequisites": [],
+      "requirements": [],
+      "acceptance": "see spec.md and plan.md",
+      "expected_evidence": "verification output"
+    },
+    {
+      "id": "T010",
+      "description": "[US1] Add the algebraic Koszul complex, differential, homology, regular-sequence exactness, and the correctly hypothesized Tor connection to `decks/Algebra/Homological Algebra.md` and `decks/Algebraic Geometry/Sheaves and Vector Bundles.md`",
       "prerequisites": [],
       "requirements": [],
       "acceptance": "see spec.md and plan.md",
@@ -333,16 +443,8 @@
       "expected_evidence": "verification output"
     },
     {
-      "id": "T009",
-      "description": "[US1] Add numerical Castelnuovo\u2013Mumford regularity, the graded Betti formula, and named ideal/sheaf computations to `decks/Algebraic Geometry/Cohomology.md`",
-      "prerequisites": [],
-      "requirements": [],
-      "acceptance": "see spec.md and plan.md",
-      "expected_evidence": "verification output"
-    },
-    {
-      "id": "T010",
-      "description": "[US1] Add the algebraic Koszul complex, differential, homology, regular-sequence exactness, and the correctly hypothesized Tor connection to `decks/Algebra/Homological Algebra.md` and `decks/Algebraic Geometry/Sheaves and Vector Bundles.md`",
+      "id": "T003",
+      "description": "Create `decks/Number Theory/Analytic Number Theory.md` with the repository's required title frontmatter and register the new subject in `docs/deck-subjects.md`",
       "prerequisites": [],
       "requirements": [],
       "acceptance": "see spec.md and plan.md",
@@ -350,7 +452,7 @@
     },
     {
       "id": "T011",
-      "description": "[US2] Add arithmetic functions, Dirichlet convolution, M\u00f6bius inversion, von Mangoldt and Chebyshev functions, and Dirichlet-series identities to `decks/Number Theory/Analytic Number Theory.md`",
+      "description": "[US2] Add arithmetic functions, Dirichlet convolution, Möbius inversion, von Mangoldt and Chebyshev functions, and Dirichlet-series identities to `decks/Number Theory/Analytic Number Theory.md`",
       "prerequisites": [],
       "requirements": [],
       "acceptance": "see spec.md and plan.md",
@@ -365,8 +467,16 @@
       "expected_evidence": "verification output"
     },
     {
+      "id": "T004",
+      "description": "Resolve the fan, divisor-class, and grading conventions for the plane blown up at a point and the conventions for the explicit elliptic-curve descent; record the verified inputs in `specs/002-remediate-math-gaps/research.md`",
+      "prerequisites": [],
+      "requirements": [],
+      "acceptance": "see spec.md and plan.md",
+      "expected_evidence": "verification output"
+    },
+    {
       "id": "T013",
-      "description": "[US3] Add general Rees algebras, associated graded algebras, special fibers, finite generation, and the Hilbert\u2013Samuel connection with an explicit example to `decks/Algebra/Commutative Algebra.md` and `decks/Algebraic Geometry/Birational Geometry.md`",
+      "description": "[US3] Add general Rees algebras, associated graded algebras, special fibers, finite generation, and the Hilbert–Samuel connection with an explicit example to `decks/Algebra/Commutative Algebra.md` and `decks/Algebraic Geometry/Birational Geometry.md`",
       "prerequisites": [],
       "requirements": [],
       "acceptance": "see spec.md and plan.md",
@@ -381,6 +491,22 @@
       "expected_evidence": "verification output"
     },
     {
+      "id": "T005",
+      "description": "Verify the exact theorem scope for general valuations, Poitou–Tate duality, abelian-variety semistable reduction, and mixed-characteristic alterations against the sources mapped in `specs/002-remediate-math-gaps/research.md`",
+      "prerequisites": [],
+      "requirements": [],
+      "acceptance": "see spec.md and plan.md",
+      "expected_evidence": "verification output"
+    },
+    {
+      "id": "T019",
+      "description": "[P] [US4] Add general valuations, valuation rings, equivalence and places, Ostrowski's theorem, and finite-extension valuation formulas to `decks/Number Theory/Algebraic Number Theory.md`",
+      "prerequisites": [],
+      "requirements": [],
+      "acceptance": "see spec.md and plan.md",
+      "expected_evidence": "verification output"
+    },
+    {
       "id": "T015",
       "description": "[US4] Add generic-point base change, flat projective integral models, spreading out, special fibers, projectivity under base change, and a worked equation to `decks/Algebraic Geometry/Schemes.md` and `decks/Algebraic Geometry/Arithmetic Geometry.md`",
       "prerequisites": [],
@@ -389,8 +515,8 @@
       "expected_evidence": "verification output"
     },
     {
-      "id": "T016",
-      "description": "[P] [US4] Add the point-count definition of finite-field zeta functions, the complete Weil statement including Betti degrees, the trace-formula connection, and projective-space and product computations to `decks/Algebraic Geometry/Etale Cohomology.md`",
+      "id": "T020",
+      "description": "[US4] Add abelian-variety semistable reduction and Néron–Ogg–Shafarevich, plus a precise comparison with mixed-characteristic alteration results, to `decks/Algebraic Geometry/Arithmetic Geometry.md` and `decks/Algebraic Geometry/Curves and Surfaces.md`",
       "prerequisites": [],
       "requirements": [],
       "acceptance": "see spec.md and plan.md",
@@ -406,23 +532,15 @@
     },
     {
       "id": "T018",
-      "description": "[P] [US4] Add Tate local duality and the Poitou\u2013Tate sequence with finite-set, dual-module, and cohomological hypotheses to `decks/Number Theory/Class Field Theory.md`",
+      "description": "[P] [US4] Add Tate local duality and the Poitou–Tate sequence with finite-set, dual-module, and cohomological hypotheses to `decks/Number Theory/Class Field Theory.md`",
       "prerequisites": [],
       "requirements": [],
       "acceptance": "see spec.md and plan.md",
       "expected_evidence": "verification output"
     },
     {
-      "id": "T019",
-      "description": "[P] [US4] Add general valuations, valuation rings, equivalence and places, Ostrowski's theorem, and finite-extension valuation formulas to `decks/Number Theory/Algebraic Number Theory.md`",
-      "prerequisites": [],
-      "requirements": [],
-      "acceptance": "see spec.md and plan.md",
-      "expected_evidence": "verification output"
-    },
-    {
-      "id": "T020",
-      "description": "[US4] Add abelian-variety semistable reduction and N\u00e9ron\u2013Ogg\u2013Shafarevich, plus a precise comparison with mixed-characteristic alteration results, to `decks/Algebraic Geometry/Arithmetic Geometry.md` and `decks/Algebraic Geometry/Curves and Surfaces.md`",
+      "id": "T016",
+      "description": "[P] [US4] Add the point-count definition of finite-field zeta functions, the complete Weil statement including Betti degrees, the trace-formula connection, and projective-space and product computations to `decks/Algebraic Geometry/Etale Cohomology.md`",
       "prerequisites": [],
       "requirements": [],
       "acceptance": "see spec.md and plan.md",
@@ -463,9 +581,34 @@
     {
       "id": "T025",
       "description": "Run `just check-math`, `just check-citations`, `just lint-prose-citations`, and the milestone `just test`; repair all content failures in the owning files",
-      "prerequisites": [],
+      "prerequisites": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015",
+        "T016",
+        "T017",
+        "T018",
+        "T019",
+        "T020",
+        "T021",
+        "T022",
+        "T023",
+        "T024"
+      ],
       "requirements": [],
-      "acceptance": "see spec.md and plan.md",
+      "acceptance": "Apply spec.md and plan.md to FR-001–018. Verify all four repository commands pass on the same revision after the final correction. Recheck the original card IDs, the affected examples and their citations.",
       "expected_evidence": "verification output"
     }
   ]

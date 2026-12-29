@@ -4,9 +4,15 @@
 
 **Input**: Feature specification from `specs/002-remediate-math-gaps/spec.md`
 
+## Mathematical outcomes
+
+[The task list](tasks.md) groups the cards by the computation or theorem a reader can use. T001 and T002 supply sources and independent calculations across the collection. T004 also fixes the conventions for the descent in T017. T005 checks the hypotheses used in T018–T020. The final examples carry the collection-wide review and the repository checks.
+
+The [original checklist](https://github.com/dzackgarza/math-flashcards/blob/88c67870046eeea7f77036540db488139e2b9653/specs/002-remediate-math-gaps/tasks.md) preserves the work through T024. Keep the decisive computations in [research.md](research.md). T025 requires all four commands in its task and corrections at the owning decks.
+
 ## Summary
 
-Add new, source-cited retrieval cards for every gap in FR-001 through FR-016. Preserve all existing cards and their identities. Organize the work by mathematical owner: commutative-algebra foundations; analytic number theory; arithmetic schemes and cohomology; and birational, Rees, Cox, and toric constructions. Verify each mathematical assertion at its owner and independently check explicit computations. Finish with the collection's parser, mathematics-rendering, and citation checks.
+Add new, source-cited retrieval cards for every gap in FR-001 through FR-016. Preserve all existing cards and their identities. Keep each question in the deck that owns the result. A single calculation can draw on cards from several decks. Verify each mathematical assertion at its owner and independently check explicit computations. Finish with the collection's parser, mathematics-rendering, and citation checks.
 
 ## Technical Context
 
@@ -16,7 +22,7 @@ Add new, source-cited retrieval cards for every gap in FR-001 through FR-016. Pr
 
 **Storage**: Authored Markdown card sources under `decks/`; no learning-data or application-state changes
 
-**Testing**: Targeted mathematical computation checks during authoring; `just test`, `just check-citations`, and `just lint-prose-citations` at the completed content milestone
+**Testing**: Check the computations for each result and run `just check-math`, `just check-citations`, `just lint-prose-citations` and `just test` on the complete collection.
 
 **Target Platform**: The existing Markdown card collection and its current renderers
 
@@ -26,7 +32,7 @@ Add new, source-cited retrieval cards for every gap in FR-001 through FR-016. Pr
 
 **Constraints**: Add new cards rather than replace sound authored tasks. Use unique stable card IDs. Put citations in front-div `cite` attributes. Keep every hypothesis, quantifier, and convention needed to check the answer. Do not add proof-reconstruction tasks unless the proof technique is a stated requirement.
 
-**Scale/Scope**: Sixteen mathematical requirements, grouped into four independent content batches. Existing strong coverage remains unchanged except where a stated gap requires a new card.
+**Scale/Scope**: Sixteen mathematical requirements, grouped by the computations and results in the eight outcomes in [tasks.md](tasks.md). Existing strong coverage remains unchanged except where a stated gap requires a new card.
 
 ## Constitution Check
 
