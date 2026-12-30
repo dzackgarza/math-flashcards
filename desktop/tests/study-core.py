@@ -193,6 +193,11 @@ def blocked_decks(desktop: Path, root: Path, artifacts: Path) -> None:
         }
     ], stopped
     assert stopped["pending"] == ["Changed.md", "Second.md"], stopped
+    late = request("Changed.md", "own")
+    (workspace / "Changed.md").write_text("Changed.md, saved after the read\n")
+    _, waiting = host(desktop, root, artifacts, [opening, late])
+    assert waiting["pending"] == ["Changed.md", "Second.md"], waiting
+    assert waiting["failed"] == [], waiting
 
 
 def leech_event(desktop: Path, root: Path, artifacts: Path) -> None:
