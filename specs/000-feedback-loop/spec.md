@@ -21,12 +21,16 @@
 | `just install` (private, delivery milestone) | `desktop-dependencies`, `test-acceptance`, `test-release` and `desktop-deploy`; the Spec Kit workflow runs it after the last push of a run | none stated |
 | `just test-release` (private, release milestone) | native build (`tauri build`) and native, update and installation checks | none stated |
 
-No CI workflow runs a recipe. `.github/workflows/issue-completion.yml` checks the closure of issues. `desktop/tests/evidence.py` writes each wrapped run to `test-history/<timestamp>-<label>/`, which is tracked (1,384 run directories at 92b390412, 1.8 GB).
-
-The history does not have to be on disk. A sparse checkout keeps it in Git and out of the working tree; `git show HEAD:test-history/<run>/run.json` reads one file, and `git add --sparse` adds a new run:
+`desktop/tests/evidence.py` keeps each run in `test-history/<timestamp>-<label>/`.
+Git ignores this local directory. Keep the run directory when moving a checkout.
+To inspect an older run, download `original.bundle` and `original.bundle.sha256` from
+`Cloud Archive/Git archives/math-flashcards/e9440fadb539/` in Dropbox. From the
+download directory, verify the bundle and read the run by its directory name.
 
 ```bash
-git sparse-checkout set --no-cone '/*' '!/test-history/'
+sha256sum -c original.bundle.sha256
+git clone --bare original.bundle evidence.git
+git -C evidence.git show "main:test-history/$run/run.json"
 ```
 
 The gates use the prepared Python environment that `desktop/runtime.txt` names. It is in the uv cache, so a cleared cache removes it, and `check-math` then fails with the path of the missing interpreter. `just desktop-dependencies` prepares it.
