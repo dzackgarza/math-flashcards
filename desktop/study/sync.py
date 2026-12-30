@@ -106,7 +106,7 @@ def sync(store: Store, workspace: Path, request: SyncRequest) -> SyncResult:
         try:
             source_path = (workspace / deck.path).resolve(strict=True)
             if digest(source_path.read_bytes()) != deck.source_hash:
-                raise ValueError(f"The saved source changed: {deck.path}")
+                continue
             references_current = all(
                 dict(
                     store.record.connection.execute(
