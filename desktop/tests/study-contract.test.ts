@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdir, mkdtemp } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -24,10 +24,9 @@ const python = (await Bun.file(join(desktop, "runtime.txt")).text()).trim();
 const largest = Number.MAX_SAFE_INTEGER;
 const directories: string[] = [];
 
-afterEach(() => {
+afterEach(async () => {
   for (const directory of directories.splice(0)) {
-    const cleanup = Bun.spawnSync(["trash", directory]);
-    expect(cleanup.exitCode, cleanup.stderr.toString()).toBe(0);
+    await rm(directory, { recursive: true, force: true });
   }
 });
 

@@ -5,7 +5,9 @@
 """Install the native app and its desktop entry in user directories."""
 
 import configparser
+import fcntl
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -47,8 +49,6 @@ class RendererResource(BaseModel):
 
 
 def exec_argument(path: Path) -> str:
-    # Exec quoting follows both desktop string escaping and argument escaping:
-    # https://specifications.freedesktop.org/desktop-entry/latest/exec-variables.html
     escaped = str(path).replace("%", "%%")
     for character in ("\\", '"', "$", "`"):
         escaped = escaped.replace(character, "\\" + character)
@@ -65,14 +65,41 @@ def publish(source: Path, destination: Path) -> None:
         temporary.replace(destination)
 
 
+def retire_idle_releases(releases: Path, current: Path) -> None:
+    """The installer owns only its generated release directories."""
+    for path in releases.iterdir():
+        if path == current or not re.fullmatch(r"release-[a-z0-9_]{8}", path.name):
+            continue
+        if path.is_symlink() or not path.is_dir():
+            continue
+        fd = os.open(path, os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                continue
+            shutil.rmtree(path)
+        finally:
+            os.close(fd)
+
+
 def install(spec: Installation) -> Path:
+    releases = spec.data_dir / "math-flashcards" / "releases"
+    releases.mkdir(parents=True, exist_ok=True)
+    fd = os.open(releases, os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        return activate(spec, releases)
+    finally:
+        os.close(fd)
+
+
+def activate(spec: Installation, releases: Path) -> Path:
     binary = spec.build_dir / "desktop"
     configuration = TauriConfiguration.model_validate_json(
         (SOURCES.parent / "src-tauri" / "tauri.conf.json").read_bytes()
     )
     resources: list[Path] = []
-    # Tauri's resource map owns the packaged layout. The installer regenerates
-    # only its interpreter pointer and active-renderer link for the new release.
     for destination in configuration.bundle.resources.values():
         if destination in {"runtime.txt", "active-assets.json"}:
             continue
@@ -102,21 +129,16 @@ def install(spec: Installation) -> Path:
         if not source.is_file():
             raise FileNotFoundError(f"Build the desktop app first: {source}")
     dependency_directories: list[str] = []
-    for name in ("uv", "pandoc", "trash", "lualatex", "pdf2svg"):
+    for name in ("uv", "pandoc", "flock", "lualatex", "pdf2svg"):
         executable = shutil.which(name)
         if executable is None:
             raise FileNotFoundError(f"Required runtime command: {name}")
         dependency_directories.append(str(Path(executable).parent))
 
-    application = spec.data_dir / "math-flashcards"
-    releases = application / "releases"
-    releases.mkdir(parents=True, exist_ok=True)
+    application = releases.parent
     release = Path(tempfile.mkdtemp(prefix="release-", dir=releases))
     active = application / "active"
-    activated = False
     try:
-        # Tauri resolves Linux resources beside the actual executable:
-        # https://v2.tauri.app/develop/resources/
         installed_binary = release / "bin" / "desktop"
         publish(binary, installed_binary)
         resource_directory = release / "lib" / configuration.productName
@@ -128,8 +150,6 @@ def install(spec: Installation) -> Path:
         ).strip()
         environment = release / "environment"
         subprocess.run(["uv", "venv", "--python", python, str(environment)], check=True)
-        # Sync at the final installed script path into the release-owned environment:
-        # https://docs.astral.sh/uv/reference/cli/#uv-sync--active
         subprocess.run(
             [
                 "uv",
@@ -162,13 +182,15 @@ def install(spec: Installation) -> Path:
             ],
             check=True,
         )
-        validated = RendererResource.model_validate_json(
-            subprocess.check_output(
-                [str(interpreter), "-I", str(installed_script)],
-                input='{"action":"assets"}\n',
-                text=True,
+        with tempfile.TemporaryDirectory(prefix="flashcards-validate-") as state:
+            validated = RendererResource.model_validate_json(
+                subprocess.check_output(
+                    [str(interpreter), "-I", str(installed_script)],
+                    input='{"action":"assets"}\n',
+                    text=True,
+                    env=os.environ | {"XDG_STATE_HOME": state},
+                )
             )
-        )
         if validated.identity != assets.identity:
             raise ValueError(
                 "The installed renderer assets do not match the prepared release."
@@ -196,7 +218,7 @@ def install(spec: Installation) -> Path:
         dispatcher.write_text(
             (SOURCES / "dispatch.sh.in")
             .read_text()
-            .replace("@APPLICATION@", shlex.quote(str(active / "launch")))
+            .replace("@ACTIVE@", shlex.quote(str(active)))
         )
         dispatcher.chmod(0o755)
 
@@ -218,8 +240,6 @@ def install(spec: Installation) -> Path:
             SOURCES.parent / "src-tauri" / "icons" / "128x128.png", release / "icon.png"
         )
 
-        # Stable entry points refer to the active release. Candidate preparation
-        # and validation complete before any installed entry point changes.
         publish(dispatcher, launcher)
         spec.bin_dir.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(
@@ -246,11 +266,12 @@ def install(spec: Installation) -> Path:
                 release.relative_to(application), target_is_directory=True
             )
             pointer.replace(active)
-            activated = True
-        return destination
-    finally:
-        if not activated:
-            subprocess.run(["trash", str(release)], check=True)
+    except BaseException:
+        if active.resolve() != release.resolve():
+            shutil.rmtree(release)
+        raise
+    retire_idle_releases(releases, release)
+    return destination
 
 
 app = cyclopts.App()

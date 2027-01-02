@@ -6,7 +6,7 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
-from contextlib import ExitStack, closing
+from contextlib import closing
 from pathlib import Path
 
 from evidence import evidence
@@ -15,15 +15,9 @@ from evidence import evidence
 def main(artifacts: Path) -> None:
     desktop = Path(__file__).resolve().parents[1]
     runtime = (desktop / "runtime.txt").read_text().strip()
-    with (
-        tempfile.TemporaryDirectory(prefix="flashcards-analyses-") as directory,
-        ExitStack() as cleanup,
-    ):
+    with tempfile.TemporaryDirectory(prefix="flashcards-analyses-") as directory:
         root = Path(directory)
         (root / "state").mkdir()
-        cleanup.callback(
-            shutil.copytree, root / "state", artifacts / "application-state"
-        )
         for name in ("backend.py", "rendering.py", "diagnostics.py"):
             shutil.copy2(desktop / name, root / name)
         for name in ("study", "analysis"):
@@ -83,7 +77,6 @@ def main(artifacts: Path) -> None:
             for item in catalog
         }
         assert snapshot() == before
-        # A run keeps no data: its only new files are the request logs (FR-053).
         logs = Path("state/math-flashcards/diagnostics")
         kept = [path for path in files() - before_files if logs not in path.parents]
         assert not kept, kept

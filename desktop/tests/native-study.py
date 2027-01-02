@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["selenium", "psutil", "send2trash", "python-xlib"]
+# dependencies = ["selenium", "psutil", "python-xlib"]
 # ///
 """Open and restart Study through the built app's actual native command."""
 
@@ -23,7 +23,6 @@ from selenium.webdriver.support import expected_conditions as conditions
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.webkitgtk.options import Options
 from selenium.webdriver.webkitgtk.service import Service
-from send2trash import send2trash
 from Xlib import X, display, protocol
 
 
@@ -528,11 +527,8 @@ def main(artifacts: Path) -> None:
                     if path.is_file()
                 ]
                 assert not web_cache, web_cache
-                shutil.copytree(
-                    root / "state", artifacts / "application-state-before-removal"
-                )
-                send2trash(str(root / "cache"))
-                send2trash(str(root / "state"))
+                shutil.rmtree(root / "cache")
+                shutil.rmtree(root / "state")
                 driver = webdriver.Remote(
                     command_executor=service.service_url, options=options
                 )
@@ -587,9 +583,6 @@ def main(artifacts: Path) -> None:
                             child.terminate()
                 psutil.wait_procs(alive, timeout=10)
                 service.stop()
-                state = root / "state"
-                if state.is_dir():
-                    shutil.copytree(state, artifacts / "application-state")
 
 
 if __name__ == "__main__":

@@ -532,8 +532,6 @@ def main(artifacts: Path) -> None:
         finally:
             for host in study_hosts(restored_data):
                 host.wait(timeout=10)
-            if state.exists():
-                shutil.copytree(state, artifacts / "restored-application-state")
 
 
 if __name__ == "__main__":

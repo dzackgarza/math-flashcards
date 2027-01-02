@@ -28,7 +28,7 @@ the user command. The icon links to `active/icon.png`.
 
 ## Preparation and activation
 
-1. Check the runtime commands: `uv`, `pandoc`, `trash`, `lualatex`, and
+1. Check the runtime commands: `uv`, `pandoc`, `flock`, `lualatex`, and
    `pdf2svg`.
 2. Copy the executable and resources into a new release directory.
 3. Create the release environment with `uv venv`. Install the bridge
@@ -41,8 +41,18 @@ the user command. The icon links to `active/icon.png`.
    entry points.
 6. Replace the `active` link atomically.
 
-A failure before activation sends the release directory to the trash. The
-previous release stays active. Activation performs no network work.
+A failure before activation removes the incomplete release directly. The
+current release stays active. Activation performs no network work.
+
+The installer serializes updates on the releases directory. Once it switches
+the active link, it removes idle releases. Each window and installed host holds
+a shared lock on its release directory. The installer skips a busy release and
+checks it again on the next update. Study data lives outside these directories.
+
+The [Tauri resource map](https://v2.tauri.app/develop/resources/) defines the
+packaged files. [uv sync --active](https://docs.astral.sh/uv/reference/cli/#uv-sync--active)
+binds the interpreter to its final location. The launcher quotes the application
+path according to the [desktop entry rules](https://specifications.freedesktop.org/desktop-entry/latest/exec-variables.html).
 
 ## Running sessions
 

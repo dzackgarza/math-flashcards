@@ -23,7 +23,7 @@ package (`vendor/lezer-markdown-pandoc` in
 [Zettlr-pandoc-mathjax](https://github.com/dzackgarza/Zettlr-pandoc-mathjax)) from
 its `develop` branch into `desktop/.parser`, and the npm override makes CodeMirror
 use the same parser as card pairing.
-Installation needs `uv`, Pandoc, `trash`, LuaLaTeX, `pdf2svg`, the TeX Live
+Installation needs `uv`, Pandoc, `flock`, LuaLaTeX, `pdf2svg`, the TeX Live
 TikZ dependencies, and network access to GitHub.
 The local Quiver editor assets are reused from the sibling
 `visual-tikz-editor/vendor/quiver` maintained fork. The installer also stages
@@ -136,7 +136,7 @@ The browser scenarios are `just desktop-test study`, `study-changes`, `study-tim
 connections to the development server, and a request that waits for its queue keeps
 one. `src/queues.ts` limits the queued requests, so a foreground request always has a
 free connection; the scenario `connections` checks it. Each scenario retains
-logs, revision context, and timings in `test-history/`. `just desktop-analysis-test`
+logs, revision context, and timings [with Git metadata](../specs/000-feedback-loop/spec.md#run-records). `just desktop-analysis-test`
 checks independent analyses. At a release milestone, `just test-release` builds the
 native executable once and runs the native, update, and installation checks against it.
 
@@ -188,7 +188,7 @@ empty deck that can receive cards. **Undo** reverses the last organization
 operation. Right-click a deck to update its package, review its changes, rename
 it, or delete it; a folder offers a new deck in that folder. Renaming a deck
 whose title comes from its path changes the title too. Deleting a deck sends the
-deck file and its package to the trash. See [card organization](../docs/card-organization.md)
+deck file to the trash and removes the generated package. See [card organization](../docs/card-organization.md)
 for the design sources and file operations. Relative media links follow their
 original files across moves.
 Ctrl-K opens a command menu that finds decks, cards, and actions. **Find a
@@ -264,7 +264,7 @@ The menu button at the right of the toolbar holds the deck actions:
 | Update Anki package | Builds the whole deck and replaces its package after the exporter succeeds; disabled when the package is up to date |
 | Review changes | Lists the cards that the package lacks |
 | Rename deck… | Renames the deck file and its path-derived title |
-| Delete deck… | Sends the deck file and its package to the trash |
+| Delete deck… | Sends the source to the trash and removes the generated package |
 | Update all Anki packages | Updates every out-of-date package in the workspace |
 
 **Generation output** shows the exporter result or error.

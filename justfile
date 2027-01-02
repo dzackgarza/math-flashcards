@@ -161,12 +161,11 @@ desktop-editor-test: (desktop-test "editor")
 desktop-diagram-test: (desktop-test "quiver")
     uv run --no-project desktop/tests/diagram-runtime.py
 
-[doc("Run one browser scenario of the desktop app against the dev server, with its evidence under test-history/.")]
+[doc("Run one browser scenario of the desktop app against the dev server, and print its log directory.")]
 [private]
 desktop-test scenario="full": desktop-browser
     #!/usr/bin/env -S uv run --no-project --with psutil --script
     import os
-    import shutil
     import subprocess
     import sys
     import tempfile
@@ -210,10 +209,7 @@ desktop-test scenario="full": desktop-browser
                     stdout=log, stderr=subprocess.STDOUT,
                 )
         finally:
-            state = Path(environment["XDG_STATE_HOME"])
-            wait_for_app(state)
-            if state.is_dir():
-                shutil.copytree(state, artifacts / "application-state")
+            wait_for_app(Path(environment["XDG_STATE_HOME"]))
 
 [private]
 desktop-study-test: (desktop-test "study")
@@ -291,7 +287,7 @@ machine file:
     echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $jar" | sha256sum -c --quiet
     module=$(basename "$file" .cfg)
     meta=$(mktemp -d)
-    trap 'trash "$meta"' EXIT
+    trap 'rm -rf -- "$meta"' EXIT
     cd "$(dirname "$file")"
     java -Xmx1g -XX:+UseParallelGC -cp "$jar" tlc2.TLC -workers 1 -fp 0 -seed 0 \
         -metadir "$meta" -config "$module.cfg" "$module.tla"

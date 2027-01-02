@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
-import { cp, mkdtemp, mkdir } from 'node:fs/promises';
+import { cp, mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { cwd, getgid, getuid } from 'node:process';
@@ -47,10 +47,9 @@ function offline(environment: Record<string, string>, command: string[]): string
 }
 
 const temporaryWorkspaces: string[] = [];
-afterEach(() => {
+afterEach(async () => {
   for (const directory of temporaryWorkspaces.splice(0)) {
-    const cleanup = Bun.spawnSync(['trash', directory]);
-    expect(cleanup.exitCode, cleanup.stderr.toString()).toBe(0);
+    await rm(directory, { recursive: true, force: true });
   }
 });
 
@@ -64,6 +63,7 @@ test('package history remains pending until exact inputs are rechecked', async (
   await Bun.write(join(workspace, 'Study.md'), source);
   const environment = {
     XDG_CACHE_HOME: join(workspace, 'cache'),
+    XDG_STATE_HOME: join(workspace, '.state'),
     UV_OFFLINE: '1',
   };
   function call<T>(payload: Request, schema: z.ZodType<T>, script = backend): T {
@@ -169,7 +169,10 @@ test('generation bundles the prepared renderer pair without network access', asy
   await Bun.write(join(resources, 'asset-sets', initialAssets.identity + '.json'), Bun.file(join(resources, 'assets.json')));
   const source = await Bun.file(resolve(import.meta.dir, '../../decks/Analysis/Precalculus.md')).text();
   await Bun.write(join(workspace, 'Study.md'), source);
-  const environment = { XDG_CACHE_HOME: join(workspace, 'cache') };
+  const environment = {
+    XDG_CACHE_HOME: join(workspace, 'cache'),
+    XDG_STATE_HOME: join(workspace, '.state'),
+  };
   const call = async (payload: Request) => {
     const process = Bun.spawn(offline(environment, [find.stdout.toString().trim(), join(resources, 'backend.py')]), {
       stdin: new Blob([JSON.stringify(payload) + '\n']),

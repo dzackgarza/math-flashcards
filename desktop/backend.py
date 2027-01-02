@@ -30,7 +30,14 @@ from pathlib import Path
 from typing import Annotated, Literal
 from xml.etree import ElementTree
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+resources = Path(__file__).resolve().parent
+sys.path.insert(0, str(resources))
+
+if sys.platform == "linux" and (resources / "active-assets.json").is_symlink():
+    import fcntl
+
+    release_fd = os.open(resources.parents[1], os.O_DIRECTORY)
+    fcntl.flock(release_fd, fcntl.LOCK_SH)
 
 try:
     from analysis import Analysis, AnalysisError, AnalysisTable, list_analyses
@@ -1398,7 +1405,7 @@ def validate(root: Path, path: Path, source: str) -> int:
 def remove_package(root: Path, path: Path) -> None:
     package = package_path(root, path)
     if package.is_file():
-        send2trash(package)
+        package.unlink()
     with database() as connection:
         connection.execute("DELETE FROM deck_builds WHERE path = ?", (str(path),))
 
@@ -1609,7 +1616,7 @@ def dispatch(
             ):
                 path = directory / name
                 if path.is_file():
-                    send2trash(path)
+                    path.unlink()
         return CacheRebuilt(
             session=Session(root=str(root), generation=request.generation)
         )

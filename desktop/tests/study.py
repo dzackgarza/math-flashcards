@@ -1263,13 +1263,6 @@ def main(artifacts: Path) -> None:
                 assert not misplaced, misplaced
             finally:
                 api.dispose()
-                diagnostics = (
-                    Path(os.environ["XDG_STATE_HOME"])
-                    / "math-flashcards"
-                    / "diagnostics"
-                )
-                if diagnostics.is_dir():
-                    shutil.copytree(diagnostics, artifacts / "application")
 
 
 def ended(record_path: Path, count: int) -> list[tuple[int, int, int | None, int]]:

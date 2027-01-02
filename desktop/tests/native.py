@@ -113,6 +113,7 @@ def measure_quiver_native(entry: Path | None) -> None:
             "XDG_CONFIG_HOME": str(root / "config"),
             "XDG_CACHE_HOME": str(root / "cache"),
             "XDG_DATA_HOME": str(root / "data"),
+            "XDG_STATE_HOME": str(root / "state"),
             "UV_OFFLINE": "1",
         }
         options = Options()
@@ -409,6 +410,7 @@ def measure_startup(entry: Path | None, profile: bool) -> None:
             "XDG_CONFIG_HOME": str(root / "config"),
             "XDG_CACHE_HOME": str(root / "cache"),
             "XDG_DATA_HOME": str(root / "data"),
+            "XDG_STATE_HOME": str(root / "state"),
         }
         options = Options()
         options.capabilities.pop("browserName")

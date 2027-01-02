@@ -225,7 +225,7 @@ an older process detect an update while retaining its own assets.
 
 The installation scenario verifies a failed real dependency fetch with networking
 disabled. The active pointer, launcher, runtime marker, renderer file, and desktop
-entry remain unchanged; the candidate directory is removed through trash. The
+entry remain unchanged. The installer deletes the failed candidate. The
 active installation still opens its workspace offline. Reinstalling identical
 producer content preserves package freshness across different release paths.
 

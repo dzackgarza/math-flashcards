@@ -1034,7 +1034,7 @@ def main() -> None:
                         )
                     )
                 ) as media_response:
-                    subprocess.run(["trash", str(diagram)], check=True)
+                    diagram.unlink()
                     diagram.symlink_to("large.png")
                 changed_media = media_response.value.json()
                 assert {path for _, paths in scopes for path in paths} == shared, scopes
@@ -1121,7 +1121,7 @@ def main() -> None:
                         route.continue_()
 
                 page.route("**/api/request", delay_deleted_load)
-                subprocess.run(["trash", str(next_workspace / "Fresh.md")], check=True)
+                (next_workspace / "Fresh.md").unlink()
                 for _ in range(300):
                     if deleted_load:
                         break

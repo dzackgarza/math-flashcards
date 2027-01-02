@@ -1,13 +1,12 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdir, mkdtemp } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const temporaryWorkspaces: string[] = [];
-afterEach(() => {
+afterEach(async () => {
   for (const directory of temporaryWorkspaces.splice(0)) {
-    const cleanup = Bun.spawnSync(["trash", directory]);
-    expect(cleanup.exitCode, cleanup.stderr.toString()).toBe(0);
+    await rm(directory, { recursive: true, force: true });
   }
 });
 
@@ -22,7 +21,11 @@ test("a cache read waits while another bridge request holds the cache lock", asy
     '---\ntitle: "Study"\n---\n\n::: {.front card-id="lock"}\nA question\n:::\n\n::: {.back card-id="lock"}\nAn answer\n:::\n';
   await Bun.write(join(workspace, "Study.md"), deck);
   const revision = new Bun.CryptoHasher("sha256").update(deck).digest("hex");
-  const env = { ...Bun.env, XDG_CACHE_HOME: join(workspace, "cache") };
+  const env = {
+    ...Bun.env,
+    XDG_CACHE_HOME: join(workspace, "cache"),
+    XDG_STATE_HOME: join(workspace, ".state"),
+  };
   const cache = join(workspace, "cache/math-flashcards");
   await mkdir(cache, { recursive: true });
   function search() {

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 from urllib.request import urlopen
@@ -58,7 +57,7 @@ def main() -> None:
             + "\n"
         )
         if target.exists():
-            subprocess.run(["trash", str(target)], check=True)
+            shutil.rmtree(target)
         stage.replace(target)
     print(f"Prepared Quiver {commit} and the shared Pandoc TikZ renderer.")
 

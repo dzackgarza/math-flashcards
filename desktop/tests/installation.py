@@ -6,6 +6,7 @@
 import argparse
 import configparser
 import contextlib
+import fcntl
 import hashlib
 import json
 import os
@@ -275,7 +276,6 @@ def study_installation(artifacts: Path) -> None:
         running_copy(
             command, environment, data / "math-flashcards", workspace, artifacts
         )
-        shutil.copytree(root / "state", artifacts / "application-state")
 
 
 def prepare_asset_update(build: Path, candidate: Path, resources: Path) -> None:
@@ -314,6 +314,7 @@ def main() -> None:
         contextlib.ExitStack() as cleanup,
     ):
         root = Path(directory)
+        os.environ["XDG_STATE_HOME"] = str(root / "state")
         data = root / "data with spaces 100%"
         commands = root / "bin with spaces 100%"
         arguments = [
@@ -464,6 +465,9 @@ def main() -> None:
         active_release = (application / "active").resolve(strict=True)
         current_resources = active_release / "lib" / "Math Flashcards"
         assert current_resources != resources
+        window = os.open(active_release, os.O_DIRECTORY)
+        cleanup.callback(os.close, window)
+        fcntl.flock(window, fcntl.LOCK_SH)
         current_python = (current_resources / "runtime.txt").read_text().strip()
         current_offline = [
             *container,
@@ -478,7 +482,7 @@ def main() -> None:
         )
         candidate = root / "next build"
         build = desktop / "src-tauri" / "target" / "release"
-        prepare_asset_update(build, candidate, resources)
+        prepare_asset_update(build, candidate, current_resources)
         installer = desktop / "linux" / "install.py"
         installer_python = subprocess.check_output(
             ["uv", "python", "find", "--script", str(installer)], text=True

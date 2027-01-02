@@ -1,3 +1,10 @@
 #!/bin/sh
 set -eu
-exec @APPLICATION@ "$@"
+active=@ACTIVE@
+while :; do
+    exec 9<"$active"
+    flock --shared 9
+    if [ /proc/self/fd/9 -ef "$active" ]; then
+        exec /proc/self/fd/9/launch "$@"
+    fi
+done

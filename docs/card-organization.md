@@ -41,8 +41,8 @@ receive cards. Splitting a deck is a new deck followed by a move.
 
 Organization saves immediately. **Undo** reverses the last operation. Pending
 edits to the open deck save before the operation reads it. Renaming a deck
-writes the new file and removes the old one; deleting a deck sends the file and
-its package to the trash. Both sides, card IDs, tags, and deck metadata
+writes the new file and removes the old one; deleting a deck sends the source file
+to the trash and removes its generated package. Both sides, card IDs, tags, and deck metadata
 remain authored Markdown. The open deck contributes the hash it was loaded with,
 so a disk edit after loading rejects the change, as it does for a save. Every
 destination is validated before writes; files are staged, destinations precede

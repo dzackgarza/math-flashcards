@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { mkdtemp, mkdir } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
@@ -21,11 +21,20 @@ import {
   type Request,
 } from '../src/bridge';
 
+function bridgeEnvironment(root: string) {
+  return {
+    ...Bun.env,
+    XDG_CACHE_HOME: join(root, 'cache'),
+    XDG_DATA_HOME: join(root, 'data'),
+    XDG_STATE_HOME: join(root, 'state'),
+    UV_OFFLINE: '1',
+  };
+}
+
 const temporaryWorkspaces: string[] = [];
-afterEach(() => {
+afterEach(async () => {
   for (const directory of temporaryWorkspaces.splice(0)) {
-    const cleanup = Bun.spawnSync(['trash', directory]);
-    expect(cleanup.exitCode, cleanup.stderr.toString()).toBe(0);
+    await rm(directory, { recursive: true, force: true });
   }
 });
 
@@ -41,19 +50,21 @@ test('the bridge identifies an incomplete prepared runtime', () => {
 });
 
 test('manifest reconciliation prunes source-derived records after a rename', async () => {
-  const workspace = await mkdtemp(join(tmpdir(), 'flashcards-membership-'));
-  temporaryWorkspaces.push(workspace);
+  const directory = await mkdtemp(join(tmpdir(), 'flashcards-membership-'));
+  temporaryWorkspaces.push(directory);
+  const workspace = join(directory, 'cards');
+  await mkdir(workspace);
   const backend = resolve(import.meta.dir, '../backend.py');
   const find = Bun.spawnSync(['uv', 'python', 'find', '--script', backend]);
   expect(find.exitCode).toBe(0);
   const python = find.stdout.toString().trim();
-  const cache = join(workspace, 'cache');
+  const cache = join(directory, 'cache');
   const source = '---\ntitle: "Study"\n---\n\n::: {.front card-id="proof"}\nA question\n:::\n\n::: {.back card-id="proof"}\nA proof\n:::\n';
   await Bun.write(join(workspace, 'Study.md'), source);
   function call<T>(payload: Request, schema: z.ZodType<T>): T {
     const process = Bun.spawnSync([python, backend], {
       stdin: Buffer.from(JSON.stringify(payload) + '\n'),
-      env: { ...Bun.env, XDG_CACHE_HOME: cache, UV_OFFLINE: '1' },
+      env: bridgeEnvironment(directory),
     });
     expect(process.exitCode, process.stderr.toString()).toBe(0);
     return schema.parse(JSON.parse(process.stdout.toString()));
@@ -125,8 +136,10 @@ test('manifest reconciliation prunes source-derived records after a rename', asy
 }, 30000);
 
 test('search summaries persist with exact source and parser identities', async () => {
-  const workspace = await mkdtemp(join(tmpdir(), 'flashcards-search-cache-'));
-  temporaryWorkspaces.push(workspace);
+  const directory = await mkdtemp(join(tmpdir(), 'flashcards-search-cache-'));
+  temporaryWorkspaces.push(directory);
+  const workspace = join(directory, 'cards');
+  await mkdir(workspace);
   const backend = resolve(import.meta.dir, '../backend.py');
   const find = Bun.spawnSync(['uv', 'python', 'find', '--script', backend]);
   expect(find.exitCode).toBe(0);
@@ -140,11 +153,7 @@ test('search summaries persist with exact source and parser identities', async (
       stdin: new Blob([JSON.stringify(payload) + '\n']),
       stdout: 'pipe',
       stderr: 'pipe',
-      env: {
-        ...Bun.env,
-        XDG_CACHE_HOME: join(workspace, 'cache'),
-        UV_OFFLINE: '1',
-      },
+      env: bridgeEnvironment(directory),
     });
     const output = await new Response(process.stdout).text();
     const error = await new Response(process.stderr).text();
@@ -180,7 +189,7 @@ test('search summaries persist with exact source and parser identities', async (
     find.stdout.toString().trim(),
     '-c',
     'import sqlite3, sys; connection=sqlite3.connect(sys.argv[1]); connection.execute("UPDATE search_summaries SET record = \'damaged\'"); connection.commit()',
-    join(workspace, 'cache/math-flashcards/derived.sqlite3'),
+    join(directory, 'cache/math-flashcards/derived.sqlite3'),
   ]);
   expect(damaged.exitCode, damaged.stderr.toString()).toBe(0);
   expect((await call({ ...input, action: 'search' })).results[0]).toMatchObject({ state: 'failed', path, kind: 'CacheFailure' });
@@ -226,8 +235,10 @@ test('search summaries persist with exact source and parser identities', async (
 }, 30000);
 
 test('persisted problems require current file bytes, checker, and renderer identities', async () => {
-  const workspace = await mkdtemp(join(tmpdir(), 'flashcards-cache-'));
-  temporaryWorkspaces.push(workspace);
+  const directory = await mkdtemp(join(tmpdir(), 'flashcards-cache-'));
+  temporaryWorkspaces.push(directory);
+  const workspace = join(directory, 'cards');
+  await mkdir(workspace);
   const backend = resolve(import.meta.dir, '../backend.py');
   const find = Bun.spawnSync(['uv', 'python', 'find', '--script', backend]);
   expect(find.exitCode).toBe(0);
@@ -242,7 +253,7 @@ test('persisted problems require current file bytes, checker, and renderer ident
       stdin: new Blob([JSON.stringify(payload) + '\n']),
       stdout: 'pipe',
       stderr: 'pipe',
-      env: { ...Bun.env, XDG_CACHE_HOME: join(workspace, 'cache') },
+      env: bridgeEnvironment(directory),
     });
     const output = await new Response(process.stdout).text();
     const error = await new Response(process.stderr).text();
@@ -305,11 +316,7 @@ test('local discovery and bounded reads isolate a damaged deck and retain revisi
       stdin: new Blob([payload + '\n']),
       stdout: 'pipe',
       stderr: 'pipe',
-      env: {
-        ...Bun.env,
-        XDG_CACHE_HOME: join(directory, 'cache'),
-        UV_OFFLINE: '1',
-      },
+      env: bridgeEnvironment(directory),
     });
     const output = await new Response(process.stdout).text();
     const error = await new Response(process.stderr).text();
@@ -448,7 +455,7 @@ test('a deck folder supports discovery, editing, and organization beside its exp
       stdin: new Blob([JSON.stringify(payload) + '\n']),
       stdout: 'pipe',
       stderr: 'pipe',
-      env: { ...Bun.env, XDG_CACHE_HOME: join(directory, 'cache') },
+      env: bridgeEnvironment(directory),
     });
     const output = await new Response(process.stdout).text();
     const error = await new Response(process.stderr).text();
@@ -534,7 +541,6 @@ test('a deck folder supports discovery, editing, and organization beside its exp
     expect(await Bun.file(join(directory, 'Outside.md')).text()).toBe(source);
     expect(await Bun.file(join(workspace, 'apkg/Export notes.md')).text()).toBe('Export metadata');
   } finally {
-    const cleanup = Bun.spawnSync(['trash', directory]);
-    expect(cleanup.exitCode, cleanup.stderr.toString()).toBe(0);
+    await rm(directory, { recursive: true, force: true });
   }
 }, 60000);

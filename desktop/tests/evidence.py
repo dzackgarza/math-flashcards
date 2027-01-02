@@ -22,7 +22,15 @@ def evidence(label: str, fixtures: Path) -> Iterator[Path]:
     started = time.perf_counter()
     timestamp = datetime.now(UTC)
     repository = Path(__file__).resolve().parents[2]
-    directory = repository / "test-history" / f"{timestamp:%Y%m%dT%H%M%S.%fZ}-{label}"
+    if not label or label in {".", ".."} or Path(label).name != label:
+        raise ValueError("Use a single scenario name.")
+    common = subprocess.check_output(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=repository,
+        text=True,
+    ).strip()
+    history = Path(common) / "ai-review-ci" / "flashcards"
+    directory = history / f"{timestamp:%Y%m%dT%H%M%S.%fZ}-{label}"
     directory.mkdir(parents=True)
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=repository, text=True
@@ -98,6 +106,11 @@ def evidence(label: str, fixtures: Path) -> Iterator[Path]:
             )
             + "\n"
         )
+        captures = history / "views" / label
+        for path in directory.iterdir():
+            if path.suffix in {".png", ".svg"}:
+                captures.mkdir(parents=True, exist_ok=True)
+                path.replace(captures / path.name)
         print(f"Test evidence: {directory}", flush=True)
 
 

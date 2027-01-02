@@ -120,40 +120,12 @@ follow. Constitution principle X governs each of them.
 - **No evidence is a result.** Label a decision without research as a default and name
   its true source. Do not present it as a finding.
 
-<!-- agent-memory:start -->
-# Agent memory
+# Memory
 
-This repository uses the central agent memory vault at `/home/dzack/.agent-memory-vault`.
+Memories live in the shared memory database, not in files.
 
-Project memory key: `projects/github.com__dzackgarza__math-flashcards/index`.
-
-Repository `.agents` and `.hermes` paths are symlinks to the same vault-owned project directory.
-
-Before changing architecture, search both project and global memory:
-
-```bash
-agent-memory search --scope both "<task or subsystem>"
-```
-
-Record durable repo-specific lessons with:
-
-```bash
-agent-memory add --scope project --type decision --title <title> --content <content>
-agent-memory add --scope project --type trap --title <title> --content <content>
-agent-memory add --scope project --type advice --title <title> --content <content>
-agent-memory add --scope project --type context --title <title> --content <content>
-agent-memory add --scope project --type reference --title <title> --content <content>
-```
+- Search before changing architecture: `memory search "<task or subsystem>"`. Read a hit with `memory show`.
+- Store a durable repo-specific lesson as a claim, finding or handoff:
+  `memory add KIND --title TITLE --repo OWNER/REPO`, with the text on stdin.
 
 Use Spec Kit to plan each itree work unit. Its GitHub issue owns the current plan, tasks and progress.
-
-Use `agent-memory retrieve <key>`, `agent-memory update <key>`, and `agent-memory delete <key>` for memory CRUD.
-
-The vault should be committed at all times. Treat staged or unstaged vault changes as an ephemeral error state. Before normal memory work resumes, load the bundled vault-maintenance skill with `agent-memory maintain skill vault-maintenance` and follow its referenced check, repair, and commit workflows.
-
-Move reusable lessons during maintenance with:
-
-```bash
-agent-memory maintain move <key> --to global/advice
-```
-<!-- agent-memory:end -->

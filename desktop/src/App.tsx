@@ -2263,7 +2263,10 @@ export default function App() {
     modals.openConfirmModal({
       title: "Delete deck",
       children: (
-        <Text>Send {deckName(path)} and its Anki package to the trash?</Text>
+        <Text>
+          Send {deckName(path)} to the trash and remove its generated Anki
+          package?
+        </Text>
       ),
       labels: { confirm: "Delete deck", cancel: "Cancel" },
       confirmProps: { color: "red" },

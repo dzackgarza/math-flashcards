@@ -236,13 +236,13 @@ full release builds, installation, and full-workspace measurements run at these 
 | First complete Study session with permanent record | Verify the complete native save, study, grade, undo, and recovery path. |
 | Feature release | The person runs `just test-release` (the native build and the native, update, and installation checks), `desktop-update`, and the full-workspace checks in T058. |
 
-Study test runs retain evidence under `test-history/<UTC timestamp>-<scenario>/`: `run.json`
+Study test runs retain evidence with the [test runner](../000-feedback-loop/spec.md#run-records): `run.json`
 records the revision, working source hashes, fixture hashes, environment, result, preparation
 time, and elapsed time; `python.pstats` records nested calls in the test process; `test.log`
 records failures; native runs also retain WebKit diagnostics and the executable hash. The
 Python profile includes waits for child processes but not their call stacks. The Study
 host separately records operation events and nested Python profiles in XDG state; the
-browser runner retains that state and server output after shutdown. Each other test
+browser runner keeps the server log and releases the temporary application state. Each other test
 recipe runs through `desktop/tests/evidence.py LABEL FIXTURES -- COMMAND`, which keeps the
 same `run.json` with the command's output and wall time. Inside a browser scenario, a
 Playwright trace gives the time of each action; `just trace-costs TRACE` sums it by kind

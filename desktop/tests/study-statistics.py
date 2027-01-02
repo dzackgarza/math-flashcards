@@ -7,7 +7,6 @@
 import os
 import re
 import sqlite3
-import subprocess
 import tempfile
 import time
 from collections.abc import Iterator
@@ -166,7 +165,8 @@ def added_analysis() -> Iterator[None]:
         yield
     finally:
         compiled = list((catalog / "__pycache__").glob(f"{module.stem}.*.pyc"))
-        subprocess.run(["trash", str(module), *map(str, compiled)], check=True)
+        for path in (module, *compiled):
+            path.unlink(missing_ok=True)
 
 
 def main(artifacts: Path) -> None:
