@@ -20,50 +20,31 @@ from pathlib import Path
 
 from evidence import evidence
 
-REPOSITORY = Path(__file__).resolve().parents[2]
+RUNTIME = str(Path(__file__).resolve().with_name("offline-container"))
 
 
 def offline_container(
     environment: dict[str, str], cleanup: contextlib.ExitStack
 ) -> list[str]:
-    home = os.environ["HOME"]
-    temporary = tempfile.gettempdir()
     container = subprocess.check_output(
         [
-            "docker",
-            "run",
-            "--detach",
-            "--network",
-            "none",
+            RUNTIME,
+            "start",
+            tempfile.gettempdir(),
             "--pid",
             "host",
             "--hostname",
             socket.gethostname(),
-            "--user",
-            f"{os.getuid()}:{os.getgid()}",
-            "-v",
-            f"{home}:{home}",
-            "-v",
-            f"{REPOSITORY}:{REPOSITORY}",
-            "-v",
-            f"{temporary}:{temporary}",
-            "-e",
-            f"HOME={home}",
-            "-e",
-            "SAGE_DOCKER_CONTAINER=1",
             *[
                 argument
                 for name, value in environment.items()
                 for argument in ("-e", f"{name}={value}")
             ],
-            os.environ["OFFLINE_IMAGE"],
-            "sleep",
-            "infinity",
         ],
         text=True,
     ).strip()
-    cleanup.callback(subprocess.run, ["docker", "rm", "--force", container], check=True)
-    return ["docker", "exec", "-i", "-w", os.getcwd(), container]
+    cleanup.callback(subprocess.run, [RUNTIME, "rm", "--force", container], check=True)
+    return [RUNTIME, "exec", "-i", "-w", os.getcwd(), container]
 
 
 def release_files(release: Path) -> dict[str, bytes]:
@@ -314,7 +295,6 @@ def main() -> None:
         contextlib.ExitStack() as cleanup,
     ):
         root = Path(directory)
-        os.environ["XDG_STATE_HOME"] = str(root / "state")
         data = root / "data with spaces 100%"
         commands = root / "bin with spaces 100%"
         arguments = [
@@ -359,6 +339,7 @@ def main() -> None:
         deck.write_text(source)
         offline_values = {
             "XDG_CACHE_HOME": str(root / "fresh cache"),
+            "XDG_STATE_HOME": str(root / "state"),
             "UV_OFFLINE": "1",
         }
         environment = os.environ | offline_values

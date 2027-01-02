@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="$PATH:$HOME/bin"
+socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/docker.sock"
+if [[ -z ${DOCKER_HOST:-} && -z ${DOCKER_CONTEXT:-} && -S $socket ]]; then
+    export DOCKER_HOST="unix://$socket"
+fi
+
+case "$1" in
+    exec|rm) exec docker "$@" ;;
+    start|build-update) operation=$1; shift ;;
+    *) echo 'Expected start, exec, rm or build-update' >&2; exit 2 ;;
+esac
+
+image=${OFFLINE_IMAGE:-}
+if [[ -z $image ]]; then
+    image=$(docker inspect --type container --format '{{.Config.Image}}' sage-research)
+fi
+identity=$(docker image inspect --format '{{.Id}}' "$image")
+if [[ $operation == build-update ]]; then
+    exec docker build --pull=false --build-arg "OFFLINE_IMAGE=$image" \
+        --tag math-flashcards-update-test - < "$(dirname "$0")/update.Dockerfile"
+fi
+
+user="$(id -u):$(id -g)"
+if [[ $(docker info --format '{{.SecurityOptions}}') == *rootless* ]]; then
+    user=0:0
+fi
+repository=$(cd "$(dirname "$0")/../.." && pwd -P)
+temporary=$1
+shift
+exec docker run --detach --rm --pull=never --network none --user "$user" \
+    -v "$HOME:$HOME:ro" -v "$repository:$repository" -v "$temporary:$temporary" \
+    -e "HOME=$HOME" -e SAGE_DOCKER_CONTAINER=1 "$@" "$identity" sleep 3600

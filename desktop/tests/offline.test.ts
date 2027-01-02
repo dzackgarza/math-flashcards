@@ -2,48 +2,29 @@ import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
 import { cp, mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { cwd, getgid, getuid } from 'node:process';
+import { cwd } from 'node:process';
 import { z } from 'zod';
 import { assetsSchema, generatedSchema, checksSchema, cachedChecksSchema, type Request } from '../src/bridge';
 
 const BRIDGE_MODULES = ['backend.py', 'diagnostics.py', 'rendering.py', 'analysis', 'study'];
 
+const runtime = join(import.meta.dir, 'offline-container');
 let container = '';
 
 beforeAll(() => {
-  const home = Bun.env.HOME!;
-  const repository = resolve(import.meta.dir, '../..');
-  const started = Bun.spawnSync([
-    'docker',
-    'run',
-    '--detach',
-    '--network',
-    'none',
-    '--user',
-    `${getuid!()}:${getgid!()}`,
-    '-v',
-    `${home}:${home}`,
-    '-v',
-    `${repository}:${repository}`,
-    '-v',
-    `${tmpdir()}:${tmpdir()}`,
-    '-e',
-    `HOME=${home}`,
-    Bun.env.OFFLINE_IMAGE!,
-    'sleep',
-    'infinity',
-  ]);
+  const started = Bun.spawnSync([runtime, 'start', tmpdir()]);
   expect(started.exitCode, started.stderr.toString()).toBe(0);
   container = started.stdout.toString().trim();
 }, 30000);
 
 afterAll(() => {
-  const removal = Bun.spawnSync(['docker', 'rm', '--force', container]);
+  if (!container) return;
+  const removal = Bun.spawnSync([runtime, 'rm', '--force', container]);
   expect(removal.exitCode, removal.stderr.toString()).toBe(0);
 }, 30000);
 
 function offline(environment: Record<string, string>, command: string[]): string[] {
-  return ['docker', 'exec', '-i', '-w', cwd(), ...Object.entries(environment).flatMap(([name, value]) => ['-e', `${name}=${value}`]), container, ...command];
+  return [runtime, 'exec', '-i', '-w', cwd(), ...Object.entries(environment).flatMap(([name, value]) => ['-e', `${name}=${value}`]), container, ...command];
 }
 
 const temporaryWorkspaces: string[] = [];
